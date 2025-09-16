@@ -1,9 +1,9 @@
 function initializeObserver() {
   let observer = new MutationObserver(() => {
     const likeButton = waitForLikeToAppear()
-    if (likeButton) {
-      likeVideo(likeButton)
+    if (likeButton && !initialLoad) {
       initialLoad = true
+      likeVideo(likeButton)
       observer.disconnect()
     }
   })
