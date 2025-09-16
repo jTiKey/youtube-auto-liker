@@ -11,7 +11,9 @@
     "like",
     "automatic",
     "subscription",
-    "bell"
+    "bell",
+    "chrome-extension",
+    "browser-extension"
   ],
   "author": "Viacheslav Khromiak",
   "license": "ISC"

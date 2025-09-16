@@ -9,7 +9,6 @@ This extension automatically likes while watching YouTube videos if subscribed w
 
 ## Permissions
 - **`activeTab`**: Required to interact with the currently active tab in the browser.
-- **`host_permissions`**: Necessary to access and modify content on YouTube pages.
 - **`scripting`**: Required to inject and execute custom scripts on YouTube pages.
 - **`webNavigation`**: Necessary to monitor and respond to changes in the user's navigation on YouTube.
 
@@ -47,6 +46,9 @@ This extension automatically likes while watching YouTube videos if subscribed w
 3. Commit your changes (`git commit -am 'Add new feature'`).
 4. Push to the branch (`git push origin feature-branch`).
 5. Create a new Pull Request.
+
+## Privacy Policy
+This extension respects your privacy and does not collect any personal data. For detailed information about data handling and permissions, please see our [Privacy Policy](PRIVACY.md).
 
 ## License
 This project is licensed under the MIT License. See the `LICENSE` file for details.
