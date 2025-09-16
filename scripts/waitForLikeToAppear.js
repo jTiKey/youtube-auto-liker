@@ -1,5 +1,5 @@
 function waitForLikeToAppear() {
-  let likeButton = document.querySelector("#top-level-buttons-computed like-button-view-model button");
+  let likeButton = document.querySelector("#menu.ytd-watch-metadata .ytLikeButtonViewModelHost button");
   if (likeButton) {
     return likeButton
   }

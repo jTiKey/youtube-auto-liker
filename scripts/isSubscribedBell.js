@@ -1,3 +1,7 @@
 function isSubscribedBell() {
-   return document.querySelector("#notification-preference-button .yt-spec-button-shape-next .yt-spec-button-shape-next__icon .yt-icon-shape.yt-spec-icon-shape")
+  let el = document.querySelector("#notification-preference-button > ytd-subscription-notification-toggle-button-renderer-next > yt-button-shape > button")
+  if (el) {
+    return el.getAttribute('aria-label').includes('Current setting is all notifications')
+  }
+  return false
 }

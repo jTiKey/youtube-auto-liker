@@ -1,11 +1,13 @@
+liked_now = false;
 function likeVideo(likeButton) {
-  if (!isSubscribedBell) {
+  if (!isSubscribedBell()) {
     return;
   }
-  if (likeButton.getAttribute('aria-pressed') === 'true') {
-    console.log("Already liked");
-    return;
+  if (!liked_now && likeButton.getAttribute('aria-pressed') === 'true') {
+    changeLikeColor('#aaf4f4')
+  } else {
+    changeLikeColor()
+    likeButton.click()
+    liked_now = true;
   }
-  likeButton.click()
-  changeLikeColor()
 }
