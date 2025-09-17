@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Automatic Like on Subscriptions Bell",
   "version": "1.0",
-  "permissions": ["scripting", "activeTab", "webNavigation"],
+  "permissions": ["scripting", "activeTab"],
   "host_permissions": ["https://www.youtube.com/watch?v=*"],
   "background": {
     "service_worker": "background.js"
