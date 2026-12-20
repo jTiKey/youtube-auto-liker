@@ -1,4 +1,4 @@
-# DigitalOcean App Platform spec: hosts the privacy policy page (docs/) as a
+# DigitalOcean App Platform spec: hosts the landing page and privacy policy (docs/) as a
 # free static site, redeployed on every push to main.
 #   Create:  doctl apps create --spec .do/app.yaml
 #   Update:  doctl apps update <app-id> --spec .do/app.yaml
@@ -10,7 +10,6 @@ static_sites:
       branch: main
       deploy_on_push: true
     source_dir: docs
-    # Plain HTML, no build step. App Platform detects it by docs/index.html,
-    # which forwards to privacy.html.
+    # Plain HTML, no build step. docs/index.html is the landing page.
     environment_slug: html
-    error_document: privacy.html
+    error_document: index.html

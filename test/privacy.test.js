@@ -3,16 +3,23 @@
 const { it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { markdownToHtml, buildPage, SOURCE, OUT, INDEX, INDEX_HTML } = require('../scripts/build-privacy');
+const path = require('node:path');
+const { markdownToHtml, buildPage, SOURCE, OUT } = require('../scripts/build-privacy');
+
+const DOCS = path.dirname(OUT);
 
 it('docs/privacy.html is up to date with PRIVACY.md (run "npm run privacy")', () => {
   const expected = buildPage(fs.readFileSync(SOURCE, 'utf8'));
   assert.equal(fs.readFileSync(OUT, 'utf8'), expected);
 });
 
-it('docs/index.html exists (static hosts need it) and forwards to the policy', () => {
-  assert.equal(fs.readFileSync(INDEX, 'utf8'), INDEX_HTML);
-  assert.match(INDEX_HTML, /url=privacy\.html/);
+it('the landing page (docs/index.html) links to the policy and only uses files that exist', () => {
+  const html = fs.readFileSync(path.join(DOCS, 'index.html'), 'utf8');
+  assert.match(html, /href="privacy\.html"/);
+  const refs = [...html.matchAll(/\b(?:src|href)="([^"#]+)"/g)].map((m) => m[1])
+    .filter((ref) => !/^[a-z]+:|^\/\/|^\.\/$|^[A-Z_]+$/.test(ref));
+  assert.ok(refs.length > 0);
+  for (const ref of refs) assert.ok(fs.existsSync(path.join(DOCS, ref)), `missing docs/${ref}`);
 });
 
 it('converts the Markdown PRIVACY.md uses', () => {
