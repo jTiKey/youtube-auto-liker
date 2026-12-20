@@ -5,7 +5,13 @@
 
   // ---- Tabs -----------------------------------------------------------------
 
-  const tabs = { channels: $('tab-channels'), history: $('tab-history') };
+  const tabs = { channels: $('tab-channels'), history: $('tab-history'), backup: $('tab-backup') };
+
+  // The page also opens in a full tab (?full=1), because Chrome closes the
+  // toolbar popup as soon as a file picker opens.
+  const params = new URLSearchParams(location.search);
+  const isFullTab = params.get('full') === '1';
+  if (isFullTab) document.body.classList.add('full');
 
   function selectTab(name) {
     Object.entries(tabs).forEach(([key, tab]) => {
@@ -132,6 +138,98 @@
     }
     await ytAutoLikeStorage.clearLikedVideos();
   });
+
+  // ---- Backup ---------------------------------------------------------------
+
+  function setStatus(message, kind = '') {
+    $('backup-status').textContent = message;
+    $('backup-status').className = `status ${kind}`;
+  }
+
+  $('export').addEventListener('click', async () => {
+    try {
+      const data = await ytAutoLikeStorage.exportData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `youtube-auto-like-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      setStatus(`Exported ${plural(data.channels.length, 'channel')} and ${plural(data.history.length, 'video')}.`, 'ok');
+    } catch (e) {
+      setStatus(`Export failed: ${e.message || e}`, 'error');
+    }
+  });
+
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+  $('replace').addEventListener('change', () => {
+    delete $('import').dataset.confirm;
+    $('import').textContent = 'Import from file…';
+  });
+
+  $('import').addEventListener('click', () => {
+    if (!isFullTab) {
+      // The file picker would close the popup; continue in a tab.
+      const replace = $('replace').checked ? '&replace=1' : '';
+      chrome.tabs.create({ url: chrome.runtime.getURL(`popup.html?full=1&tab=backup${replace}`) });
+      window.close();
+      return;
+    }
+    if ($('replace').checked && !$('import').dataset.confirm) {
+      $('import').dataset.confirm = '1';
+      $('import').textContent = 'Click again: this replaces your data';
+      return;
+    }
+    $('import-file').click();
+  });
+
+  $('import-file').addEventListener('change', async () => {
+    const file = $('import-file').files[0];
+    $('import-file').value = '';
+    if (!file) return;
+    const replace = $('replace').checked;
+    $('import').disabled = true;
+    setStatus('Importing…');
+    try {
+      let raw;
+      try {
+        raw = JSON.parse(await file.text());
+      } catch (e) {
+        throw new Error('This file is not valid JSON.');
+      }
+      const parsed = ytAutoLikeStorage.parseExport(raw);
+      const result = await ytAutoLikeStorage.importData(parsed, { replace });
+      const skipped = result.channelsSkipped + result.historySkipped;
+      setStatus(
+        `${replace ? 'Replaced with' : 'Imported'} ${plural(result.channelsAdded, 'channel')} and ` +
+        `${plural(result.historyAdded, 'video')}` +
+        (skipped ? ` (${skipped} already here, kept as they were).` : '.') +
+        (parsed.installId ? ` From install ${parsed.installId.slice(0, 8)}…` : ''),
+        'ok'
+      );
+    } catch (e) {
+      setStatus(e.message || String(e), 'error');
+    } finally {
+      $('import').disabled = false;
+      delete $('import').dataset.confirm;
+      $('import').textContent = 'Import from file…';
+    }
+  });
+
+  $('copy-id').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('install-id').textContent);
+    $('copy-id').textContent = 'Copied';
+    setTimeout(() => { $('copy-id').textContent = 'Copy'; }, 1500);
+  });
+
+  ytAutoLikeStorage.getInstallId().then((id) => { $('install-id').textContent = id; });
+
+  if (params.get('tab') && tabs[params.get('tab')]) selectTab(params.get('tab'));
+  if (params.get('replace') === '1') $('replace').checked = true;
 
   ytAutoLikeStorage.onChannelsChanged(renderChannels);
   ytAutoLikeStorage.onHistoryChanged(renderHistory);

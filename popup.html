@@ -49,6 +49,25 @@
     footer button { border: 0; background: none; color: var(--muted); cursor: pointer;
       font: 13px Roboto, Arial, sans-serif; padding: 6px 8px; border-radius: 16px; }
     footer button:hover { background: var(--hover); color: var(--fg); }
+
+    .backup { padding: 4px 16px 14px; }
+    .backup h2 { font-size: 13px; font-weight: 500; margin: 12px 0 2px; }
+    .backup p { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+    .action { border: 0; border-radius: 16px; padding: 7px 14px; cursor: pointer;
+      font: 500 13px Roboto, Arial, sans-serif; background: var(--gold); color: #0f0f0f; }
+    .action:hover { filter: brightness(1.08); }
+    .action:disabled { opacity: .6; cursor: default; }
+    .action.small { padding: 4px 10px; font-size: 12px; background: var(--hover); color: var(--fg); }
+    .check { display: flex; gap: 6px; align-items: center; font-size: 12px; margin: 0 0 8px; }
+    .status { min-height: 1em; margin-top: 8px !important; }
+    .status.error { color: #d93025; }
+    .status.ok { color: var(--fg); }
+    .id-row { display: flex; gap: 8px; align-items: center; }
+    .id-row code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+      font-size: 11px; color: var(--muted); }
+
+    /* Opened in a full tab (needed for importing): centre the panel. */
+    body.full { width: 420px; margin: 24px auto; border: 1px solid var(--line); border-radius: 12px; }
   </style>
 </head>
 <body>
@@ -59,6 +78,7 @@
   <nav role="tablist">
     <button role="tab" id="tab-channels" aria-selected="true">Channels<span class="count" id="channels-count"></span></button>
     <button role="tab" id="tab-history" aria-selected="false">History<span class="count" id="history-count"></span></button>
+    <button role="tab" id="tab-backup" aria-selected="false">Backup</button>
   </nav>
 
   <section id="panel-channels" role="tabpanel">
@@ -80,6 +100,29 @@
       <button type="button" id="show-more" hidden></button>
       <button type="button" id="clear-history">Clear history</button>
     </footer>
+  </section>
+
+  <section id="panel-backup" role="tabpanel" hidden>
+    <div class="backup">
+      <h2>Export</h2>
+      <p>Save your channels, history and settings to a file.</p>
+      <button type="button" class="action" id="export">Export to file</button>
+
+      <h2>Import</h2>
+      <p>Load a file you exported. By default it's merged with what you have:
+        missing channels and videos are added, nothing is removed.</p>
+      <label class="check"><input type="checkbox" id="replace"> Replace my current
+        channels and history instead</label>
+      <button type="button" class="action" id="import">Import from file…</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <p class="status" id="backup-status" role="status"></p>
+
+      <h2>Install ID</h2>
+      <p>A random ID for this browser's copy of the extension. It's included in
+        exports so you can tell where a backup came from, and is never sent anywhere.</p>
+      <div class="id-row"><code id="install-id">…</code>
+        <button type="button" class="action small" id="copy-id">Copy</button></div>
+    </div>
   </section>
 
   <script src="storage.js"></script>

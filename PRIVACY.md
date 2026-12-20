@@ -33,6 +33,11 @@ All data processing occurs locally within your browser. The Extension:
 - Stores only your list of auto-liked channels, its own settings, and a history of the videos it liked for you (video ID, title, channel and time) in the browser's extension storage. The channel list uses Chrome sync storage, so if you have Chrome sync turned on, Google syncs it between your signed-in browsers like other extension settings. The history stays on this device only. You can remove entries or clear the history from the extension's popup. The Extension itself never sends any of this anywhere
 - Does not create any user profiles or analytics
 
+### Install ID and backups
+When you first use it, the Extension creates a random install ID (a UUID). It is not linked to you, your Google account or your device, and it is stored only in the browser's local extension storage. It is never sent anywhere: its only use is to be written into backup files so you can tell which browser a backup came from.
+
+When you choose **Export**, the Extension saves your channel list, history, settings and install ID to a file on your computer. When you choose **Import**, it reads a file you pick. Both happen only when you ask, and the file never leaves your computer unless you move it yourself.
+
 ## Third-Party Services
 
 The Extension interacts with YouTube through your browser but does not:
@@ -72,6 +77,8 @@ Since we do not collect any personal data, there is no personal data to:
 - Correct
 - Delete
 - Port
+
+All the data the Extension keeps can be exported to a file from the Backup tab of its popup.
 
 You can uninstall the extension at any time through your browser's extension management page to completely remove it from your system.
 
