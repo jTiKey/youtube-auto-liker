@@ -3,11 +3,16 @@
 const { it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { markdownToHtml, buildPage, SOURCE, OUT } = require('../scripts/build-privacy');
+const { markdownToHtml, buildPage, SOURCE, OUT, INDEX, INDEX_HTML } = require('../scripts/build-privacy');
 
 it('docs/privacy.html is up to date with PRIVACY.md (run "npm run privacy")', () => {
   const expected = buildPage(fs.readFileSync(SOURCE, 'utf8'));
   assert.equal(fs.readFileSync(OUT, 'utf8'), expected);
+});
+
+it('docs/index.html exists (static hosts need it) and forwards to the policy', () => {
+  assert.equal(fs.readFileSync(INDEX, 'utf8'), INDEX_HTML);
+  assert.match(INDEX_HTML, /url=privacy\.html/);
 });
 
 it('converts the Markdown PRIVACY.md uses', () => {

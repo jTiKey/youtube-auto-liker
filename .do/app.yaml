@@ -10,6 +10,7 @@ static_sites:
       branch: main
       deploy_on_push: true
     source_dir: docs
-    # The site root shows the privacy policy too.
-    index_document: privacy.html
+    # Plain HTML, no build step. App Platform detects it by docs/index.html,
+    # which forwards to privacy.html.
+    environment_slug: html
     error_document: privacy.html
