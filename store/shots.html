@@ -1,0 +1,183 @@
+<!doctype html>
+<!-- Chrome Web Store screenshots (1280x800). Open store/shots.html?n=1 .. ?n=5
+     through store/serve.js, with the viewport set to exactly 1280x800. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    position: relative; color: #f1f1f1; font: 18px/1.5 "Segoe UI", Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(900px 600px at 85% 40%, rgba(255, 200, 40, .13), transparent 70%),
+      radial-gradient(700px 500px at 0% 100%, rgba(255, 170, 0, .08), transparent 70%),
+      #121212;
+  }
+  .shot { position: absolute; inset: 0; display: none; }
+  .shot.on { display: block; }
+  .brand { position: absolute; left: 64px; top: 48px; display: flex; align-items: center; gap: 12px;
+    font-size: 18px; font-weight: 600; color: #ddd; }
+  .brand img { width: 36px; height: 36px; }
+  .copy { position: absolute; left: 64px; width: 420px; }
+  h1 { margin: 0 0 18px; font-size: 46px; line-height: 1.12; font-weight: 800; letter-spacing: -.5px; }
+  h1 em { font-style: normal; color: #ffd23f; }
+  .copy p { margin: 0 0 16px; color: #b9b9b9; font-size: 20px; }
+  ul.points { list-style: none; padding: 0; margin: 24px 0 0; }
+  ul.points li { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 14px; color: #e6e6e6; font-size: 19px; }
+  ul.points li::before { content: ""; flex: none; width: 22px; height: 22px; margin-top: 3px; border-radius: 50%;
+    background: #ffd23f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='%23121212'/%3E%3C/svg%3E") center/16px no-repeat; }
+  .frame { position: absolute; border: 0; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08); background: #0f0f0f; }
+  .frame.light { background: #fff; }
+  .callout { position: absolute; display: none; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    background: #ffd23f; color: #121212; font-weight: 700; font-size: 16px; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+  .callout::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px;
+    border: 7px solid transparent; border-bottom: 0; border-top-color: #ffd23f; }
+  .callout.below::after { bottom: auto; top: -7px; border-top: 0; border-bottom: 7px solid #ffd23f; }
+  .label { position: absolute; font-size: 15px; font-weight: 600; color: #cfcfcf; letter-spacing: .3px; }
+  .label b { color: #ffd23f; font-weight: 700; }
+  .center { left: 0; right: 0; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- 1: what it does -->
+<section class="shot" data-n="1">
+  <div class="brand"><img src="../icons/icon-128.png" alt="">YouTube Auto-Like</div>
+  <div class="copy" style="top: 190px; width: 400px">
+    <h1>Auto-like the channels you <em>love</em></h1>
+    <p>Tap the heart next to Like once. From then on, every video you open from that channel is liked for you.</p>
+  </div>
+  <iframe class="frame fit" data-scene="kind=watch;on=1;liked=1;w=700;art=0" style="left: 520px; top: 96px; width: 700px; height: 560px"></iframe>
+  <div class="callout below" data-target="1" data-el="yt-auto-like-toggle">Auto-like is on for this channel</div>
+</section>
+
+<!-- 2: gold = liked by the extension, in both themes -->
+<section class="shot" data-n="2">
+  <div class="brand"><img src="../icons/icon-128.png" alt="">YouTube Auto-Like</div>
+  <div class="copy" style="top: 170px; width: 430px">
+    <h1>See at a glance what it <em>liked</em></h1>
+    <p>A gold thumb means the extension liked the video for you, even when you come back to it later.</p>
+    <p>Unlike a video yourself and it stays unliked.</p>
+  </div>
+  <div class="label" style="left: 560px; top: 170px">OFF &nbsp;·&nbsp; light theme</div>
+  <iframe class="frame light zoom" data-scene="kind=watch;theme=light;w=520;crop=row;ch=1" style="left: 560px; top: 200px"></iframe>
+  <div class="label" style="left: 560px; top: 340px"><b>ON</b> &nbsp;·&nbsp; light theme</div>
+  <iframe class="frame light zoom" data-scene="kind=watch;theme=light;on=1;liked=1;w=520;crop=row;ch=1" style="left: 560px; top: 370px"></iframe>
+  <div class="label" style="left: 560px; top: 510px"><b>ON</b> &nbsp;·&nbsp; dark theme</div>
+  <iframe class="frame zoom" data-scene="kind=watch;on=1;liked=1;w=520;crop=row;ch=2" style="left: 560px; top: 540px"></iframe>
+</section>
+
+<!-- 3: channel page -->
+<section class="shot" data-n="3">
+  <div class="copy center" style="top: 44px; width: auto">
+    <h1 style="font-size: 42px; margin-bottom: 8px">Or switch it on from the <em>channel page</em></h1>
+    <p>The same switch sits next to Subscribe, and both stay in sync.</p>
+  </div>
+  <iframe class="frame light" data-scene="kind=channel;theme=light;on=1;w=1072;art=0" style="left: 80px; top: 196px; width: 1120px; height: 640px"></iframe>
+  <div class="callout below" data-target="3" data-el="yt-auto-like-channel-toggle">One tap per channel</div>
+</section>
+
+<!-- 4: history -->
+<section class="shot" data-n="4">
+  <div class="brand"><img src="../icons/icon-128.png" alt="">YouTube Auto-Like</div>
+  <div class="copy" style="top: 170px; width: 470px">
+    <h1>Everything it liked, in <em>one place</em></h1>
+    <p>Click the toolbar icon to see your channels and every video the extension liked.</p>
+    <ul class="points">
+      <li>Open any video again in one click</li>
+      <li>Remove entries or clear the history</li>
+      <li>Turn channels off from the list</li>
+    </ul>
+  </div>
+  <iframe class="frame popup" data-popup="history" style="left: 660px; top: 60px"></iframe>
+</section>
+
+<!-- 5: privacy and backup -->
+<section class="shot" data-n="5">
+  <div class="brand"><img src="../icons/icon-128.png" alt="">YouTube Auto-Like</div>
+  <div class="copy" style="top: 160px; width: 500px">
+    <h1>Private by <em>design</em></h1>
+    <ul class="points">
+      <li>Only likes videos you actually open</li>
+      <li>Nothing runs in the background</li>
+      <li>Your channels and history stay in your browser</li>
+      <li>Export a backup and import it anywhere</li>
+    </ul>
+  </div>
+  <iframe class="frame popup" data-popup="backup" style="left: 660px; top: 110px"></iframe>
+</section>
+
+<script>
+  (async () => {
+    const n = new URLSearchParams(location.search.slice(1).replace(/;/g, '&')).get('n') || '1';
+    const shot = document.querySelector(`.shot[data-n="${n}"]`);
+    shot.classList.add('on');
+    const ZOOM = 1.2; // close-ups in shot 2
+    const POPUP_ZOOM = 1.42;
+
+    const loaded = (frame) => new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const frames = [...shot.querySelectorAll('iframe')];
+
+    await Promise.all(frames.map((frame) => {
+      const done = loaded(frame);
+      frame.src = frame.dataset.popup
+        ? `popup-frame.html?tab=${frame.dataset.popup}`
+        : `scene.html?${frame.dataset.scene}`;
+      return done;
+    }));
+    await sleep(900); // fonts, popup data, toggle animations
+
+    frames.forEach((frame) => {
+      const doc = frame.contentDocument;
+      if (frame.classList.contains('zoom')) {
+        // Show just the channel row, enlarged.
+        const row = doc.querySelector('.row');
+        const rect = row.getBoundingClientRect();
+        const pad = 14;
+        doc.querySelector('.art').style.display = 'none';
+        doc.querySelector('.title').style.display = 'none';
+        doc.querySelector('.subscribe').style.display = 'none';
+        doc.querySelector('ytd-watch-metadata').style.margin = '0';
+        doc.querySelector('main').style.padding = `${pad}px 18px`;
+        const width = doc.querySelector('main').offsetWidth;
+        const height = row.offsetHeight + pad * 2;
+        Object.assign(frame.style, { width: `${width}px`, height: `${height}px`, transform: `scale(${ZOOM})`, transformOrigin: '0 0' });
+        void rect;
+      }
+      if (frame.classList.contains('fit')) {
+        const main = doc.querySelector('main');
+        frame.style.width = `${main.offsetWidth}px`;
+        frame.style.height = `${main.offsetHeight}px`;
+      }
+      if (frame.dataset.popup) {
+        const body = doc.body;
+        Object.assign(frame.style, {
+          width: `${body.offsetWidth}px`, height: `${body.scrollHeight}px`,
+          transform: `scale(${POPUP_ZOOM})`, transformOrigin: '0 0',
+        });
+      }
+    });
+    await sleep(300);
+
+    // Point callouts at the real buttons.
+    shot.querySelectorAll('.callout').forEach((callout) => {
+      const frame = frames[0];
+      const el = frame.contentDocument.querySelector(callout.dataset.el);
+      const r = el.getBoundingClientRect();
+      const f = frame.getBoundingClientRect();
+      callout.style.display = 'flex';
+      const cx = f.left + r.left + r.width / 2;
+      callout.style.left = `${cx - callout.offsetWidth / 2}px`;
+      callout.style.top = callout.classList.contains('below')
+        ? `${f.top + r.bottom + 12}px`
+        : `${f.top + r.top - callout.offsetHeight - 14}px`;
+    });
+    document.documentElement.dataset.ready = '1';
+  })();
+</script>
+</body>
+</html>

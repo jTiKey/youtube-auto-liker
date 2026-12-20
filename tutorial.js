@@ -20,7 +20,8 @@ const ytAutoLikeTutorial = (() => {
         'open from this channel will be liked. The video you\'re watching is liked right away, ' +
         'and a <b style="color:#ffd700">gold ring</b> shows the channel is on. ' +
         'Click the heart again to turn it off. Channel pages have the same ' +
-        'switch next to the Subscribe button.',
+        'switch next to the Subscribe button. Channels whose notification bell ' +
+        'you\'ve set to <b>All</b> are auto-liked too.',
       target: () =>
         visible(document.querySelector('yt-auto-like-toggle')) ||
         document.querySelector('ytd-watch-metadata segmented-like-dislike-button-view-model'),
@@ -35,7 +36,8 @@ const ytAutoLikeTutorial = (() => {
     {
       title: 'Channels and history',
       body: 'Click the extension\'s icon in the Chrome toolbar to manage your ' +
-        'channels and see every video the extension has liked.',
+        'channels, see every video the extension has liked, and change settings ' +
+        'such as auto-liking channels with the bell on "All".',
       target: null,
     },
   ];

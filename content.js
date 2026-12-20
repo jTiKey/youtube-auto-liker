@@ -138,9 +138,8 @@
     }
   }
 
-  // ---- Bell trigger (optional, settings.bellAutoLike) ----------------------
-  // Likes when the channel's notification bell is set to "All". Kept as an
-  // option; disabled by default.
+  // ---- Bell trigger (settings.bellAutoLike, on by default) -----------------
+  // Likes when the channel's notification bell is set to "All".
 
   const BELL_WRAPPER_SELECTOR = '#notification-preference-button';
   const ALL_NOTIFICATIONS_LABEL = 'Current setting is all notifications';
@@ -249,13 +248,15 @@
     if (enabled) likeCurrentVideo(run, 'channel is on');
     else log('auto-like is off for', channel.id);
 
-    const watchBell = settings.bellAutoLike ? createBellWatcher(run) : null;
+    // Changed from the popup while on this video: see onSettingsChanged below.
+    run.bellAutoLike = settings.bellAutoLike;
+    const watchBell = createBellWatcher(run);
 
     // Keep the toggle in place (YouTube re-renders the action row) and, if
     // enabled, watch the bell, until the user leaves this video.
     while (!run.cancelled && getVideoId() === videoId) {
       toggle.mount();
-      if (watchBell) watchBell();
+      if (run.bellAutoLike) watchBell();
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
     toggle.remove();
@@ -369,6 +370,11 @@
     try {
       run.setEnabled(await ytAutoLikeStorage.isChannelEnabled(channelId));
     } catch (e) { /* extension context gone */ }
+  });
+
+  // Follow the bell setting when it's switched in the popup.
+  ytAutoLikeStorage.onSettingsChanged((settings) => {
+    if (currentRun) currentRun.bellAutoLike = settings.bellAutoLike;
   });
 
   injectStyle();

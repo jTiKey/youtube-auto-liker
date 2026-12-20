@@ -76,19 +76,31 @@ describe('channels', () => {
 });
 
 describe('settings', () => {
-  it('defaults bellAutoLike to false and merges updates', async () => {
+  it('defaults bellAutoLike to true and merges updates', async () => {
     const chrome = createFakeChrome();
     const { storage } = loadStorage(chrome);
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: false });
-    assert.deepEqual(await storage.updateSettings({ bellAutoLike: true }), { bellAutoLike: true });
     assert.deepEqual(await storage.getSettings(), { bellAutoLike: true });
-    assert.deepEqual(chrome.storage.sync.dump(), { settings: { bellAutoLike: true } });
+    assert.deepEqual(await storage.updateSettings({ bellAutoLike: false }), { bellAutoLike: false });
+    assert.deepEqual(await storage.getSettings(), { bellAutoLike: false });
+    assert.deepEqual(chrome.storage.sync.dump(), { settings: { bellAutoLike: false } });
+  });
+
+  it('reports settings changes with defaults filled in', async () => {
+    const chrome = createFakeChrome();
+    const { storage } = loadStorage(chrome);
+    const seen = [];
+    storage.onSettingsChanged((settings) => seen.push(settings));
+    await storage.updateSettings({ bellAutoLike: false });
+    await new Promise((resolve) => chrome.storage.sync.set({ settings: {} }, resolve)); // older shape
+    await storage.enableChannel('/@a', 'A'); // not a settings change
+    await sleep(5);
+    assert.deepEqual(seen, [{ bellAutoLike: false }, { bellAutoLike: true }]);
   });
 
   it('keeps defaults for settings saved by an older version', async () => {
     const chrome = createFakeChrome({ sync: { settings: {} } });
     const { storage } = loadStorage(chrome);
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: false });
+    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true });
   });
 });
 
@@ -194,7 +206,7 @@ describe('exportData', () => {
     const { storage } = loadStorage(createFakeChrome());
     const data = await storage.exportData();
     assert.deepEqual([data.channels, data.history, data.tutorialSeen], [[], [], false]);
-    assert.deepEqual(data.settings, { bellAutoLike: false });
+    assert.deepEqual(data.settings, { bellAutoLike: true });
   });
 });
 

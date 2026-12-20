@@ -5,7 +5,9 @@
 
   // ---- Tabs -----------------------------------------------------------------
 
-  const tabs = { channels: $('tab-channels'), history: $('tab-history'), backup: $('tab-backup') };
+  const tabs = {
+    channels: $('tab-channels'), history: $('tab-history'), backup: $('tab-backup'), settings: $('tab-settings'),
+  };
 
   // The page also opens in a full tab (?full=1), because Chrome closes the
   // toolbar popup as soon as a file picker opens.
@@ -139,6 +141,22 @@
     await ytAutoLikeStorage.clearLikedVideos();
   });
 
+  // ---- Settings -------------------------------------------------------------
+
+  async function renderSettings() {
+    const settings = await ytAutoLikeStorage.getSettings();
+    $('setting-bell').checked = settings.bellAutoLike;
+  }
+
+  $('setting-bell').addEventListener('change', async () => {
+    const input = $('setting-bell');
+    try {
+      await ytAutoLikeStorage.updateSettings({ bellAutoLike: input.checked });
+    } catch (e) {
+      input.checked = !input.checked; // not saved: show the real state
+    }
+  });
+
   // ---- Backup ---------------------------------------------------------------
 
   function setStatus(message, kind = '') {
@@ -233,6 +251,8 @@
 
   ytAutoLikeStorage.onChannelsChanged(renderChannels);
   ytAutoLikeStorage.onHistoryChanged(renderHistory);
+  ytAutoLikeStorage.onSettingsChanged(renderSettings);
+  renderSettings();
   renderChannels();
   renderHistory();
 })();

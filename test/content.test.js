@@ -322,7 +322,7 @@ describe('navigation', () => {
   });
 });
 
-// ---- Optional bell trigger -------------------------------------------------------------
+// ---- Bell trigger -------------------------------------------------------------
 
 describe('bell trigger (bellAutoLike setting)', () => {
   const ALL = 'Current setting is all notifications. Tap to change your notification setting for Chan Name';
@@ -353,8 +353,31 @@ describe('bell trigger (bellAutoLike setting)', () => {
     assert.equal(clicks.length, 0);
   });
 
-  it('is off by default', async () => {
-    const { toggle, clicks } = open({ html: watchPage({ bell: ALL }) });
+  it('is on by default', async () => {
+    const { chrome, clicks } = open({ html: watchPage({ bell: ALL }) });
+    await waitUntil(() => chrome.storage.local.data.get('video:VIDEO000001'), { message: 'bell like' });
+    assert.equal(clicks.length, 1);
+  });
+
+  it('can be turned off', async () => {
+    const { toggle, clicks } = open({ sync: { settings: { bellAutoLike: false } }, html: watchPage({ bell: ALL }) });
+    await toggleReady(toggle);
+    await sleep(300);
+    assert.equal(clicks.length, 0);
+  });
+
+  it('follows the setting when it is switched in the popup', async () => {
+    const { chrome, toggle, clicks } = open({ sync: { settings: { bellAutoLike: false } }, html: watchPage({ bell: ALL }) });
+    await toggleReady(toggle);
+    await sleep(300);
+    assert.equal(clicks.length, 0);
+
+    chrome.storage.sync.set({ settings: { bellAutoLike: true } });
+    await waitUntil(() => clicks.length === 1, { message: 'like after turning the setting on' });
+  });
+
+  it('does not like again a video the user unliked', async () => {
+    const { toggle, clicks } = open({ local: historyEntry(), html: watchPage({ bell: ALL }) });
     await toggleReady(toggle);
     await sleep(300);
     assert.equal(clicks.length, 0);

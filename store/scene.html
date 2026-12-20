@@ -1,0 +1,180 @@
+<!doctype html>
+<!-- A simplified YouTube-style page with the extension's real buttons
+     (toggle.js), for store screenshots. Channels, videos and artwork are made
+     up. Parameters:
+       kind=watch|channel   page type
+       theme=dark|light
+       on=1                 auto-like is on for the channel
+       liked=1              the video was liked by the extension (gold thumb)
+       art=0..4             artwork palette
+       w=<px>               page width -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #fff; --fg: #0f0f0f; --muted: #606060; --chip: rgba(0, 0, 0, .05); --line: rgba(0, 0, 0, .1);
+    --sub-bg: #0f0f0f; --sub-fg: #fff;
+  }
+  html[dark] {
+    --bg: #0f0f0f; --fg: #f1f1f1; --muted: #aaa; --chip: rgba(255, 255, 255, .1); --line: rgba(255, 255, 255, .2);
+    --sub-bg: #f1f1f1; --sub-fg: #0f0f0f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 "Segoe UI", Roboto, Arial, sans-serif; }
+  main { padding: 24px; }
+  .art { display: block; width: 100%; border-radius: 12px; }
+
+  /* Watch page */
+  ytd-watch-metadata { display: block; margin-top: 12px; }
+  .title { font-size: 20px; font-weight: 700; margin: 0 0 12px; line-height: 1.35; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .owner { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .avatar { flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; }
+  .owner .avatar { width: 40px; height: 40px; font-size: 18px; }
+  .name { font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .subs { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 0;
+    border-radius: 20px; background: var(--chip); color: var(--fg); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; white-space: nowrap; }
+  .subscribe { background: var(--sub-bg); color: var(--sub-fg); margin-left: 12px; }
+  #top-level-buttons-computed { display: flex; align-items: center; position: relative; }
+  #top-level-buttons-computed > * + * { margin-left: 8px; }
+  /* As on YouTube: the heart segment sits flush against the like pill. */
+  #top-level-buttons-computed > yt-auto-like-toggle + * { margin-left: 0; }
+  segmented-like-dislike-button-view-model { display: inline-flex; height: 40px; border-radius: 20px; background: var(--chip); }
+  like-button-view-model button, .dislike { display: inline-flex; align-items: center; gap: 6px; height: 40px; border: 0;
+    background: none; color: var(--fg); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; }
+  like-button-view-model button { padding: 0 14px 0 12px; border-radius: 20px 0 0 20px; position: relative; }
+  like-button-view-model button::after { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+  .dislike { padding: 0 14px 0 10px; border-radius: 0 20px 20px 0; }
+  ytd-watch-metadata[data-yt-auto-like-fused] segmented-like-dislike-button-view-model { border-radius: 0 20px 20px 0; }
+  svg.icon { width: 24px; height: 24px; fill: currentColor; }
+  .more { width: 40px; padding: 0; justify-content: center; }
+  /* Same rule content.js injects: gold thumb on videos the extension liked. */
+  ytd-watch-metadata[data-yt-auto-like="liked"] like-button-view-model button[aria-pressed="true"] svg path { fill: #ffd700 !important; }
+
+  /* Channel page */
+  ytd-browse { display: block; }
+  .banner { height: 170px; object-fit: cover; }
+  yt-page-header-view-model { display: flex; gap: 24px; align-items: center; margin: 24px 0 20px; }
+  yt-page-header-view-model .avatar { width: 150px; height: 150px; font-size: 64px; }
+  .channel-name { font-size: 36px; font-weight: 700; margin: 0 0 6px; line-height: 1.1; }
+  yt-content-metadata-view-model { display: block; color: var(--muted); font-size: 14px; }
+  yt-content-metadata-view-model span:first-child { color: var(--fg); font-weight: 600; }
+  .about { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
+  yt-flexible-actions-view-model { display: flex; align-items: center; gap: 8px; }
+  yt-flexible-actions-view-model .subscribe { margin: 0; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--muted); }
+  .tabs span { padding: 10px 0; }
+  .tabs .on { color: var(--fg); border-bottom: 2px solid var(--fg); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 18px; }
+  .grid .art { border-radius: 10px; }
+  .grid .t { font-weight: 600; margin-top: 8px; font-size: 14px; line-height: 1.3; }
+  .grid .m { color: var(--muted); font-size: 12px; }
+</style>
+<script src="../toggle.js"></script>
+</head>
+<body>
+<main id="main"></main>
+<script>
+  (() => {
+    // Options may be separated by ';' as well as '&' (easier to pass through shells).
+    const params = new URLSearchParams(location.search.slice(1).replace(/;/g, '&'));
+    const kind = params.get('kind') || 'watch';
+    const on = params.get('on') === '1';
+    const liked = params.get('liked') === '1';
+    const artIndex = Number(params.get('art') || 0);
+    if ((params.get('theme') || 'dark') === 'dark') document.documentElement.setAttribute('dark', '');
+    document.getElementById('main').style.width = `${params.get('w') || 760}px`;
+
+    const PALETTES = [
+      ['#1d3b2a', '#f6c453', '#2f6b45', '#4f9a5f', '#87c56f', '#ffe9a8'], // garden
+      ['#2a1840', '#ff8a5b', '#5a2a5e', '#8f3b6a', '#d1567a', '#ffd3a1'], // dusk
+      ['#0f2a3f', '#ffd166', '#1f4e6b', '#2f7a92', '#6fb7b7', '#cfeee8'], // lake
+      ['#3a2a1c', '#ffb347', '#6b4226', '#9c6b3e', '#d9a066', '#fde3b0'], // desert
+      ['#14213d', '#e9eef5', '#263b6a', '#3f5ea8', '#7ea2e0', '#c9d8ff'], // night
+    ];
+    // Simple layered landscape artwork.
+    function art(i, w, h, cls = 'art') {
+      const [deep, sun, a, b, c, sky] = PALETTES[i % PALETTES.length];
+      const hill = (y, amp, color, phase) => {
+        let d = `M0 ${h} L0 ${y}`;
+        for (let x = 0; x <= w; x += w / 8) d += ` Q${x + w / 16} ${y - amp * Math.sin((x / w) * 6 + phase)} ${x + w / 8} ${y}`;
+        return `<path d="${d} L${w} ${h}Z" fill="${color}"/>`;
+      };
+      return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="s${i}${w}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${deep}"/><stop offset="1" stop-color="${sky}"/></linearGradient></defs>
+        <rect width="${w}" height="${h}" fill="url(#s${i}${w})"/>
+        <circle cx="${w * 0.68}" cy="${h * 0.42}" r="${h * 0.16}" fill="${sun}" opacity=".95"/>
+        ${hill(h * 0.62, h * 0.08, c, 0.5)}${hill(h * 0.72, h * 0.07, b, 2)}${hill(h * 0.84, h * 0.05, a, 4)}
+      </svg>`;
+    }
+
+    const THUMB = 'M21 8h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.58 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2c0-1.1-.9-2-2-2zm0 4l-3 7H9V9l4.34-4.34L12.23 10H21v2zM1 9h4v12H1z';
+    const THUMB_FILLED = 'M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z';
+    const icon = (d, style = '') => `<svg class="icon" viewBox="0 0 24 24" style="${style}"><path d="${d}"/></svg>`;
+    const CHANNELS = [
+      ['Pixel Garden', '@pixelgarden', '1.2M', 'Building a tiny greenhouse from old windows', '#3f8f55'],
+      ['Night Owl Kitchen', '@nightowlkitchen', '486K', '15-minute midnight ramen, three ways', '#b24a6e'],
+      ['Field Notes', '@fieldnotes', '312K', 'Tracking a heron for a whole morning', '#2f7a92'],
+    ];
+    const [name, handle, subs, title, color] = CHANNELS[Number(params.get('ch') || 0)];
+    const avatar = (cls = '') => `<div class="avatar ${cls}" style="background:${color}">${name[0]}</div>`;
+    const main = document.getElementById('main');
+    const width = parseInt(main.style.width, 10) - 0;
+
+    if (kind === 'watch') {
+      main.innerHTML = `
+        ${art(artIndex, 1280, 720)}
+        <ytd-watch-metadata ${liked ? 'data-yt-auto-like="liked"' : ''}>
+          <h1 class="title">${title}</h1>
+          <div class="row">
+            <div class="owner">${avatar()}<div><div class="name">${name}</div><div class="subs">${subs} subscribers</div></div>
+              <button class="pill subscribe">Subscribed</button></div>
+            <div id="top-level-buttons-computed">
+              <segmented-like-dislike-button-view-model>
+                <like-button-view-model><button aria-pressed="${liked}">${icon(liked ? THUMB_FILLED : THUMB)}18K</button></like-button-view-model>
+                <button class="dislike">${icon(THUMB, 'transform:rotate(180deg)')}</button>
+              </segmented-like-dislike-button-view-model>
+              <button class="pill">Share</button>
+              <button class="pill more">&middot;&middot;&middot;</button>
+            </div>
+          </div>
+        </ytd-watch-metadata>`;
+      const toggle = ytAutoLikeToggle.create({ onToggle() {} });
+      toggle.update({ enabled: on, channelName: name });
+      const mount = () => toggle.mount();
+      mount();
+      document.fonts.ready.then(mount);
+      setTimeout(mount, 300);
+    } else {
+      const videos = ['Pruning tomatoes: what actually works', 'Seed swap haul and garden plan',
+        'Building a tiny greenhouse from old windows', 'A year of compost in 10 minutes'];
+      main.innerHTML = `
+        <ytd-browse page-subtype="channels">
+          ${art(artIndex, width, 170, 'art banner')}
+          <yt-page-header-view-model>
+            ${avatar()}
+            <div>
+              <h1 class="channel-name">${name}</h1>
+              <yt-content-metadata-view-model><span>${handle}</span> · ${subs} subscribers · 412 videos</yt-content-metadata-view-model>
+              <div class="about">Small-space gardening, one project at a time. New videos every Friday.</div>
+              <yt-flexible-actions-view-model>
+                <div><button class="pill subscribe">Subscribed</button></div>
+                <div><button class="pill">Join</button></div>
+              </yt-flexible-actions-view-model>
+            </div>
+          </yt-page-header-view-model>
+          <div class="tabs"><span>Home</span><span class="on">Videos</span><span>Shorts</span><span>Playlists</span><span>Community</span></div>
+          <div class="grid">${videos.map((t, i) => `<div>${art(i + 1, 320, 180)}<div class="t">${t}</div>
+            <div class="m">${['2 days', '1 week', '3 weeks', '1 month'][i]} ago</div></div>`).join('')}</div>
+        </ytd-browse>`;
+      const button = ytAutoLikeToggle.createChannelButton({ onToggle() {} });
+      button.update({ enabled: on, channelName: name });
+      button.mount();
+    }
+  })();
+</script>
+</body>
+</html>

@@ -168,6 +168,44 @@ describe('popup: tabs', () => {
   });
 });
 
+describe('popup: settings tab', () => {
+  it('has the bell setting on by default', async () => {
+    const { document } = open({ query: '?tab=settings' });
+    assert.equal($(document, 'panel-settings').hidden, false);
+    await waitUntil(() => $(document, 'setting-bell').checked, { message: 'switch on' });
+  });
+
+  it('shows a saved "off" and saves changes', async () => {
+    const { document, chrome } = open({ sync: { settings: { bellAutoLike: false } } });
+    const input = $(document, 'setting-bell');
+    input.checked = true; // so the test can see renderSettings() set it to off
+    await waitUntil(() => !input.checked, { message: 'switch off' });
+
+    input.click();
+    await waitUntil(() => chrome.storage.sync.data.get('settings')?.bellAutoLike === true, { message: 'saved on' });
+    input.click();
+    await waitUntil(() => chrome.storage.sync.data.get('settings')?.bellAutoLike === false, { message: 'saved off' });
+  });
+
+  it('reverts the switch if saving fails', async () => {
+    const { document, chrome } = open();
+    const input = $(document, 'setting-bell');
+    await waitUntil(() => input.checked, { message: 'switch on' });
+    chrome.storage.sync.failNext = 'nope';
+    input.click();
+    assert.equal(input.checked, false);
+    await waitUntil(() => input.checked, { message: 'reverted' });
+    assert.equal(chrome.storage.sync.data.has('settings'), false);
+  });
+
+  it('follows changes made in another window', async () => {
+    const { document, chrome } = open();
+    await waitUntil(() => $(document, 'setting-bell').checked, { message: 'switch on' });
+    chrome.storage.sync.set({ settings: { bellAutoLike: false } });
+    await waitUntil(() => !$(document, 'setting-bell').checked, { message: 'switch off' });
+  });
+});
+
 describe('popup: backup tab', () => {
   // Simulates picking a file in the (hidden) file input.
   async function pickFile(document, contents) {

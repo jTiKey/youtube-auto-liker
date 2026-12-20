@@ -11,13 +11,13 @@ This extension likes YouTube videos for you from the channels you choose. Click 
 - A gold ring around the like pill shows the channel is auto-liked.
 - **History:** every video the extension likes is recorded (title, channel, time). The like button is gold for any video in the history, including when you come back to it later. Videos you liked yourself keep YouTube's normal look.
 - If you unlike an auto-liked video, the extension remembers and won't like it again.
-- The toolbar popup has three tabs: **Channels** (remove channels), **History** (open, remove or clear liked videos) and **Backup**.
+- The toolbar popup has four tabs: **Channels** (remove channels), **History** (open, remove or clear liked videos), **Backup** and **Settings**.
 - **Backup:** export your channels, history and settings to a JSON file, and import it again on another browser or after reinstalling. Importing merges by default (adds what's missing, keeps what you have); tick "Replace" to swap your data for the file's instead. Imported files are validated, and anything that doesn't look like a channel or video ID is dropped.
 - **Install ID:** each install gets a random ID (shown on the Backup tab). It's written into exports so you can tell which browser a backup came from. It's never sent anywhere.
 - Your channel list is saved with `chrome.storage.sync`, so it follows your Chrome profile. The history is kept in `chrome.storage.local` on this device (sync storage is too small for it).
 - Works when moving between videos inside YouTube, without a page reload.
 - Shows a short tutorial on the first video you open after installing.
-- Optional, currently without a UI: also auto-like when a channel's notification bell is set to "All" (the `bellAutoLike` setting in `storage.js`, off by default).
+- **Bell channels:** videos from channels whose notification bell you've set to "All" are auto-liked too, without tapping the heart. On by default; turn it off in the popup's **Settings** tab.
 
 ## Permissions
 - **`storage`**: Saves your list of auto-liked channels, the history of videos the extension liked, the random install ID, and remembers that you've seen the tutorial.
@@ -26,7 +26,7 @@ The content scripts run only on `https://www.youtube.com/*` pages.
 
 ## Limitations
 - Channels are identified by their URL (usually the `@handle`). If a channel changes its handle, turn auto-like on again.
-- The optional bell trigger reads the bell button's accessibility label, so it only works with YouTube set to English.
+- The bell setting reads the bell button's accessibility label, so it only works with YouTube set to English. The heart works in every language.
 - YouTube changes its markup from time to time; if auto-liking stops working, the selectors in `content.js` and `toggle.js` may need updating. The joined-pill look relies on YouTube's current pill shape; if YouTube restyles it, the seam may look off while everything keeps working.
 
 ## Installation
@@ -55,7 +55,7 @@ The content scripts run only on `https://www.youtube.com/*` pages.
 - `storage.js`: Saved channels and settings (`chrome.storage.sync`), history and install ID (`chrome.storage.local`), and export/import, shared by the content scripts and the popup.
 - `toggle.js`: The heart segment joined to YouTube's like pill (with the gold ring shown while a channel is on), and the "Auto-like" button next to Subscribe on channel pages.
 - `tutorial.js`: The first-run tutorial overlay.
-- `content.js`: Main content script. Listens for YouTube's `yt-navigate-finish` event, identifies the current video's channel, adds the toggle, likes the video if the channel is on (or, with `bellAutoLike`, if the bell is set to "All"), and colors the like button.
+- `content.js`: Main content script. Listens for YouTube's `yt-navigate-finish` event, identifies the current video's channel, adds the toggle, likes the video if the channel is on (or, with the bell setting on, if the bell is set to "All"), and colors the like button.
 - `popup.html` / `popup.js`: Toolbar popup with the channel list, history and backup. Importing opens the same page in a tab (`popup.html?full=1&tab=backup`), because the file picker would close the popup.
 
 ### Tests

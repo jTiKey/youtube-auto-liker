@@ -14,7 +14,7 @@ In short: the Extension keeps a list of the channels you chose and a history of 
 When the Extension likes a video for you, it saves:
 - the video's ID and title
 - the channel's address and name
-- the time it liked the video, and why (for example, "channel is on")
+- the time it liked the video, and why (for example, "channel is on" or "bell set to All")
 
 This is the History you see in the Extension's popup. It is used to:
 - color the like button gold on videos the Extension liked, including when you come back to them later
@@ -38,7 +38,7 @@ The install ID is not linked to you, your Google account or your device. It is s
 To work, the Extension reads parts of the YouTube video or channel page you have open:
 - the video ID, title and channel
 - whether the like button is already pressed
-- if the optional notification-bell setting is on, the bell's state
+- the state of the channel's notification bell, when the bell setting is on (it is by default; you can turn it off in the popup's Settings tab)
 
 It uses this only to decide whether to like the video and to show its buttons. Nothing is kept except the history and channel list described above.
 

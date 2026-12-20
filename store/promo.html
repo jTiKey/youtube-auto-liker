@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Chrome Web Store promo tiles. Open through store/serve.js with the
+     viewport set to the tile size:
+       ?tile=small     440x280
+       ?tile=marquee   1400x560 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow: hidden; }
+  body {
+    position: relative; color: #f1f1f1; font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(60% 90% at 80% 45%, rgba(255, 200, 40, .2), transparent 70%),
+      radial-gradient(50% 70% at 0% 100%, rgba(255, 170, 0, .1), transparent 70%),
+      #121212;
+  }
+  .tile { display: none; position: relative; width: 100%; height: 100%; }
+  .tile.on { display: block; }
+  em { font-style: normal; color: #ffd23f; }
+
+  /* Small tile: 440x280 */
+  .small { width: 440px; height: 280px; }
+  .small .icon { position: absolute; left: 36px; top: 50%; width: 132px; height: 132px; margin-top: -66px;
+    filter: drop-shadow(0 10px 24px rgba(255, 190, 0, .35)); }
+  .small .text { position: absolute; left: 196px; right: 28px; top: 50%; transform: translateY(-50%); }
+  .small .name { font-size: 15px; font-weight: 600; color: #cfcfcf; margin-bottom: 8px; letter-spacing: .2px; }
+  .small h1 { margin: 0; font-size: 31px; line-height: 1.12; font-weight: 800; letter-spacing: -.3px; }
+
+  /* Marquee: 1400x560 */
+  .marquee { width: 1400px; height: 560px; }
+  .marquee .copy { position: absolute; left: 88px; top: 50%; transform: translateY(-50%); width: 560px; }
+  .marquee .brand { display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 600; color: #ddd; margin-bottom: 28px; }
+  .marquee .brand img { width: 52px; height: 52px; }
+  .marquee h1 { margin: 0 0 18px; font-size: 58px; line-height: 1.08; font-weight: 800; letter-spacing: -.8px; }
+  .marquee p { margin: 0; font-size: 22px; line-height: 1.5; color: #b9b9b9; }
+  .frame { position: absolute; border: 0; border-radius: 16px; overflow: hidden; background: #0f0f0f;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08); }
+  .frame.light { background: #fff; }
+</style>
+</head>
+<body>
+
+<section class="tile small" data-tile="small">
+  <img class="icon" src="../icons/icon-128.png" alt="">
+  <div class="text">
+    <div class="name">YouTube Auto-Like</div>
+    <h1>Auto-like the channels you <em>love</em></h1>
+  </div>
+</section>
+
+<section class="tile marquee" data-tile="marquee">
+  <div class="copy">
+    <div class="brand"><img src="../icons/icon-128.png" alt="">YouTube Auto-Like</div>
+    <h1>Auto-like the channels you <em>love</em></h1>
+    <p>Tap the heart once. Every video you open from that channel is liked for you.</p>
+  </div>
+  <!-- Two close-ups of the real button row, staggered. -->
+  <iframe class="frame light" data-scene="kind=watch;theme=light;on=1;liked=1;w=560;ch=1" style="left: 700px; top: 122px"></iframe>
+  <iframe class="frame" data-scene="kind=watch;on=1;liked=1;w=560;ch=0" style="left: 660px; top: 302px"></iframe>
+</section>
+
+<script>
+  (async () => {
+    const tile = new URLSearchParams(location.search.slice(1).replace(/;/g, '&')).get('tile') || 'small';
+    document.querySelector(`.tile[data-tile="${tile}"]`).classList.add('on');
+    const ZOOM = 1.1;
+    const frames = [...document.querySelectorAll(`.tile[data-tile="${tile}"] iframe`)];
+    await Promise.all(frames.map((frame) => new Promise((resolve) => {
+      frame.addEventListener('load', resolve, { once: true });
+      frame.src = `scene.html?${frame.dataset.scene}`;
+    })));
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    frames.forEach((frame) => {
+      // Show just the channel row, enlarged.
+      const doc = frame.contentDocument;
+      const pad = 16;
+      ['.art', '.title', '.subscribe'].forEach((sel) => { doc.querySelector(sel).style.display = 'none'; });
+      doc.querySelector('ytd-watch-metadata').style.margin = '0';
+      doc.querySelector('main').style.padding = `${pad}px 20px`;
+      Object.assign(frame.style, {
+        width: `${doc.querySelector('main').offsetWidth}px`,
+        height: `${doc.querySelector('.row').offsetHeight + pad * 2}px`,
+        transform: `scale(${ZOOM})`, transformOrigin: '0 0',
+      });
+    });
+    document.documentElement.dataset.ready = '1';
+  })();
+</script>
+</body>
+</html>

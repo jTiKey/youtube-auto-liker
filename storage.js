@@ -16,9 +16,9 @@ const ytAutoLikeStorage = (() => {
   const CHANNEL_PREFIX = 'channel:';
   const SETTINGS_KEY = 'settings';
   const DEFAULT_SETTINGS = {
-    // Also auto-like when the channel's notification bell is set to "All".
-    // Kept for a future option; no UI for it yet.
-    bellAutoLike: false,
+    // Also auto-like when the channel's notification bell is set to "All"
+    // (popup: Settings tab).
+    bellAutoLike: true,
   };
 
   const VIDEO_PREFIX = 'video:';
@@ -69,6 +69,15 @@ const ytAutoLikeStorage = (() => {
     const settings = { ...(await getSettings()), ...patch };
     await set({ [SETTINGS_KEY]: settings });
     return settings;
+  }
+
+  // callback(settings) whenever the settings change.
+  function onSettingsChanged(callback) {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === 'sync' && changes[SETTINGS_KEY]) {
+        callback({ ...DEFAULT_SETTINGS, ...changes[SETTINGS_KEY].newValue });
+      }
+    });
   }
 
   // ---- History of videos liked by the extension (storage.local) ----------
@@ -255,6 +264,7 @@ const ytAutoLikeStorage = (() => {
     listChannels,
     getSettings,
     updateSettings,
+    onSettingsChanged,
     onChannelsChanged,
     getLikedVideo,
     addLikedVideo,
