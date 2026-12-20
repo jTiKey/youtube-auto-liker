@@ -1,0 +1,15 @@
+# DigitalOcean App Platform spec: hosts the privacy policy page (docs/) as a
+# free static site, redeployed on every push to main.
+#   Create:  doctl apps create --spec .do/app.yaml
+#   Update:  doctl apps update <app-id> --spec .do/app.yaml
+name: youtube-auto-like
+static_sites:
+  - name: privacy
+    github:
+      repo: jTiKey/youtube-auto-liker
+      branch: main
+      deploy_on_push: true
+    source_dir: docs
+    # The site root shows the privacy policy too.
+    index_document: privacy.html
+    error_document: privacy.html
