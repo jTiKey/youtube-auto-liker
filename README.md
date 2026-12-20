@@ -58,6 +58,19 @@ The content scripts run only on `https://www.youtube.com/*` pages.
 - `content.js`: Main content script. Listens for YouTube's `yt-navigate-finish` event, identifies the current video's channel, adds the toggle, likes the video if the channel is on (or, with `bellAutoLike`, if the bell is set to "All"), and colors the like button.
 - `popup.html` / `popup.js`: Toolbar popup with the channel list, history and backup. Importing opens the same page in a tab (`popup.html?full=1&tab=backup`), because the file picker would close the popup.
 
+### Tests
+Unit tests use Node's built-in test runner (Node 20 or newer) and [jsdom](https://github.com/jsdom/jsdom):
+```bash
+npm install
+npm test
+```
+- `test/storage.test.js`: channels, settings, history, install ID, and export/import (validation, merge, replace, round trip).
+- `test/content.test.js`: the liking logic on a fake watch page: which videos get liked, the history and gold state, turning channels on/off, SPA navigation, the bell option and the channel page.
+- `test/toggle.test.js`, `test/tutorial.test.js`, `test/popup.test.js`: the heart and channel-page buttons, the first-run tutorial, and the popup's tabs, paging and backup.
+- `test/helpers/`: an in-memory fake of `chrome.storage`, and a loader that runs the extension's files in jsdom the way Chrome runs content scripts.
+
+The tests use simplified copies of YouTube's markup, so they don't catch YouTube changing its pages. Check that in the browser.
+
 ### Running the Extension
 1. Make changes to the code as needed.
 2. Reload the extension in your browser to apply the changes.

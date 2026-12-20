@@ -1,0 +1,425 @@
+'use strict';
+
+const { describe, it, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { createFakeChrome } = require('./helpers/fake-chrome');
+const { createPage, waitUntil, sleep } = require('./helpers/dom');
+
+// ---- Fixtures ----------------------------------------------------------------
+
+// A minimal YouTube watch page with the parts content.js reads.
+function watchPage({ videoId = 'VIDEO000001', renderedId = videoId, channel = '/@chan', channelName = 'Chan Name',
+  title = 'My video', pressed = false, bell = null } = {}) {
+  return `
+    <ytd-watch-flexy video-id="${renderedId}"></ytd-watch-flexy>
+    <ytd-watch-metadata>
+      <div id="title"><h1>${title}</h1></div>
+      <div id="owner">
+        <ytd-channel-name><a href="${channel}">${channelName}</a></ytd-channel-name>
+        ${bell === null ? '' : `<div id="notification-preference-button"><button aria-label="${bell}"></button></div>`}
+      </div>
+      <div id="menu">
+        <segmented-like-dislike-button-view-model>
+          <like-button-view-model><button aria-pressed="${pressed}">Like</button></like-button-view-model>
+        </segmented-like-dislike-button-view-model>
+      </div>
+    </ytd-watch-metadata>`;
+}
+
+function channelPage({ handle = '@chan', name = 'Chan Name' } = {}) {
+  return `
+    <ytd-browse page-subtype="channels">
+      <yt-page-header-view-model>
+        <h1>${name}</h1>
+        <yt-content-metadata-view-model><span>${handle}</span><span>1.2M subscribers</span></yt-content-metadata-view-model>
+        <yt-flexible-actions-view-model><div>Subscribe</div></yt-flexible-actions-view-model>
+      </yt-page-header-view-model>
+    </ytd-browse>`;
+}
+
+// Records what content.js asks of ytAutoLikeToggle instead of building UI.
+function createToggleStub() {
+  const stub = {
+    toggles: [],
+    channelButtons: [],
+    removeAllCalls: 0,
+    removeAllChannelButtonsCalls: 0,
+    create({ onToggle }) {
+      const toggle = fakeControl(onToggle);
+      stub.toggles.push(toggle);
+      return toggle;
+    },
+    createChannelButton({ onToggle }) {
+      const button = fakeControl(onToggle);
+      stub.channelButtons.push(button);
+      return button;
+    },
+    removeAll() { stub.removeAllCalls += 1; },
+    removeAllChannelButtons() { stub.removeAllChannelButtonsCalls += 1; },
+  };
+  return stub;
+}
+
+function fakeControl(onToggle) {
+  const control = {
+    onToggle,
+    state: null,
+    mounts: 0,
+    removed: false,
+    update(state) { control.state = { ...state }; },
+    mount() { control.mounts += 1; return true; },
+    remove() { control.removed = true; },
+  };
+  return control;
+}
+
+// Opens `url` with `html`, loads the real storage.js and content.js, and
+// stubs the toggle and tutorial.
+let page = null;
+function open({ url = 'https://www.youtube.com/watch?v=VIDEO000001', html = watchPage(), sync = {}, local = {} } = {}) {
+  const chrome = createFakeChrome({ sync, local });
+  const toggle = createToggleStub();
+  const tutorial = { shown: 0, hidden: 0, maybeShow() { tutorial.shown += 1; }, hide() { tutorial.hidden += 1; } };
+  page = createPage({ url, html, chrome, globals: { ytAutoLikeToggle: toggle, ytAutoLikeTutorial: tutorial } });
+
+  // Like YouTube, flip aria-pressed when the like button is clicked.
+  const clicks = [];
+  page.document.addEventListener('click', (e) => {
+    const button = e.target.closest('like-button-view-model button');
+    if (!button) return;
+    clicks.push(e.target.ownerDocument.defaultView.location.search);
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  }, true);
+
+  page.load('storage.js', 'content.js');
+  return { page, chrome, toggle, tutorial, clicks, document: page.document };
+}
+
+afterEach(() => {
+  if (page) page.close();
+  page = null;
+});
+
+const ENABLED = { 'channel:/@chan': { name: 'Chan Name', addedAt: 1 } };
+const historyEntry = (extra) => ({
+  'video:VIDEO000001': { title: 'My video', channelId: '/@chan', channelName: 'Chan Name', reason: 'channel is on', likedAt: 1, ...extra },
+});
+const state = (document) => document.querySelector('ytd-watch-metadata').getAttribute('data-yt-auto-like');
+const likeButton = (document) => document.querySelector('like-button-view-model button');
+
+// Waits for content.js to finish setting up the toggle for this video.
+const toggleReady = (toggle, index = 0) =>
+  waitUntil(() => toggle.toggles[index] && toggle.toggles[index].state, { message: 'toggle' });
+
+// ---- Watch page ------------------------------------------------------------------
+
+describe('watch page', () => {
+  it('likes a video from an auto-liked channel and records it', async () => {
+    const { chrome, toggle, clicks, document } = open({ sync: ENABLED });
+    await waitUntil(() => chrome.storage.local.data.get('video:VIDEO000001'), { message: 'history entry' });
+
+    assert.equal(clicks.length, 1);
+    assert.equal(likeButton(document).getAttribute('aria-pressed'), 'true');
+    assert.equal(state(document), 'liked');
+    const { likedAt, ...entry } = chrome.storage.local.data.get('video:VIDEO000001');
+    assert.deepEqual(entry, { title: 'My video', channelId: '/@chan', channelName: 'Chan Name', reason: 'channel is on' });
+    assert.equal(typeof likedAt, 'number');
+    assert.deepEqual(toggle.toggles[0].state, { enabled: true, channelName: 'Chan Name' });
+    assert.ok(toggle.toggles[0].mounts >= 1);
+  });
+
+  it('leaves videos from other channels alone', async () => {
+    const { chrome, toggle, clicks, document } = open({ sync: { 'channel:/@other': { name: 'Other' } } });
+    await toggleReady(toggle);
+    await sleep(50);
+
+    assert.equal(clicks.length, 0);
+    assert.equal(state(document), null);
+    assert.deepEqual(chrome.storage.local.dump(), {});
+    assert.deepEqual(toggle.toggles[0].state, { enabled: false, channelName: 'Chan Name' });
+  });
+
+  it('does not click a video the user already liked', async () => {
+    const { chrome, toggle, clicks, document } = open({ sync: ENABLED, html: watchPage({ pressed: true }) });
+    await toggleReady(toggle);
+    await sleep(50);
+
+    assert.equal(clicks.length, 0);
+    assert.equal(likeButton(document).getAttribute('aria-pressed'), 'true');
+    assert.equal(state(document), null, 'liked by the user, so not gold');
+    assert.deepEqual(chrome.storage.local.dump(), {});
+  });
+
+  it('shows gold for a video in the history', async () => {
+    const { toggle, clicks, document } = open({ sync: ENABLED, local: historyEntry(), html: watchPage({ pressed: true }) });
+    await toggleReady(toggle);
+    assert.equal(state(document), 'liked');
+    assert.equal(clicks.length, 0);
+  });
+
+  it('does not like again a video the user unliked after it was auto-liked', async () => {
+    const { chrome, toggle, clicks, document } = open({ sync: ENABLED, local: historyEntry() });
+    await toggleReady(toggle);
+    await sleep(50);
+
+    assert.equal(clicks.length, 0);
+    assert.equal(likeButton(document).getAttribute('aria-pressed'), 'false');
+    assert.equal(chrome.storage.local.data.get('video:VIDEO000001').likedAt, 1, 'history entry untouched');
+  });
+
+  it('reads the channel ID from /channel/ links and strips a trailing slash', async () => {
+    const { toggle, clicks } = open({
+      sync: { 'channel:/channel/UC123': { name: 'C' } },
+      html: watchPage({ channel: '/channel/UC123/' }),
+    });
+    await toggleReady(toggle);
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it('waits until the page has switched to the requested video', async () => {
+    const { toggle, clicks, document } = open({ sync: ENABLED, html: watchPage({ renderedId: 'OLDVIDEO001' }) });
+    await sleep(400);
+    assert.equal(clicks.length, 0, 'must not like the previous video still on screen');
+    assert.equal(toggle.toggles.length, 0);
+
+    document.querySelector('ytd-watch-flexy').setAttribute('video-id', 'VIDEO000001');
+    await waitUntil(() => clicks.length === 1, { message: 'like after render' });
+  });
+
+  it('shows the tutorial check once the toggle is set up', async () => {
+    const { toggle, tutorial } = open();
+    await toggleReady(toggle);
+    assert.equal(tutorial.shown, 1);
+  });
+
+  it('injects the gold style once', async () => {
+    const { toggle, document } = open({ sync: ENABLED });
+    await toggleReady(toggle);
+    const styles = document.querySelectorAll('#yt-auto-like-style');
+    assert.equal(styles.length, 1);
+    assert.match(styles[0].textContent, /\[data-yt-auto-like="liked"\][^{]*aria-pressed="true"[^{]*\{\s*fill: #ffd700 !important/);
+  });
+
+  it('keeps the toggle mounted while the user stays on the video', async () => {
+    const { toggle } = open();
+    await toggleReady(toggle);
+    const before = toggle.toggles[0].mounts;
+    await sleep(600);
+    assert.ok(toggle.toggles[0].mounts >= before + 2, 're-mounts every poll');
+  });
+});
+
+// ---- Turning a channel on and off ------------------------------------------------
+
+describe('heart toggle', () => {
+  it('turning a channel on saves it and likes the current video', async () => {
+    const { chrome, toggle, clicks } = open();
+    await toggleReady(toggle);
+
+    await toggle.toggles[0].onToggle();
+    assert.deepEqual(toggle.toggles[0].state, { enabled: true, channelName: 'Chan Name' });
+    assert.equal(chrome.storage.sync.data.get('channel:/@chan').name, 'Chan Name');
+    await waitUntil(() => chrome.storage.local.data.get('video:VIDEO000001'), { message: 'history entry' });
+    assert.equal(clicks.length, 1);
+    assert.equal(chrome.storage.local.data.get('video:VIDEO000001').reason, 'channel turned on');
+  });
+
+  it('turning a channel on likes even a video the user unliked before', async () => {
+    const { toggle, clicks } = open({ local: historyEntry() });
+    await toggleReady(toggle);
+    await toggle.toggles[0].onToggle();
+    await waitUntil(() => clicks.length === 1, { message: 'explicit like' });
+  });
+
+  it('turning a channel off removes it without unliking', async () => {
+    const { chrome, toggle, clicks, document } = open({ sync: ENABLED, html: watchPage({ pressed: true }) });
+    await toggleReady(toggle);
+
+    await toggle.toggles[0].onToggle();
+    assert.deepEqual(toggle.toggles[0].state, { enabled: false, channelName: 'Chan Name' });
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
+    assert.equal(clicks.length, 0);
+    assert.equal(likeButton(document).getAttribute('aria-pressed'), 'true');
+  });
+
+  it('reverts the toggle if saving fails', async () => {
+    const { chrome, toggle, clicks } = open();
+    await toggleReady(toggle);
+
+    chrome.storage.sync.failNext = 'QUOTA_BYTES quota exceeded';
+    await toggle.toggles[0].onToggle();
+    assert.deepEqual(toggle.toggles[0].state, { enabled: false, channelName: 'Chan Name' });
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
+    await sleep(50);
+    assert.equal(clicks.length, 0);
+  });
+
+  it('follows changes made elsewhere (popup, another tab) without liking', async () => {
+    const { chrome, toggle, clicks } = open();
+    await toggleReady(toggle);
+
+    chrome.storage.sync.set({ 'channel:/@chan': { name: 'Chan Name', addedAt: 2 } });
+    await waitUntil(() => toggle.toggles[0].state.enabled, { message: 'toggle on' });
+    chrome.storage.sync.remove('channel:/@chan');
+    await waitUntil(() => !toggle.toggles[0].state.enabled, { message: 'toggle off' });
+    assert.equal(clicks.length, 0);
+  });
+
+  it('ignores changes to other channels', async () => {
+    const { chrome, toggle } = open();
+    await toggleReady(toggle);
+    chrome.storage.sync.set({ 'channel:/@other': { name: 'Other' } });
+    await sleep(50);
+    assert.equal(toggle.toggles[0].state.enabled, false);
+  });
+});
+
+// ---- SPA navigation ----------------------------------------------------------------
+
+describe('navigation', () => {
+  it('handles the next video after SPA navigation', async () => {
+    const { chrome, toggle, clicks, document, page: p } = open({ sync: ENABLED });
+    await waitUntil(() => clicks.length === 1, { message: 'first like' });
+
+    // YouTube swaps the video in place.
+    document.querySelector('ytd-watch-flexy').setAttribute('video-id', 'VIDEO000002');
+    document.querySelector('#title h1').textContent = 'Second video';
+    likeButton(document).setAttribute('aria-pressed', 'false');
+    p.navigate('/watch?v=VIDEO000002');
+
+    await waitUntil(() => chrome.storage.local.data.get('video:VIDEO000002'), { message: 'second like' });
+    assert.equal(clicks.length, 2);
+    assert.equal(chrome.storage.local.data.get('video:VIDEO000002').title, 'Second video');
+    assert.equal(toggle.toggles.length, 2);
+    await waitUntil(() => toggle.toggles[0].removed, { message: 'old toggle removed' });
+  });
+
+  it('ignores a repeated navigate event for the same URL', async () => {
+    const { toggle, page: p } = open();
+    await toggleReady(toggle);
+    p.navigate('/watch?v=VIDEO000001');
+    await sleep(50);
+    assert.equal(toggle.toggles.length, 1);
+  });
+
+  it('cleans up when leaving the watch page', async () => {
+    const { toggle, tutorial, page: p } = open();
+    await toggleReady(toggle);
+    const removeAllBefore = toggle.removeAllCalls;
+
+    p.navigate('/feed/subscriptions');
+    await waitUntil(() => toggle.toggles[0].removed, { message: 'toggle removed' });
+    assert.ok(toggle.removeAllCalls > removeAllBefore);
+    assert.equal(tutorial.hidden, 1);
+  });
+
+  it('does nothing on pages that are neither videos nor channels', async () => {
+    const { toggle, chrome } = open({ url: 'https://www.youtube.com/', html: watchPage(), sync: ENABLED });
+    await sleep(100);
+    assert.equal(toggle.toggles.length, 0);
+    assert.equal(toggle.channelButtons.length, 0);
+    assert.deepEqual(chrome.storage.local.dump(), {});
+  });
+});
+
+// ---- Optional bell trigger -------------------------------------------------------------
+
+describe('bell trigger (bellAutoLike setting)', () => {
+  const ALL = 'Current setting is all notifications. Tap to change your notification setting for Chan Name';
+  const PERSONALIZED = 'Current setting is personalized notifications. Tap to change';
+
+  it('likes when the bell is set to "All"', async () => {
+    const { chrome, clicks } = open({ sync: { settings: { bellAutoLike: true } }, html: watchPage({ bell: ALL }) });
+    await waitUntil(() => chrome.storage.local.data.get('video:VIDEO000001'), { message: 'bell like' });
+    assert.equal(clicks.length, 1);
+    assert.equal(chrome.storage.local.data.get('video:VIDEO000001').reason, 'bell set to "All"');
+  });
+
+  it('likes when the user switches the bell to "All"', async () => {
+    const { toggle, clicks, document } = open({ sync: { settings: { bellAutoLike: true } }, html: watchPage({ bell: PERSONALIZED }) });
+    await toggleReady(toggle);
+    await sleep(300);
+    assert.equal(clicks.length, 0);
+
+    document.querySelector('#notification-preference-button button').setAttribute('aria-label', ALL);
+    await waitUntil(() => clicks.length === 1, { message: 'like after switch' });
+  });
+
+  it('ignores a hidden bell (channel not subscribed)', async () => {
+    const { toggle, clicks, document } = open({ sync: { settings: { bellAutoLike: true } }, html: watchPage({ bell: ALL }) });
+    document.querySelector('#notification-preference-button').style.visibility = 'hidden';
+    await toggleReady(toggle);
+    await sleep(300);
+    assert.equal(clicks.length, 0);
+  });
+
+  it('is off by default', async () => {
+    const { toggle, clicks } = open({ html: watchPage({ bell: ALL }) });
+    await toggleReady(toggle);
+    await sleep(300);
+    assert.equal(clicks.length, 0);
+  });
+});
+
+// ---- Channel page ----------------------------------------------------------------------
+
+describe('channel page', () => {
+  const channelButtonReady = (toggle) =>
+    waitUntil(() => toggle.channelButtons[0] && toggle.channelButtons[0].state, { message: 'channel button' });
+
+  it('adds the button next to Subscribe, with the saved state', async () => {
+    const { toggle } = open({ url: 'https://www.youtube.com/@chan/videos', html: channelPage(), sync: ENABLED });
+    await channelButtonReady(toggle);
+    assert.deepEqual(toggle.channelButtons[0].state, { enabled: true, channelName: 'Chan Name' });
+    assert.equal(toggle.toggles.length, 0);
+  });
+
+  it('saves under the same key the watch page uses', async () => {
+    const { chrome, toggle } = open({ url: 'https://www.youtube.com/@chan', html: channelPage() });
+    await channelButtonReady(toggle);
+    await toggle.channelButtons[0].onToggle();
+    assert.deepEqual(toggle.channelButtons[0].state, { enabled: true, channelName: 'Chan Name' });
+    assert.equal(chrome.storage.sync.data.get('channel:/@chan').name, 'Chan Name');
+
+    await toggle.channelButtons[0].onToggle();
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
+  });
+
+  it('matches the handle case-insensitively and uses the header\'s spelling', async () => {
+    const { chrome, toggle } = open({ url: 'https://www.youtube.com/@CHAN', html: channelPage({ handle: '@Chan' }) });
+    await channelButtonReady(toggle);
+    await toggle.channelButtons[0].onToggle();
+    assert.ok(chrome.storage.sync.data.has('channel:/@Chan'));
+  });
+
+  it('waits while the header still shows the previous channel', async () => {
+    const { toggle, document } = open({ url: 'https://www.youtube.com/@chan', html: channelPage({ handle: '@previous' }) });
+    await sleep(400);
+    assert.equal(toggle.channelButtons.length, 0);
+
+    document.querySelector('yt-content-metadata-view-model span').textContent = '@chan';
+    await channelButtonReady(toggle);
+  });
+
+  it('reverts the button if saving fails', async () => {
+    const { chrome, toggle } = open({ url: 'https://www.youtube.com/@chan', html: channelPage() });
+    await channelButtonReady(toggle);
+    chrome.storage.sync.failNext = 'nope';
+    await toggle.channelButtons[0].onToggle();
+    assert.equal(toggle.channelButtons[0].state.enabled, false);
+  });
+
+  it('follows changes made on a watch page in another tab', async () => {
+    const { chrome, toggle } = open({ url: 'https://www.youtube.com/@chan', html: channelPage() });
+    await channelButtonReady(toggle);
+    chrome.storage.sync.set({ 'channel:/@chan': { name: 'Chan Name', addedAt: 3 } });
+    await waitUntil(() => toggle.channelButtons[0].state.enabled, { message: 'button on' });
+  });
+
+  it('removes the button when leaving the channel', async () => {
+    const { toggle, page: p } = open({ url: 'https://www.youtube.com/@chan', html: channelPage() });
+    await channelButtonReady(toggle);
+    p.navigate('/feed/subscriptions');
+    await waitUntil(() => toggle.channelButtons[0].removed, { message: 'button removed' });
+  });
+});

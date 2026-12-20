@@ -1,0 +1,292 @@
+'use strict';
+
+const { describe, it, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { createFakeChrome } = require('./helpers/fake-chrome');
+const { createPage, waitUntil, readFile } = require('./helpers/dom');
+
+// popup.html's <body>, without its <script> tags (they're loaded below).
+const POPUP_BODY = readFile('popup.html')
+  .match(/<body[^>]*>([\s\S]*)<\/body>/)[1]
+  .replace(/<script[\s\S]*?<\/script>/g, '');
+const POPUP_STYLE = readFile('popup.html').match(/<style>[\s\S]*?<\/style>/)[0];
+
+let page;
+function open({ sync = {}, local = {}, query = '' } = {}) {
+  const chrome = createFakeChrome({ sync, local });
+  page = createPage({
+    url: `chrome-extension://test-extension-id/popup.html${query}`,
+    html: POPUP_STYLE + POPUP_BODY,
+    chrome,
+  });
+  const { window } = page;
+  const closed = { value: false };
+  window.close = () => { closed.value = true; };
+  const clipboard = [];
+  Object.defineProperty(window.navigator, 'clipboard', {
+    value: { writeText: async (text) => { clipboard.push(text); } },
+  });
+  const downloads = [];
+  window.URL.createObjectURL = (blob) => { downloads.push({ blob }); return 'blob:test'; };
+  window.URL.revokeObjectURL = () => {};
+  window.HTMLAnchorElement.prototype.click = function click() {
+    Object.assign(downloads[downloads.length - 1], { name: this.download, href: this.href });
+  };
+  page.load('storage.js', 'popup.js');
+  return { chrome, document: page.document, closed, clipboard, downloads };
+}
+afterEach(() => page.close());
+
+const $ = (document, id) => document.getElementById(id);
+const rows = (document, id) => [...$(document, id).querySelectorAll('li')];
+const rowText = (li) => li.querySelector('.main a').textContent;
+
+const channels = (...entries) =>
+  Object.fromEntries(entries.map(([id, name, addedAt]) => [`channel:${id}`, { name, addedAt }]));
+const videos = (count) => Object.fromEntries(Array.from({ length: count }, (_, i) => [
+  `video:video${String(i).padStart(6, '0')}`,
+  { title: `Video ${i}`, channelId: '/@chan', channelName: 'Chan', reason: 'channel is on', likedAt: 1000 + i },
+]));
+
+describe('popup: channels tab', () => {
+  it('lists channels newest first with links and handles', async () => {
+    const { document } = open({ sync: channels(['/@older', 'Older', 1], ['/channel/UC1', 'By ID', 2]) });
+    await waitUntil(() => rows(document, 'channels').length === 2, { message: 'rows' });
+
+    const [first, second] = rows(document, 'channels');
+    assert.equal(rowText(first), 'By ID');
+    assert.equal(first.querySelector('a').href, 'https://www.youtube.com/channel/UC1/videos');
+    assert.match(first.querySelector('.sub').textContent, /^Added /);
+    assert.equal(rowText(second), 'Older');
+    assert.equal(second.querySelector('.sub').textContent, '@older');
+    assert.equal($(document, 'channels-count').textContent, ' 2');
+    assert.equal($(document, 'channels-empty').hidden, true);
+  });
+
+  it('shows the empty state with no channels', async () => {
+    const { document } = open();
+    await waitUntil(() => !$(document, 'channels-empty').hidden, { message: 'empty state' });
+    assert.equal($(document, 'channels').hidden, true);
+    assert.equal($(document, 'channels-count').textContent, '');
+  });
+
+  it('× stops auto-liking a channel and updates the list', async () => {
+    const { document, chrome } = open({ sync: channels(['/@a', 'A', 1], ['/@b', 'B', 2]) });
+    await waitUntil(() => rows(document, 'channels').length === 2, { message: 'rows' });
+    const removeA = rows(document, 'channels')[1].querySelector('button');
+    assert.equal(removeA.getAttribute('aria-label'), 'Stop auto-liking A');
+
+    removeA.click();
+    await waitUntil(() => rows(document, 'channels').length === 1, { message: 'row removed' });
+    assert.equal(chrome.storage.sync.data.has('channel:/@a'), false);
+    assert.equal(rowText(rows(document, 'channels')[0]), 'B');
+  });
+
+  it('does not render channel names as HTML', async () => {
+    const { document } = open({ sync: channels(['/@x', '<img src=x onerror=alert(1)>', 1]) });
+    await waitUntil(() => rows(document, 'channels').length === 1, { message: 'row' });
+    assert.equal(document.querySelector('#channels img'), null);
+    assert.equal(rowText(rows(document, 'channels')[0]), '<img src=x onerror=alert(1)>');
+  });
+});
+
+describe('popup: history tab', () => {
+  it('shows 10 videos at a time, newest first, with "Show more"', async () => {
+    const { document } = open({ local: videos(23) });
+    await waitUntil(() => rows(document, 'history').length === 10, { message: 'first page' });
+    assert.equal(rowText(rows(document, 'history')[0]), 'Video 22');
+    assert.equal($(document, 'history-count').textContent, ' 23');
+    assert.equal($(document, 'show-more').hidden, false);
+    assert.equal($(document, 'show-more').textContent, 'Show 10 more');
+
+    $(document, 'show-more').click();
+    await waitUntil(() => rows(document, 'history').length === 20, { message: 'second page' });
+    assert.equal($(document, 'show-more').textContent, 'Show 3 more');
+
+    $(document, 'show-more').click();
+    await waitUntil(() => rows(document, 'history').length === 23, { message: 'all' });
+    assert.equal($(document, 'show-more').hidden, true);
+  });
+
+  it('links each video and shows its channel', async () => {
+    const { document } = open({ local: videos(1) });
+    await waitUntil(() => rows(document, 'history').length === 1, { message: 'row' });
+    const [row] = rows(document, 'history');
+    assert.equal(row.querySelector('a').href, 'https://www.youtube.com/watch?v=video000000');
+    assert.match(row.querySelector('.sub').textContent, /^Chan · /);
+  });
+
+  it('keeps the expanded page when a video is removed', async () => {
+    const { document, chrome } = open({ local: videos(15) });
+    await waitUntil(() => rows(document, 'history').length === 10, { message: 'first page' });
+    $(document, 'show-more').click();
+    await waitUntil(() => rows(document, 'history').length === 15, { message: 'expanded' });
+
+    rows(document, 'history')[0].querySelector('button').click();
+    await waitUntil(() => rows(document, 'history').length === 14, { message: 'row removed' });
+    assert.equal(chrome.storage.local.data.has('video:video000014'), false);
+  });
+
+  it('"Clear history" needs a second click', async () => {
+    const { document, chrome } = open({ local: { ...videos(3), installId: 'id' } });
+    await waitUntil(() => rows(document, 'history').length === 3, { message: 'rows' });
+
+    $(document, 'clear-history').click();
+    assert.equal($(document, 'clear-history').textContent, 'Click again to clear');
+    assert.equal(rows(document, 'history').length, 3);
+
+    $(document, 'clear-history').click();
+    await waitUntil(() => !$(document, 'history-empty').hidden, { message: 'empty state' });
+    assert.equal($(document, 'history-footer').hidden, true);
+    assert.deepEqual(Object.keys(chrome.storage.local.dump()), ['installId']);
+  });
+});
+
+describe('popup: tabs', () => {
+  it('starts on Channels and switches tabs on click', () => {
+    const { document } = open();
+    assert.equal($(document, 'panel-channels').hidden, false);
+    assert.equal($(document, 'panel-backup').hidden, true);
+
+    $(document, 'tab-backup').click();
+    assert.equal($(document, 'panel-backup').hidden, false);
+    assert.equal($(document, 'panel-channels').hidden, true);
+    assert.equal($(document, 'tab-backup').getAttribute('aria-selected'), 'true');
+    assert.equal($(document, 'tab-channels').getAttribute('aria-selected'), 'false');
+  });
+
+  it('opens a tab from ?tab= and ignores unknown ones', () => {
+    let { document } = open({ query: '?full=1&tab=backup&replace=1' });
+    assert.equal($(document, 'panel-backup').hidden, false);
+    assert.equal($(document, 'replace').checked, true);
+    assert.ok(document.body.classList.contains('full'));
+    page.close();
+
+    ({ document } = open({ query: '?tab=nope' }));
+    assert.equal($(document, 'panel-channels').hidden, false);
+    assert.equal(document.body.classList.contains('full'), false);
+  });
+});
+
+describe('popup: backup tab', () => {
+  // Simulates picking a file in the (hidden) file input.
+  async function pickFile(document, contents) {
+    const input = $(document, 'import-file');
+    const text = typeof contents === 'string' ? contents : JSON.stringify(contents);
+    Object.defineProperty(input, 'files', { configurable: true, value: [{ text: async () => text }] });
+    input.dispatchEvent(new document.defaultView.Event('change'));
+    await waitUntil(() => !$(document, 'import').disabled && $(document, 'backup-status').textContent !== 'Importing…',
+      { message: 'import done' });
+    return $(document, 'backup-status');
+  }
+
+  const exportFile = (extra = {}) => ({
+    app: 'youtube-auto-like',
+    format: 1,
+    installId: 'abcdef12-3456-4789-8abc-def012345678',
+    channels: [{ id: '/@new', name: 'New', addedAt: 5 }],
+    history: [{ id: 'video000001', title: 'One', likedAt: 6 }, { id: 'video000002', title: 'Two', likedAt: 7 }],
+    ...extra,
+  });
+
+  it('shows the install ID and copies it', async () => {
+    const { document, chrome, clipboard } = open({ query: '?tab=backup' });
+    await waitUntil(() => $(document, 'install-id').textContent !== '…', { message: 'install ID' });
+    const id = $(document, 'install-id').textContent;
+    assert.equal(id, chrome.storage.local.data.get('installId'));
+
+    $(document, 'copy-id').click();
+    await waitUntil(() => $(document, 'copy-id').textContent === 'Copied', { message: 'copied' });
+    assert.deepEqual(clipboard, [id]);
+  });
+
+  it('exports a dated JSON file', async () => {
+    const { document, downloads } = open({ sync: channels(['/@a', 'A', 1]), local: videos(2) });
+    $(document, 'export').click();
+    await waitUntil(() => $(document, 'backup-status').textContent, { message: 'status' });
+
+    assert.equal($(document, 'backup-status').textContent, 'Exported 1 channel and 2 videos.');
+    assert.match($(document, 'backup-status').className, /\bok\b/);
+    assert.equal(downloads.length, 1);
+    assert.match(downloads[0].name, /^youtube-auto-like-\d{4}-\d{2}-\d{2}\.json$/);
+    assert.equal(downloads[0].href, 'blob:test');
+    const data = JSON.parse(await downloads[0].blob.text());
+    assert.equal(data.app, 'youtube-auto-like');
+    assert.deepEqual(data.channels.map((c) => c.id), ['/@a']);
+    assert.equal(data.history.length, 2);
+  });
+
+  it('Import in the toolbar popup continues in a full tab', () => {
+    const { document, chrome, closed } = open();
+    $(document, 'replace').checked = true;
+    $(document, 'import').click();
+    assert.deepEqual(chrome.tabs.created.map((props) => props.url), [
+      'chrome-extension://test-extension-id/popup.html?full=1&tab=backup&replace=1',
+    ]);
+    assert.equal(closed.value, true);
+  });
+
+  it('Import in the full tab opens the file picker, after confirming a replace', () => {
+    const { document } = open({ query: '?full=1&tab=backup' });
+    let pickerOpened = 0;
+    $(document, 'import-file').click = () => { pickerOpened += 1; };
+
+    $(document, 'import').click();
+    assert.equal(pickerOpened, 1, 'merge: no confirmation needed');
+
+    $(document, 'replace').checked = true;
+    $(document, 'import').click();
+    assert.equal(pickerOpened, 1);
+    assert.equal($(document, 'import').textContent, 'Click again: this replaces your data');
+    $(document, 'import').click();
+    assert.equal(pickerOpened, 2);
+  });
+
+  it('changing the replace box resets the confirmation', () => {
+    const { document } = open({ query: '?full=1' });
+    $(document, 'import-file').click = () => {};
+    $(document, 'replace').checked = true;
+    $(document, 'import').click();
+    $(document, 'replace').dispatchEvent(new document.defaultView.Event('change'));
+    assert.equal($(document, 'import').textContent, 'Import from file…');
+  });
+
+  it('merges an imported file and reports what happened', async () => {
+    const { document, chrome } = open({
+      query: '?full=1',
+      sync: channels(['/@mine', 'Mine', 1]),
+      local: { 'video:video000001': { title: 'Local', likedAt: 1 } },
+    });
+    const status = await pickFile(document, exportFile());
+    assert.equal(status.textContent, 'Imported 1 channel and 1 video (1 already here, kept as they were). From install abcdef12…');
+    assert.match(status.className, /\bok\b/);
+    assert.ok(chrome.storage.sync.data.has('channel:/@mine'));
+    assert.ok(chrome.storage.sync.data.has('channel:/@new'));
+    assert.equal(chrome.storage.local.data.get('video:video000001').title, 'Local');
+    await waitUntil(() => rows(document, 'channels').length === 2, { message: 'list refreshed' });
+  });
+
+  it('replaces data when the box is ticked', async () => {
+    const { document, chrome } = open({ query: '?full=1', sync: channels(['/@mine', 'Mine', 1]) });
+    $(document, 'replace').checked = true;
+    const status = await pickFile(document, exportFile({ installId: '' }));
+    assert.equal(status.textContent, 'Replaced with 1 channel and 2 videos.');
+    assert.equal(chrome.storage.sync.data.has('channel:/@mine'), false);
+  });
+
+  for (const [name, contents, message] of [
+    ['not JSON', '{oops', 'This file is not valid JSON.'],
+    ['another app\'s file', { hello: 1 }, 'This file is not a YouTube Auto-Like export.'],
+    ['a newer format', { app: 'youtube-auto-like', format: 2 }, 'This export was made by a newer version of the extension. Update it first.'],
+  ]) {
+    it(`rejects ${name} and changes nothing`, async () => {
+      const { document, chrome } = open({ query: '?full=1', sync: channels(['/@mine', 'Mine', 1]) });
+      const before = chrome.storage.sync.dump();
+      const status = await pickFile(document, contents);
+      assert.equal(status.textContent, message);
+      assert.match(status.className, /\berror\b/);
+      assert.deepEqual(chrome.storage.sync.dump(), before);
+      assert.equal($(document, 'import').disabled, false);
+    });
+  }
+});
