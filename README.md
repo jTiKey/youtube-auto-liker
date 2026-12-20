@@ -71,6 +71,12 @@ npm test
 
 The tests use simplified copies of YouTube's markup, so they don't catch YouTube changing its pages. Check that in the browser.
 
+### Packaging
+```bash
+npm run pack
+```
+This writes `dist/youtube-auto-like-<version>.zip` with only the files the extension uses (taken from `manifest.json` and the scripts `popup.html` loads). Tests, `node_modules`, docs and git files are left out. Upload the zip to the Chrome Web Store as it is. Bump `version` in `manifest.json` before each upload.
+
 ### Running the Extension
 1. Make changes to the code as needed.
 2. Reload the extension in your browser to apply the changes.

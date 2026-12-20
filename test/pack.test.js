@@ -1,0 +1,27 @@
+'use strict';
+
+const { it } = require('node:test');
+const assert = require('node:assert/strict');
+const { collectFiles } = require('../scripts/pack');
+const { readFile } = require('./helpers/dom');
+
+it('packs exactly the files the extension uses, and nothing for development', () => {
+  const files = collectFiles(JSON.parse(readFile('manifest.json')));
+  assert.deepEqual(files, [
+    'content.js',
+    'icons/icon-128.png',
+    'icons/icon-16.png',
+    'icons/icon-32.png',
+    'icons/icon-48.png',
+    'manifest.json',
+    'popup.html',
+    'popup.js',
+    'storage.js',
+    'toggle.js',
+    'tutorial.js',
+  ]);
+});
+
+it('fails loudly when the manifest points at a missing file', () => {
+  assert.throws(() => collectFiles({ content_scripts: [{ js: ['nope.js'] }] }), /missing: nope\.js/);
+});

@@ -4,7 +4,8 @@
   "description": "YouTube Automatic Like on Subscriptions Bell",
   "main": "content.js",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "pack": "node scripts/pack.js"
   },
   "keywords": [
     "youtube",
