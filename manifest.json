@@ -3,7 +3,7 @@
   "name": "YouTube Auto-Like",
   "version": "2.0",
   "permissions": ["storage"],
-  "description": "Automatically likes YouTube videos from the channels you choose.",
+  "description": "Likes videos from channels you pick, when you open them on YouTube. Nothing runs in the background: unopened videos aren't liked.",
   "action": {
     "default_title": "Auto-liked channels",
     "default_popup": "popup.html",
