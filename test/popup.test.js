@@ -82,6 +82,19 @@ describe('popup: channels tab', () => {
     assert.equal(rowText(rows(document, 'channels')[0]), 'B');
   });
 
+  it('removing a channel stops the bell from turning it back on', async () => {
+    const { document, chrome } = open({ sync: channels(['/@a', 'A', 1]) });
+    await waitUntil(() => rows(document, 'channels').length === 1, { message: 'row' });
+    rows(document, 'channels')[0].querySelector('button').click();
+    await waitUntil(() => chrome.storage.sync.data.has('bellOff:/@a'), { message: 'opt-out saved' });
+  });
+
+  it('marks channels the bell turned on', async () => {
+    const { document } = open({ sync: { 'channel:/@b': { name: 'B', addedAt: 1, source: 'bell' } } });
+    await waitUntil(() => rows(document, 'channels').length === 1, { message: 'row' });
+    assert.equal(rows(document, 'channels')[0].querySelector('.sub').textContent, '@b · via bell');
+  });
+
   it('does not render channel names as HTML', async () => {
     const { document } = open({ sync: channels(['/@x', '<img src=x onerror=alert(1)>', 1]) });
     await waitUntil(() => rows(document, 'channels').length === 1, { message: 'row' });

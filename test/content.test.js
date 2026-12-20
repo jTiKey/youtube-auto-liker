@@ -26,13 +26,13 @@ function watchPage({ videoId = 'VIDEO000001', renderedId = videoId, channel = '/
     </ytd-watch-metadata>`;
 }
 
-function channelPage({ handle = '@chan', name = 'Chan Name' } = {}) {
+function channelPage({ handle = '@chan', name = 'Chan Name', bell = null } = {}) {
   return `
     <ytd-browse page-subtype="channels">
       <yt-page-header-view-model>
         <h1>${name}</h1>
         <yt-content-metadata-view-model><span>${handle}</span><span>1.2M subscribers</span></yt-content-metadata-view-model>
-        <yt-flexible-actions-view-model><div>Subscribe</div></yt-flexible-actions-view-model>
+        <yt-flexible-actions-view-model><div><button${bell === null ? '' : ` aria-label="${bell}"`}>Subscribed</button></div></yt-flexible-actions-view-model>
       </yt-page-header-view-model>
     </ytd-browse>`;
 }
@@ -324,46 +324,87 @@ describe('navigation', () => {
 
 // ---- Bell trigger -------------------------------------------------------------
 
-describe('bell trigger (bellAutoLike setting)', () => {
-  const ALL = 'Current setting is all notifications. Tap to change your notification setting for Chan Name';
-  const PERSONALIZED = 'Current setting is personalized notifications. Tap to change';
+const BELL_ALL = 'Current setting is all notifications. Tap to change your notification setting for Chan Name';
+const BELL_PERSONALIZED = 'Current setting is personalized notifications. Tap to change';
+const OPTED_OUT = { 'bellOff:/@chan': { at: 1 } };
 
-  it('likes when the bell is set to "All"', async () => {
-    const { chrome, clicks } = open({ sync: { settings: { bellAutoLike: true } }, html: watchPage({ bell: ALL }) });
+describe('bell trigger (bellAutoLike setting)', () => {
+  const ALL = BELL_ALL;
+  const PERSONALIZED = BELL_PERSONALIZED;
+
+  it('turns auto-like on for the channel and likes the video', async () => {
+    const { chrome, toggle, clicks } = open({ html: watchPage({ bell: ALL }) });
     await waitUntil(() => chrome.storage.local.data.get('video:VIDEO000001'), { message: 'bell like' });
     assert.equal(clicks.length, 1);
     assert.equal(chrome.storage.local.data.get('video:VIDEO000001').reason, 'bell set to "All"');
+    assert.equal(chrome.storage.sync.data.get('channel:/@chan').source, 'bell');
+    assert.equal(chrome.storage.sync.data.get('channel:/@chan').name, 'Chan Name');
+    await waitUntil(() => toggle.toggles[0].state.enabled, { message: 'heart on' });
   });
 
-  it('likes when the user switches the bell to "All"', async () => {
-    const { toggle, clicks, document } = open({ sync: { settings: { bellAutoLike: true } }, html: watchPage({ bell: PERSONALIZED }) });
+  it('turns the channel on when the user switches the bell to "All"', async () => {
+    const { chrome, toggle, clicks, document } = open({ html: watchPage({ bell: PERSONALIZED }) });
     await toggleReady(toggle);
     await sleep(300);
     assert.equal(clicks.length, 0);
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
 
     document.querySelector('#notification-preference-button button').setAttribute('aria-label', ALL);
     await waitUntil(() => clicks.length === 1, { message: 'like after switch' });
+    assert.ok(chrome.storage.sync.data.has('channel:/@chan'));
+    assert.equal(toggle.toggles[0].state.enabled, true);
+  });
+
+  it('does not turn a channel back on after the user turned it off', async () => {
+    const { chrome, toggle, clicks } = open({ sync: OPTED_OUT, html: watchPage({ bell: ALL }) });
+    await toggleReady(toggle);
+    await sleep(300);
+    assert.equal(clicks.length, 0);
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
+    assert.equal(toggle.toggles[0].state.enabled, false);
+  });
+
+  it('switching the bell to "All" again overrides the user\'s earlier "off"', async () => {
+    const { chrome, toggle, clicks, document } = open({ sync: OPTED_OUT, local: historyEntry(), html: watchPage({ bell: PERSONALIZED }) });
+    await toggleReady(toggle);
+    await sleep(300);
+
+    document.querySelector('#notification-preference-button button').setAttribute('aria-label', ALL);
+    await waitUntil(() => clicks.length === 1, { message: 'explicit like after switch' });
+    assert.ok(chrome.storage.sync.data.has('channel:/@chan'));
+    assert.equal(chrome.storage.sync.data.has('bellOff:/@chan'), false);
+  });
+
+  it('turning the heart off stops the bell from turning it back on', async () => {
+    const { chrome, toggle } = open({ html: watchPage({ bell: ALL, pressed: true }) });
+    await waitUntil(() => toggle.toggles[0] && toggle.toggles[0].state && toggle.toggles[0].state.enabled, { message: 'heart on by bell' });
+
+    await toggle.toggles[0].onToggle();
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
+    assert.ok(chrome.storage.sync.data.has('bellOff:/@chan'));
+    await sleep(400);
+    assert.equal(toggle.toggles[0].state.enabled, false, 'stays off while the bell is still on "All"');
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
+
+    await toggle.toggles[0].onToggle(); // and turning it on again clears the mark
+    assert.equal(chrome.storage.sync.data.has('bellOff:/@chan'), false);
   });
 
   it('ignores a hidden bell (channel not subscribed)', async () => {
-    const { toggle, clicks, document } = open({ sync: { settings: { bellAutoLike: true } }, html: watchPage({ bell: ALL }) });
+    const { chrome, toggle, clicks, document } = open({ html: watchPage({ bell: ALL }) });
     document.querySelector('#notification-preference-button').style.visibility = 'hidden';
     await toggleReady(toggle);
     await sleep(300);
     assert.equal(clicks.length, 0);
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
   });
 
-  it('is on by default', async () => {
-    const { chrome, clicks } = open({ html: watchPage({ bell: ALL }) });
-    await waitUntil(() => chrome.storage.local.data.get('video:VIDEO000001'), { message: 'bell like' });
-    assert.equal(clicks.length, 1);
-  });
-
-  it('can be turned off', async () => {
-    const { toggle, clicks } = open({ sync: { settings: { bellAutoLike: false } }, html: watchPage({ bell: ALL }) });
+  it('does nothing when the setting is off', async () => {
+    const { chrome, toggle, clicks } = open({ sync: { settings: { bellAutoLike: false } }, html: watchPage({ bell: ALL }) });
     await toggleReady(toggle);
     await sleep(300);
     assert.equal(clicks.length, 0);
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
   });
 
   it('follows the setting when it is switched in the popup', async () => {
@@ -376,11 +417,68 @@ describe('bell trigger (bellAutoLike setting)', () => {
     await waitUntil(() => clicks.length === 1, { message: 'like after turning the setting on' });
   });
 
-  it('does not like again a video the user unliked', async () => {
-    const { toggle, clicks } = open({ local: historyEntry(), html: watchPage({ bell: ALL }) });
-    await toggleReady(toggle);
+  describe('gold ring on the bell', () => {
+    const REASON = "Auto-like is on because this channel's bell is set to All";
+    const marked = (document) => document.documentElement.hasAttribute('data-yt-auto-like-bell');
+    const bellButton = (document) => document.querySelector('#notification-preference-button button');
+
+    it('marks the bell when it turned the channel on', async () => {
+      const { document } = open({ html: watchPage({ bell: ALL }) });
+      await waitUntil(() => marked(document), { message: 'bell marked' });
+      assert.equal(bellButton(document).title, REASON);
+      assert.match(document.getElementById('yt-auto-like-style').textContent,
+        /html\[data-yt-auto-like-bell\][^{]*#notification-preference-button button[^{]*\{\s*box-shadow: 0 0 0 2px #e0a800/);
+    });
+
+    it('does not mark the bell when the heart turned the channel on', async () => {
+      const { document, toggle } = open({ sync: ENABLED, html: watchPage({ bell: ALL }) });
+      await toggleReady(toggle);
+      await sleep(400);
+      assert.equal(marked(document), false);
+      assert.equal(bellButton(document).title, '');
+    });
+
+    it('removes the mark when the heart is turned off', async () => {
+      const { document, toggle } = open({ html: watchPage({ bell: ALL, pressed: true }) });
+      await waitUntil(() => marked(document), { message: 'bell marked' });
+      await toggle.toggles[0].onToggle();
+      await waitUntil(() => !marked(document), { message: 'mark removed' });
+      assert.equal(bellButton(document).title, '');
+    });
+
+    it('removes the mark when the bell is no longer on "All"', async () => {
+      const { document } = open({ html: watchPage({ bell: ALL, pressed: true }) });
+      await waitUntil(() => marked(document), { message: 'bell marked' });
+      bellButton(document).setAttribute('aria-label', PERSONALIZED);
+      await waitUntil(() => !marked(document), { message: 'mark removed' });
+    });
+
+    it('removes the mark when the setting is turned off, and on leaving the video', async () => {
+      const { chrome, document, page: p } = open({ html: watchPage({ bell: ALL, pressed: true }) });
+      await waitUntil(() => marked(document), { message: 'bell marked' });
+      chrome.storage.sync.set({ settings: { bellAutoLike: false } });
+      await waitUntil(() => !marked(document), { message: 'mark removed (setting off)' });
+
+      chrome.storage.sync.set({ settings: { bellAutoLike: true } });
+      await waitUntil(() => marked(document), { message: 'marked again' });
+      p.navigate('/feed/subscriptions');
+      await waitUntil(() => !marked(document), { message: 'mark removed (left video)' });
+    });
+
+    it('follows a bell-added channel that is re-added with the heart', async () => {
+      const { chrome, document } = open({ html: watchPage({ bell: ALL, pressed: true }) });
+      await waitUntil(() => marked(document), { message: 'bell marked' });
+      chrome.storage.sync.set({ 'channel:/@chan': { name: 'Chan Name', addedAt: 5 } }); // from another tab, no source
+      await waitUntil(() => !marked(document), { message: 'heart is now the reason' });
+    });
+  });
+
+  it('turns the channel on but does not like again a video the user unliked', async () => {
+    const { chrome, toggle, clicks } = open({ local: historyEntry(), html: watchPage({ bell: ALL }) });
+    await waitUntil(() => chrome.storage.sync.data.has('channel:/@chan'), { message: 'channel on' });
     await sleep(300);
     assert.equal(clicks.length, 0);
+    assert.equal(toggle.toggles[0].state.enabled, true);
   });
 });
 
@@ -437,6 +535,42 @@ describe('channel page', () => {
     await channelButtonReady(toggle);
     chrome.storage.sync.set({ 'channel:/@chan': { name: 'Chan Name', addedAt: 3 } });
     await waitUntil(() => toggle.channelButtons[0].state.enabled, { message: 'button on' });
+  });
+
+  it('turns the button on when the bell is on "All"', async () => {
+    const { chrome, toggle } = open({ url: 'https://www.youtube.com/@chan', html: channelPage({ bell: BELL_ALL }) });
+    await waitUntil(() => toggle.channelButtons[0] && toggle.channelButtons[0].state && toggle.channelButtons[0].state.enabled,
+      { message: 'button on' });
+    assert.equal(chrome.storage.sync.data.get('channel:/@chan').source, 'bell');
+  });
+
+  it('respects the user turning the channel off', async () => {
+    const { chrome, toggle } = open({ url: 'https://www.youtube.com/@chan', html: channelPage({ bell: BELL_ALL }), sync: OPTED_OUT });
+    await channelButtonReady(toggle);
+    await sleep(300);
+    assert.equal(toggle.channelButtons[0].state.enabled, false);
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
+  });
+
+  it('turning the button off records the choice', async () => {
+    const { chrome, toggle } = open({ url: 'https://www.youtube.com/@chan', html: channelPage(), sync: ENABLED });
+    await channelButtonReady(toggle);
+    await toggle.channelButtons[0].onToggle();
+    assert.ok(chrome.storage.sync.data.has('bellOff:/@chan'));
+  });
+
+  it('marks the Subscribed button when the bell turned the channel on', async () => {
+    const { document } = open({ url: 'https://www.youtube.com/@chan', html: channelPage({ bell: BELL_ALL }) });
+    await waitUntil(() => document.documentElement.hasAttribute('data-yt-auto-like-bell'), { message: 'marked' });
+    assert.equal(document.querySelector('yt-flexible-actions-view-model button').title,
+      "Auto-like is on because this channel's bell is set to All");
+  });
+
+  it('ignores the bell on a personalized setting', async () => {
+    const { chrome, toggle } = open({ url: 'https://www.youtube.com/@chan', html: channelPage({ bell: BELL_PERSONALIZED }) });
+    await channelButtonReady(toggle);
+    await sleep(300);
+    assert.equal(chrome.storage.sync.data.has('channel:/@chan'), false);
   });
 
   it('removes the button when leaving the channel', async () => {

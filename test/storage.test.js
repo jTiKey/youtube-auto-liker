@@ -66,6 +66,28 @@ describe('channels', () => {
     assert.deepEqual(seen, ['/@alpha', '/@alpha']);
   });
 
+  it('remembers channels the bell turned on', async () => {
+    await storage.enableChannel('/@bell', 'Bell', { source: 'bell' });
+    assert.deepEqual(chrome.storage.sync.data.get('channel:/@bell'), { name: 'Bell', addedAt: 1_000_000, source: 'bell' });
+    assert.equal((await storage.listChannels())[0].source, 'bell');
+  });
+
+  it('records the user turning a channel off, and clears it when turned on', async () => {
+    await storage.enableChannel('/@alpha', 'Alpha');
+    await storage.disableChannel('/@alpha', { optOut: true });
+    assert.equal(await storage.isBellOptedOut('/@alpha'), true);
+    assert.deepEqual(await storage.listChannels(), [], 'opt-outs are not channels');
+
+    await storage.enableChannel('/@alpha', 'Alpha');
+    assert.equal(await storage.isBellOptedOut('/@alpha'), false);
+  });
+
+  it('does not record an opt-out unless asked', async () => {
+    await storage.enableChannel('/@alpha', 'Alpha');
+    await storage.disableChannel('/@alpha');
+    assert.deepEqual(chrome.storage.sync.dump(), {});
+  });
+
   it('rejects with chrome.runtime.lastError when storage fails', async () => {
     chrome.storage.sync.failNext = 'boom';
     await assert.rejects(storage.enableChannel('/@alpha', 'Alpha'), { message: 'boom' });
@@ -197,6 +219,7 @@ describe('exportData', () => {
       tutorialSeen: true,
       channels: [{ id: '/@alpha', name: 'Alpha', addedAt: 1_000_000 }],
       history: [{ id: 'abcdefghijk', title: 'T', channelId: '/@alpha', channelName: 'Alpha', reason: 'r', likedAt: 1_000_000 }],
+      bellOptOuts: [],
     });
     // It must survive a trip through a JSON file.
     assert.deepEqual(JSON.parse(JSON.stringify(data)), data);
@@ -228,7 +251,7 @@ describe('parseExport', () => {
 
   it('accepts a minimal export with empty lists', () => {
     assert.deepEqual(storage.parseExport(base), {
-      installId: '', exportedAt: '', settings: {}, tutorialSeen: false, channels: [], history: [],
+      installId: '', exportedAt: '', settings: {}, tutorialSeen: false, channels: [], history: [], bellOptOuts: [],
     });
   });
 
@@ -286,6 +309,17 @@ describe('parseExport', () => {
     assert.deepEqual(storage.parseExport({ ...base, settings: { bellAutoLike: true, extra: 1 } }).settings, { bellAutoLike: true });
     assert.deepEqual(storage.parseExport({ ...base, settings: { bellAutoLike: 'yes' } }).settings, {});
     assert.deepEqual(storage.parseExport({ ...base, settings: 'nope' }).settings, {});
+  });
+
+  it('keeps the bell source and valid opt-outs', () => {
+    const parsed = storage.parseExport({
+      ...base,
+      channels: [{ id: '/@a', source: 'bell' }, { id: '/@b', source: 'evil' }],
+      bellOptOuts: ['/@c', '/@c', 'nope', 5],
+    });
+    assert.equal(parsed.channels[0].source, 'bell');
+    assert.equal('source' in parsed.channels[1], false);
+    assert.deepEqual(parsed.bellOptOuts, ['/@c']);
   });
 
   it('only accepts tutorialSeen: true exactly', () => {
@@ -365,6 +399,30 @@ describe('importData', () => {
     const result = await storage.importData(file());
     assert.deepEqual(result, { channelsAdded: 0, channelsSkipped: 2, historyAdded: 0, historySkipped: 2 });
     assert.deepEqual([chrome.storage.sync.dump(), chrome.storage.local.dump()], before);
+  });
+
+  it('imports opt-outs, except for channels that end up turned on', async () => {
+    const result = await storage.importData(file({ bellOptOuts: ['/@gone', '/@new', '/@mine'] }));
+    assert.equal(await storage.isBellOptedOut('/@gone'), true);
+    assert.equal(await storage.isBellOptedOut('/@new'), false, 'turned on by the same file');
+    assert.equal(await storage.isBellOptedOut('/@mine'), false, 'already on here');
+    assert.equal(result.channelsAdded, 1, 'opt-outs are not counted as channels');
+  });
+
+  it('replace also clears existing opt-outs', async () => {
+    await storage.disableChannel('/@mine', { optOut: true });
+    await storage.importData(file(), { replace: true });
+    assert.equal(await storage.isBellOptedOut('/@mine'), false);
+  });
+
+  it('round-trips opt-outs and bell sources', async () => {
+    await storage.enableChannel('/@bellchan', 'Bell', { source: 'bell' });
+    await storage.disableChannel('/@mine', { optOut: true });
+    const exported = JSON.parse(JSON.stringify(await storage.exportData()));
+    const fresh = loadStorage(createFakeChrome()).storage;
+    await fresh.importData(fresh.parseExport(exported));
+    assert.equal(await fresh.isBellOptedOut('/@mine'), true);
+    assert.equal((await fresh.listChannels()).find((c) => c.id === '/@bellchan').source, 'bell');
   });
 
   it('applies settings and the tutorial flag', async () => {

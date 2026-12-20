@@ -1,7 +1,10 @@
 // Shared storage helpers (content scripts and popup).
 //
 // chrome.storage.sync, so the list follows the user's Chrome profile:
-//   "channel:<channel path>" -> { name, addedAt }   one key per channel
+//   "channel:<channel path>" -> { name, addedAt, source? }   one key per channel;
+//                               source "bell" if the bell setting turned it on
+//   "bellOff:<channel path>" -> { at }   the user turned auto-like off for this
+//                               channel, so the bell won't turn it back on
 //   "settings"               -> { bellAutoLike }
 // One key per channel keeps each item small (sync allows 8 KB per item,
 // 512 items in total).
@@ -37,18 +40,43 @@ const ytAutoLikeStorage = (() => {
   const remove = (keys) => call('sync', 'remove', keys);
 
   const keyFor = (channelId) => CHANNEL_PREFIX + channelId;
+  const BELL_OFF_PREFIX = 'bellOff:';
+  const bellOffKey = (channelId) => BELL_OFF_PREFIX + channelId;
 
   async function isChannelEnabled(channelId) {
+    return !!(await getChannel(channelId));
+  }
+
+  // { name, addedAt, source? } if auto-like is on for the channel, else null.
+  async function getChannel(channelId) {
     const key = keyFor(channelId);
+    return (await get(key))[key] || null;
+  }
+
+  // source: "bell" when the bell setting turned the channel on. Turning a
+  // channel on also clears any earlier "turned off by the user" mark.
+  async function enableChannel(channelId, name, { source } = {}) {
+    const entry = { name, addedAt: Date.now() };
+    if (source) entry.source = source;
+    await set({ [keyFor(channelId)]: entry });
+    await remove(bellOffKey(channelId));
+  }
+
+  // optOut: the user turned it off, so the bell must not turn it back on.
+  async function disableChannel(channelId, { optOut = false } = {}) {
+    await remove(keyFor(channelId));
+    if (optOut) await set({ [bellOffKey(channelId)]: { at: Date.now() } });
+  }
+
+  async function isBellOptedOut(channelId) {
+    const key = bellOffKey(channelId);
     return !!(await get(key))[key];
   }
 
-  function enableChannel(channelId, name) {
-    return set({ [keyFor(channelId)]: { name, addedAt: Date.now() } });
-  }
-
-  function disableChannel(channelId) {
-    return remove(keyFor(channelId));
+  async function listBellOptOuts() {
+    return Object.keys(await get(null))
+      .filter((key) => key.startsWith(BELL_OFF_PREFIX))
+      .map((key) => key.slice(BELL_OFF_PREFIX.length));
   }
 
   // [{ id, name, addedAt }], newest first.
@@ -160,12 +188,13 @@ const ytAutoLikeStorage = (() => {
   const time = (value) => (Number.isFinite(value) && value > 0 ? value : Date.now());
 
   async function exportData() {
-    const [installId, settings, channels, history, local] = await Promise.all([
+    const [installId, settings, channels, history, local, bellOptOuts] = await Promise.all([
       getInstallId(),
       getSettings(),
       listChannels(),
       listLikedVideos(),
       call('local', 'get', TUTORIAL_KEY),
+      listBellOptOuts(),
     ]);
     return {
       app: EXPORT_APP,
@@ -177,6 +206,7 @@ const ytAutoLikeStorage = (() => {
       tutorialSeen: !!local[TUTORIAL_KEY],
       channels,
       history,
+      bellOptOuts,
     };
   }
 
@@ -191,7 +221,14 @@ const ytAutoLikeStorage = (() => {
     }
     const channels = (Array.isArray(data.channels) ? data.channels : [])
       .filter((c) => c && typeof c.id === 'string' && CHANNEL_ID_RE.test(c.id))
-      .map((c) => ({ id: c.id, name: text(c.name) || c.id, addedAt: time(c.addedAt) }));
+      .map((c) => ({
+        id: c.id,
+        name: text(c.name) || c.id,
+        addedAt: time(c.addedAt),
+        ...(c.source === 'bell' ? { source: 'bell' } : {}),
+      }));
+    const bellOptOuts = [...new Set((Array.isArray(data.bellOptOuts) ? data.bellOptOuts : [])
+      .filter((id) => typeof id === 'string' && CHANNEL_ID_RE.test(id)))];
     const history = (Array.isArray(data.history) ? data.history : [])
       .filter((v) => v && typeof v.id === 'string' && VIDEO_ID_RE.test(v.id))
       .map((v) => ({
@@ -215,6 +252,7 @@ const ytAutoLikeStorage = (() => {
       tutorialSeen: data.tutorialSeen === true,
       channels,
       history,
+      bellOptOuts,
     };
   }
 
@@ -223,7 +261,9 @@ const ytAutoLikeStorage = (() => {
   async function importData(parsed, { replace = false } = {}) {
     if (replace) {
       const existing = await listChannels();
-      if (existing.length) await remove(existing.map((c) => keyFor(c.id)));
+      const optOuts = await listBellOptOuts();
+      const keys = [...existing.map((c) => keyFor(c.id)), ...optOuts.map(bellOffKey)];
+      if (keys.length) await remove(keys);
       await clearLikedVideos();
     }
     const [currentChannels, currentHistory] = await Promise.all([
@@ -234,7 +274,11 @@ const ytAutoLikeStorage = (() => {
     const channelItems = {};
     parsed.channels
       .filter((c) => !currentChannels[keyFor(c.id)])
-      .forEach((c) => { channelItems[keyFor(c.id)] = { name: c.name, addedAt: c.addedAt }; });
+      .forEach(({ id, ...entry }) => { channelItems[keyFor(id)] = entry; });
+    // An opt-out only applies to channels that end up turned off.
+    (parsed.bellOptOuts || [])
+      .filter((id) => !currentChannels[keyFor(id)] && !channelItems[keyFor(id)] && !currentChannels[bellOffKey(id)])
+      .forEach((id) => { channelItems[bellOffKey(id)] = { at: Date.now() }; });
     const historyItems = {};
     parsed.history
       .filter((v) => !currentHistory[videoKey(v.id)])
@@ -249,9 +293,10 @@ const ytAutoLikeStorage = (() => {
     if (Object.keys(parsed.settings).length) await updateSettings(parsed.settings);
     if (parsed.tutorialSeen) await call('local', 'set', { [TUTORIAL_KEY]: true });
 
+    const channelsAdded = Object.keys(channelItems).filter((key) => key.startsWith(CHANNEL_PREFIX)).length;
     return {
-      channelsAdded: Object.keys(channelItems).length,
-      channelsSkipped: parsed.channels.length - Object.keys(channelItems).length,
+      channelsAdded,
+      channelsSkipped: parsed.channels.length - channelsAdded,
       historyAdded: Object.keys(historyItems).length,
       historySkipped: parsed.history.length - Object.keys(historyItems).length,
     };
@@ -259,8 +304,10 @@ const ytAutoLikeStorage = (() => {
 
   return {
     isChannelEnabled,
+    getChannel,
     enableChannel,
     disableChannel,
+    isBellOptedOut,
     listChannels,
     getSettings,
     updateSettings,

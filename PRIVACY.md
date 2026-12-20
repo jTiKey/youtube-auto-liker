@@ -24,7 +24,7 @@ This is the History you see in the Extension's popup. It is used to:
 The history covers only videos the Extension liked. It does not record other videos you watch, pages you visit, or what you search for. It is kept in the browser's local extension storage on this device only. You can remove single entries or clear the whole history from the popup.
 
 ### Your auto-liked channels
-For each channel you turn auto-like on for, the Extension saves the channel's address (for example `/@channelname`) and name, and when you added it. This list uses Chrome sync storage. If Chrome sync is on, Google syncs the list between your signed-in browsers, the same way it syncs other extension settings. You can remove channels from the popup.
+For each channel you turn auto-like on for, the Extension saves the channel's address (for example `/@channelname`) and name, when you added it, and whether it was turned on by the notification-bell setting. For channels you turn off yourself, it saves the channel's address and the time, so the bell setting doesn't turn them back on. This list uses Chrome sync storage. If Chrome sync is on, Google syncs the list between your signed-in browsers, the same way it syncs other extension settings. You can remove channels from the popup.
 
 ### Settings, tutorial and install ID
 The Extension also saves:

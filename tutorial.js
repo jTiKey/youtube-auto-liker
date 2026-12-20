@@ -20,8 +20,8 @@ const ytAutoLikeTutorial = (() => {
         'open from this channel will be liked. The video you\'re watching is liked right away, ' +
         'and a <b style="color:#ffd700">gold ring</b> shows the channel is on. ' +
         'Click the heart again to turn it off. Channel pages have the same ' +
-        'switch next to the Subscribe button. Channels whose notification bell ' +
-        'you\'ve set to <b>All</b> are auto-liked too.',
+        'switch next to the Subscribe button. Setting a channel\'s notification bell ' +
+        'to <b>All</b> turns it on too.',
       target: () =>
         visible(document.querySelector('yt-auto-like-toggle')) ||
         document.querySelector('ytd-watch-metadata segmented-like-dislike-button-view-model'),

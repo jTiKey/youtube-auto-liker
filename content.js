@@ -10,6 +10,18 @@
   const STATE_ATTR = 'data-yt-auto-like';
   const STYLE_ID = 'yt-auto-like-style';
 
+  // Bell: on watch pages a separate button; on channel pages the Subscribed
+  // button itself carries the bell label.
+  const BELL_WRAPPER_SELECTOR = '#notification-preference-button';
+  const BELL_LABEL_SELECTOR = 'button[aria-label^="Current setting is "]';
+  const BELL_ALL_SELECTOR = 'button[aria-label^="Current setting is all notifications"]';
+  const ALL_NOTIFICATIONS_LABEL = 'Current setting is all notifications';
+  // Set on <html> while the bell is the reason auto-like is on (gold ring).
+  const BELL_MARK_ATTR = 'data-yt-auto-like-bell';
+  const BELL_REASON = 'Auto-like is on because this channel\'s bell is set to All';
+  const CHANNEL_HEADER_SELECTOR =
+    'ytd-browse[page-subtype="channels"]:not([hidden]) yt-page-header-view-model';
+
   const METADATA_SELECTOR = 'ytd-watch-metadata';
   const LIKE_BUTTON_SELECTOR =
     '#menu .ytLikeButtonViewModelHost button, #menu like-button-view-model button';
@@ -34,6 +46,17 @@
       }
       ${METADATA_SELECTOR}[${STATE_ATTR}="liked"] like-button-view-model button[aria-pressed="true"] svg path {
         fill: ${LIKED_COLOR} !important;
+      }
+      /* Gold ring on the bell while it's the reason auto-like is on. */
+      html[${BELL_MARK_ATTR}] ${METADATA_SELECTOR} ${BELL_WRAPPER_SELECTOR} button,
+      html[${BELL_MARK_ATTR}] ${METADATA_SELECTOR} ${BELL_ALL_SELECTOR},
+      html[${BELL_MARK_ATTR}] ${CHANNEL_HEADER_SELECTOR} ${BELL_ALL_SELECTOR} {
+        box-shadow: 0 0 0 2px #e0a800 !important;
+      }
+      html[dark][${BELL_MARK_ATTR}] ${METADATA_SELECTOR} ${BELL_WRAPPER_SELECTOR} button,
+      html[dark][${BELL_MARK_ATTR}] ${METADATA_SELECTOR} ${BELL_ALL_SELECTOR},
+      html[dark][${BELL_MARK_ATTR}] ${CHANNEL_HEADER_SELECTOR} ${BELL_ALL_SELECTOR} {
+        box-shadow: 0 0 0 2px #ffd700 !important;
       }
     `;
     (document.head || document.documentElement).appendChild(style);
@@ -139,10 +162,10 @@
   }
 
   // ---- Bell trigger (settings.bellAutoLike, on by default) -----------------
-  // Likes when the channel's notification bell is set to "All".
+  // When the channel's notification bell is set to "All", auto-like is turned
+  // on for the channel (unless the user turned it off for that channel), and
+  // on watch pages the video is liked.
 
-  const BELL_WRAPPER_SELECTOR = '#notification-preference-button';
-  const ALL_NOTIFICATIONS_LABEL = 'Current setting is all notifications';
 
   // YouTube keeps the bell in the DOM for unsubscribed channels and hides it
   // with `visibility: hidden`, so a plain layout check is not enough.
@@ -153,30 +176,78 @@
     return el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
   }
 
-  // Bell label, or null while the bell isn't shown (not subscribed).
-  function getBellLabel() {
-    const metadata = getMetadata();
-    const wrapper = metadata && metadata.querySelector(BELL_WRAPPER_SELECTOR);
-    const button = wrapper && wrapper.querySelector('button');
-    if (!button || !isShown(button)) return null;
-    return button.getAttribute('aria-label') || null;
+  // The bell button within `scope`, or null while it isn't shown (not
+  // subscribed).
+  function findBellButton(scope) {
+    if (!scope) return null;
+    const wrapped = scope.querySelector(`${BELL_WRAPPER_SELECTOR} button`);
+    const candidates = wrapped ? [wrapped] : [...scope.querySelectorAll(BELL_LABEL_SELECTOR)];
+    return candidates.find(isShown) || null;
   }
+
+  function getBellLabel(scope) {
+    const button = findBellButton(scope);
+    return (button && button.getAttribute('aria-label')) || null;
+  }
+
+  // Shows (gold ring + tooltip) or hides that the bell in `scope` is why
+  // auto-like is on.
+  let titledBell = null;
+  function showBellReason(scope, on) {
+    document.documentElement.toggleAttribute(BELL_MARK_ATTR, on);
+    const button = on ? findBellButton(scope) : null;
+    if (titledBell && titledBell !== button) {
+      if (titledBell.title === BELL_REASON) titledBell.removeAttribute('title');
+      titledBell = null;
+    }
+    if (button && button.title !== BELL_REASON) {
+      button.title = BELL_REASON;
+      titledBell = button;
+    }
+  }
+
+  // The bell is the reason: the setting is on, the bell turned the channel on,
+  // and it's still set to "All".
+  const bellIsReason = (run, enabled, source, scope) =>
+    !!run.bellAutoLike && enabled && source === 'bell' && isBellAll(getBellLabel(scope));
 
   function isBellAll(label) {
     return !!label && label.includes(ALL_NOTIFICATIONS_LABEL);
   }
 
-  // Returns a per-tick function that likes on the first "All" reading and on
-  // every switch to "All" (e.g. subscribing and then choosing "All").
-  function createBellWatcher(run) {
+  // Returns a per-tick function that calls onAll(switched) on the first "All"
+  // reading and on every switch to "All". switched is true when the user just
+  // changed the bell to "All" on this page.
+  function createBellWatcher(getLabel, onAll) {
     let wasAll = null; // unknown until the bell is shown
+    let busy = false; // onAll is async; don't run it twice at once
     return () => {
-      const label = getBellLabel();
+      if (busy) return;
+      const label = getLabel();
       if (label === null) return;
       const isAll = isBellAll(label);
-      if (isAll && wasAll !== true) likeCurrentVideo(run, 'bell set to "All"');
+      if (isAll && wasAll !== true) {
+        const switched = wasAll === false;
+        busy = true;
+        Promise.resolve()
+          .then(() => onAll(switched))
+          .catch((e) => log('bell handling failed', e))
+          .finally(() => { busy = false; });
+      }
       wasAll = isAll;
     };
+  }
+
+  // Whether the bell may turn auto-like on for a channel: always when the user
+  // just switched the bell to "All", otherwise unless they turned auto-like off
+  // for that channel themselves.
+  async function bellMayEnable(channelId, switched) {
+    if (switched) return true;
+    try {
+      return !(await ytAutoLikeStorage.isBellOptedOut(channelId));
+    } catch (e) {
+      return false;
+    }
   }
 
   // ---- Main flow ------------------------------------------------------------
@@ -195,11 +266,11 @@
     const channel = getChannel();
     run.videoId = videoId;
     run.channel = channel;
-    let enabled;
+    let entry;
     let settings;
     try {
-      [enabled, settings, run.historyEntry] = await Promise.all([
-        ytAutoLikeStorage.isChannelEnabled(channel.id),
+      [entry, settings, run.historyEntry] = await Promise.all([
+        ytAutoLikeStorage.getChannel(channel.id),
         ytAutoLikeStorage.getSettings(),
         ytAutoLikeStorage.getLikedVideo(videoId),
       ]);
@@ -207,20 +278,27 @@
       return log('storage unavailable (extension reloaded?)', e);
     }
     if (run.cancelled) return;
+    let enabled = !!entry;
+    let source = entry ? entry.source : undefined; // "bell" if the bell turned it on
 
     // Gold for any video the extension liked before, on every visit.
     if (run.historyEntry) setState('liked');
 
-    async function setChannelEnabled(next) {
+    // options: { source: "bell" } when the bell turns it on, { optOut: true }
+    // when the user turns it off.
+    async function setChannelEnabled(next, options = {}) {
       const previous = enabled;
+      const previousSource = source;
       enabled = next;
+      source = next ? options.source : undefined;
       toggle.update({ enabled, channelName: channel.name });
       try {
-        if (next) await ytAutoLikeStorage.enableChannel(channel.id, channel.name);
-        else await ytAutoLikeStorage.disableChannel(channel.id);
+        if (next) await ytAutoLikeStorage.enableChannel(channel.id, channel.name, options);
+        else await ytAutoLikeStorage.disableChannel(channel.id, options);
         return true;
       } catch (e) {
         enabled = previous;
+        source = previousSource;
         toggle.update({ enabled, channelName: channel.name });
         log('could not save channel', channel.id, e);
         return false;
@@ -230,7 +308,7 @@
     const toggle = ytAutoLikeToggle.create({
       onToggle: async () => {
         const next = !enabled;
-        if ((await setChannelEnabled(next)) && next) {
+        if ((await setChannelEnabled(next, next ? {} : { optOut: true })) && next) {
           likeCurrentVideo(run, 'channel turned on', { explicit: true });
         }
       },
@@ -238,8 +316,9 @@
     toggle.update({ enabled, channelName: channel.name });
     toggle.mount();
     run.channelId = channel.id;
-    run.setEnabled = (value) => {
+    run.setEnabled = (value, newSource) => {
       enabled = value;
+      source = newSource;
       toggle.update({ enabled, channelName: channel.name });
     };
 
@@ -250,22 +329,31 @@
 
     // Changed from the popup while on this video: see onSettingsChanged below.
     run.bellAutoLike = settings.bellAutoLike;
-    const watchBell = createBellWatcher(run);
+    const watchBell = createBellWatcher(() => getBellLabel(getMetadata()), async (switched) => {
+      if (run.cancelled) return;
+      if (!enabled) {
+        if (!(await bellMayEnable(channel.id, switched))) {
+          return log('bell is on "All", but auto-like was turned off for', channel.id);
+        }
+        if (run.cancelled || !(await setChannelEnabled(true, { source: 'bell' }))) return;
+        log('bell is on "All": auto-like turned on for', channel.id);
+      }
+      likeCurrentVideo(run, 'bell set to "All"', { explicit: switched });
+    });
 
     // Keep the toggle in place (YouTube re-renders the action row) and, if
     // enabled, watch the bell, until the user leaves this video.
     while (!run.cancelled && getVideoId() === videoId) {
       toggle.mount();
       if (run.bellAutoLike) watchBell();
+      showBellReason(getMetadata(), bellIsReason(run, enabled, source, getMetadata()));
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
     toggle.remove();
+    if (!run.cancelled) showBellReason(null, false);
   }
 
   // ---- Channel page ---------------------------------------------------------
-
-  const CHANNEL_HEADER_SELECTOR =
-    'ytd-browse[page-subtype="channels"]:not([hidden]) yt-page-header-view-model';
 
   // "/@handle", "/channel/UC…", "/c/name" or "/user/name" for channel pages
   // (including their tabs, e.g. /@handle/videos); otherwise null.
@@ -299,43 +387,73 @@
     if (!channel) return log('channel header not found for', channelPath);
 
     let enabled;
+    let source;
     try {
-      enabled = await ytAutoLikeStorage.isChannelEnabled(channel.id);
+      const entry = await ytAutoLikeStorage.getChannel(channel.id);
+      enabled = !!entry;
+      source = entry && entry.source;
     } catch (e) {
       return log('storage unavailable (extension reloaded?)', e);
     }
     if (run.cancelled) return;
 
-    const button = ytAutoLikeToggle.createChannelButton({
-      onToggle: async () => {
-        const next = !enabled;
-        enabled = next;
+    async function setChannelEnabled(next, options = {}) {
+      const previousSource = source;
+      enabled = next;
+      source = next ? options.source : undefined;
+      button.update({ enabled, channelName: channel.name });
+      try {
+        if (next) await ytAutoLikeStorage.enableChannel(channel.id, channel.name, options);
+        else await ytAutoLikeStorage.disableChannel(channel.id, options);
+        log(next ? 'auto-like on for' : 'auto-like off for', channel.id);
+        return true;
+      } catch (e) {
+        enabled = !next;
+        source = previousSource;
         button.update({ enabled, channelName: channel.name });
-        try {
-          if (next) await ytAutoLikeStorage.enableChannel(channel.id, channel.name);
-          else await ytAutoLikeStorage.disableChannel(channel.id);
-          log(next ? 'auto-like on for' : 'auto-like off for', channel.id);
-        } catch (e) {
-          enabled = !next;
-          button.update({ enabled, channelName: channel.name });
-          log('could not save channel', channel.id, e);
-        }
-      },
+        log('could not save channel', channel.id, e);
+        return false;
+      }
+    }
+
+    const button = ytAutoLikeToggle.createChannelButton({
+      onToggle: () => setChannelEnabled(!enabled, enabled ? { optOut: true } : {}),
     });
     button.update({ enabled, channelName: channel.name });
     run.channelId = channel.id;
-    run.setEnabled = (value) => {
+    run.setEnabled = (value, newSource) => {
       enabled = value;
+      source = newSource;
       button.update({ enabled, channelName: channel.name });
     };
 
-    // Keep the button next to Subscribe (YouTube re-renders the header) until
-    // the user leaves this channel.
+    let settings;
+    try {
+      settings = await ytAutoLikeStorage.getSettings();
+    } catch (e) {
+      return log('storage unavailable (extension reloaded?)', e);
+    }
+    run.bellAutoLike = settings.bellAutoLike;
+    const watchBell = createBellWatcher(() => getBellLabel(document.querySelector(CHANNEL_HEADER_SELECTOR)),
+      async (switched) => {
+        if (run.cancelled || enabled) return;
+        if (!(await bellMayEnable(channel.id, switched))) {
+          return log('bell is on "All", but auto-like was turned off for', channel.id);
+        }
+        if (!run.cancelled) await setChannelEnabled(true, { source: 'bell' });
+      });
+
+    // Keep the button next to Subscribe (YouTube re-renders the header) and
+    // watch the bell, until the user leaves this channel.
     while (!run.cancelled && getChannelPath() === channelPath) {
       button.mount();
+      if (run.bellAutoLike) watchBell();
+      const header = document.querySelector(CHANNEL_HEADER_SELECTOR);
+      showBellReason(header, bellIsReason(run, enabled, source, header));
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
     button.remove();
+    if (!run.cancelled) showBellReason(null, false);
   }
 
   // ---- Navigation -----------------------------------------------------------
@@ -347,6 +465,7 @@
 
     if (currentRun) currentRun.cancelled = true;
     currentRun = null;
+    showBellReason(null, false);
 
     const videoId = getVideoId();
     const channelPath = getChannelPath();
@@ -368,7 +487,8 @@
     const run = currentRun;
     if (!run || run.channelId !== channelId || !run.setEnabled) return;
     try {
-      run.setEnabled(await ytAutoLikeStorage.isChannelEnabled(channelId));
+      const entry = await ytAutoLikeStorage.getChannel(channelId);
+      run.setEnabled(!!entry, entry ? entry.source : undefined);
     } catch (e) { /* extension context gone */ }
   });
 

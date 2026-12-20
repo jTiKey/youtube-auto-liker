@@ -87,12 +87,17 @@
     showList('channels', 'channels-empty', channels.map((channel) => {
       const name = channel.name || channel.id;
       const handle = channel.id.startsWith('/@') ? channel.id.slice(1) : '';
+      const sub = [
+        handle && handle !== name ? handle : `Added ${ago(channel.addedAt)}`,
+        channel.source === 'bell' ? 'via bell' : '',
+      ].filter(Boolean).join(' · ');
       return item(
         name,
         `https://www.youtube.com${channel.id}/videos`,
-        handle && handle !== name ? handle : `Added ${ago(channel.addedAt)}`,
+        sub,
         `Stop auto-liking ${name}`,
-        () => ytAutoLikeStorage.disableChannel(channel.id)
+        // The user's choice: the bell won't turn it back on.
+        () => ytAutoLikeStorage.disableChannel(channel.id, { optOut: true })
       );
     }));
     $('channels-count').textContent = countText(channels.length);
