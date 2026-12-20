@@ -101,6 +101,24 @@
     });
   }
 
+  function isBellAll(label) {
+    return !!label && label.includes(ALL_NOTIFICATIONS_LABEL);
+  }
+
+  function likeCurrentVideo(videoId) {
+    if (getVideoId() !== videoId) return;
+    const button = findLikeButton();
+    if (!button) return log('like button not found for', videoId);
+    if (button.getAttribute('aria-pressed') === 'true') {
+      setState('already');
+      log('already liked', videoId);
+    } else {
+      setState('liked');
+      button.click();
+      log('liked', videoId);
+    }
+  }
+
   async function handleVideo(videoId, run) {
     setState(null);
 
@@ -111,25 +129,29 @@
     if (run.cancelled) return;
     if (!likeButton) return log('like button not found for', videoId);
 
+    // Initial check: like right away if the bell is already set to "All".
     const label = await waitFor(getBellLabel, run);
     if (run.cancelled) return;
-    if (label === null || label === '') {
-      return log('notification bell not shown (not subscribed?)', videoId);
-    }
-    if (!label.includes(ALL_NOTIFICATIONS_LABEL)) {
-      return log('bell is not set to "All":', label);
-    }
-    if (getVideoId() !== videoId) return;
-
-    // Re-query in case the button was re-rendered while waiting for the bell.
-    const button = findLikeButton() || likeButton;
-    if (button.getAttribute('aria-pressed') === 'true') {
-      setState('already');
-      log('already liked', videoId);
+    if (!label) {
+      log('notification bell not shown (not subscribed?)', videoId);
+    } else if (isBellAll(label)) {
+      likeCurrentVideo(videoId);
     } else {
-      setState('liked');
-      button.click();
-      log('liked', videoId);
+      log('bell is not set to "All":', label);
+    }
+
+    // Keep watching: if the user switches the bell to "All" while on this
+    // video (including subscribing and then choosing "All"), like it too.
+    let wasAll = isBellAll(label);
+    while (!run.cancelled && getVideoId() === videoId) {
+      await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+      if (run.cancelled || getVideoId() !== videoId) return;
+      const isAll = isBellAll(getBellLabel());
+      if (isAll && !wasAll) {
+        log('bell switched to "All"');
+        likeCurrentVideo(videoId);
+      }
+      wasAll = isAll;
     }
   }
 
