@@ -1,19 +1,19 @@
 (() => {
   'use strict';
 
-  const LIKED_COLOR = '#ffd700';         // video was liked by the extension
-  const ALREADY_LIKED_COLOR = '#aaf4f4'; // video was already liked
+  const LIKED_COLOR = '#ffd700';         // video is in the extension's like history
   const TIMEOUT_MS = 15000;              // give up waiting for the page after this
   const POLL_MS = 250;
 
-  // The state is stored on <ytd-watch-metadata>, which survives SPA navigation
-  // and re-renders of the like button, unlike the button element itself.
+  // "liked" is set on <ytd-watch-metadata> (which survives SPA navigation and
+  // re-renders of the like button) while the current video is in the history.
   const STATE_ATTR = 'data-yt-auto-like';
   const STYLE_ID = 'yt-auto-like-style';
 
   const METADATA_SELECTOR = 'ytd-watch-metadata';
   const LIKE_BUTTON_SELECTOR =
     '#menu .ytLikeButtonViewModelHost button, #menu like-button-view-model button';
+  const TITLE_SELECTOR = '#title h1, h1.ytd-watch-metadata';
   const CHANNEL_LINK_SELECTOR = '#owner ytd-channel-name a[href], #owner a[href^="/@"], #owner a[href^="/channel/"]';
 
   const log = (...args) => console.debug('[yt-auto-like]', ...args);
@@ -23,17 +23,18 @@
 
   function injectStyle() {
     if (document.getElementById(STYLE_ID)) return;
-    const like = `${METADATA_SELECTOR}[${STATE_ATTR}="%s"] like-button-view-model button[aria-pressed="true"] svg path`;
     const style = document.createElement('style');
     style.id = STYLE_ID;
-    // Colour is applied only while the button is pressed, so un-liking restores
-    // the default look. !important beats inline fills set by animated icons.
+    // Gold only while the button is pressed, so un-liking restores the default
+    // look. Videos the user liked themselves keep YouTube's normal look.
+    // !important beats inline fills set by animated icons.
     style.textContent = `
       ${METADATA_SELECTOR}[${STATE_ATTR}] like-button-view-model button svg path {
         transition: fill 1s ease-in-out;
       }
-      ${like.replace('%s', 'liked')} { fill: ${LIKED_COLOR} !important; }
-      ${like.replace('%s', 'already')} { fill: ${ALREADY_LIKED_COLOR} !important; }
+      ${METADATA_SELECTOR}[${STATE_ATTR}="liked"] like-button-view-model button[aria-pressed="true"] svg path {
+        fill: ${LIKED_COLOR} !important;
+      }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -80,9 +81,10 @@
     else metadata.removeAttribute(STATE_ATTR);
   }
 
-  function hasState() {
+  function getTitle() {
     const metadata = getMetadata();
-    return !!metadata && metadata.hasAttribute(STATE_ATTR);
+    const title = metadata && metadata.querySelector(TITLE_SELECTOR);
+    return (title?.innerText || document.title.replace(/ - YouTube$/, '')).trim();
   }
 
   // Polls check() until it returns truthy; resolves null on timeout or cancel.
@@ -100,18 +102,39 @@
     });
   }
 
-  // Likes the video once per page visit; later triggers are no-ops.
-  function likeCurrentVideo(videoId, reason) {
-    if (getVideoId() !== videoId || hasState()) return;
+  // Likes the current video and records it in the history. At most once per
+  // page visit. Automatic triggers skip videos the extension liked before and
+  // the user has since unliked; an explicit action (turning the channel on)
+  // likes them again.
+  async function likeCurrentVideo(run, reason, { explicit = false } = {}) {
+    const { videoId } = run;
+    if (run.liked || getVideoId() !== videoId) return;
     const button = findLikeButton();
     if (!button) return log('like button not found for', videoId);
     if (button.getAttribute('aria-pressed') === 'true') {
-      setState('already');
-      log('already liked', videoId, `(${reason})`);
-    } else {
-      setState('liked');
-      button.click();
-      log('liked', videoId, `(${reason})`);
+      // Already liked: by the user (normal look) or by us earlier (gold, set
+      // from the history when the page loaded).
+      run.liked = true;
+      return log('already liked', videoId, `(${reason})`);
+    }
+    if (run.historyEntry && !explicit) {
+      run.liked = true;
+      return log('was auto-liked before and unliked since; leaving it', videoId);
+    }
+    run.liked = true;
+    setState('liked');
+    button.click();
+    log('liked', videoId, `(${reason})`);
+    try {
+      run.historyEntry = { reason };
+      await ytAutoLikeStorage.addLikedVideo(videoId, {
+        title: getTitle(),
+        channelId: run.channel.id,
+        channelName: run.channel.name,
+        reason,
+      });
+    } catch (e) {
+      log('could not save to history', videoId, e);
     }
   }
 
@@ -146,13 +169,13 @@
 
   // Returns a per-tick function that likes on the first "All" reading and on
   // every switch to "All" (e.g. subscribing and then choosing "All").
-  function createBellWatcher(videoId) {
+  function createBellWatcher(run) {
     let wasAll = null; // unknown until the bell is shown
     return () => {
       const label = getBellLabel();
       if (label === null) return;
       const isAll = isBellAll(label);
-      if (isAll && wasAll !== true) likeCurrentVideo(videoId, 'bell set to "All"');
+      if (isAll && wasAll !== true) likeCurrentVideo(run, 'bell set to "All"');
       wasAll = isAll;
     };
   }
@@ -171,17 +194,23 @@
     if (!ready) return log('like button or channel not found for', videoId);
 
     const channel = getChannel();
+    run.videoId = videoId;
+    run.channel = channel;
     let enabled;
     let settings;
     try {
-      [enabled, settings] = await Promise.all([
+      [enabled, settings, run.historyEntry] = await Promise.all([
         ytAutoLikeStorage.isChannelEnabled(channel.id),
         ytAutoLikeStorage.getSettings(),
+        ytAutoLikeStorage.getLikedVideo(videoId),
       ]);
     } catch (e) {
       return log('storage unavailable (extension reloaded?)', e);
     }
     if (run.cancelled) return;
+
+    // Gold for any video the extension liked before, on every visit.
+    if (run.historyEntry) setState('liked');
 
     async function setChannelEnabled(next) {
       const previous = enabled;
@@ -203,7 +232,7 @@
       onToggle: async () => {
         const next = !enabled;
         if ((await setChannelEnabled(next)) && next) {
-          likeCurrentVideo(videoId, 'channel turned on');
+          likeCurrentVideo(run, 'channel turned on', { explicit: true });
         }
       },
     });
@@ -217,10 +246,10 @@
 
     ytAutoLikeTutorial.maybeShow();
 
-    if (enabled) likeCurrentVideo(videoId, 'channel is on');
+    if (enabled) likeCurrentVideo(run, 'channel is on');
     else log('auto-like is off for', channel.id);
 
-    const watchBell = settings.bellAutoLike ? createBellWatcher(videoId) : null;
+    const watchBell = settings.bellAutoLike ? createBellWatcher(run) : null;
 
     // Keep the toggle in place (YouTube re-renders the action row) and, if
     // enabled, watch the bell, until the user leaves this video.

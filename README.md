@@ -6,15 +6,16 @@ This extension automatically likes YouTube videos from the channels you choose. 
 ## Features
 - **Heart segment:** a heart with a play triangle, joined to the left of YouTube's like/dislike pill, toggles auto-like for the channel. It's an outline when off and a solid gold heart when on. Turning it on also likes the current video.
 - A gold ring around the like pill shows the channel is auto-liked.
-- The like button turns gold when the extension liked the video, or light blue if you had already liked it.
-- The toolbar popup lists your auto-liked channels and lets you remove them.
-- Your channel list is saved with `chrome.storage.sync`, so it follows your Chrome profile.
+- **History:** every video the extension likes is recorded (title, channel, time). The like button is gold for any video in the history, including when you come back to it later. Videos you liked yourself keep YouTube's normal look.
+- If you unlike an auto-liked video, the extension remembers and won't like it again.
+- The toolbar popup has two tabs: **Channels** (remove channels) and **History** (open, remove or clear liked videos).
+- Your channel list is saved with `chrome.storage.sync`, so it follows your Chrome profile. The history is kept in `chrome.storage.local` on this device (sync storage is too small for it).
 - Works when moving between videos inside YouTube, without a page reload.
 - Shows a short tutorial on the first video you open after installing.
 - Optional, currently without a UI: also auto-like when a channel's notification bell is set to "All" (the `bellAutoLike` setting in `storage.js`, off by default).
 
 ## Permissions
-- **`storage`**: Saves your list of auto-liked channels and remembers that you've seen the tutorial.
+- **`storage`**: Saves your list of auto-liked channels, the history of videos the extension liked, and remembers that you've seen the tutorial.
 
 The content scripts run only on `https://www.youtube.com/*` pages.
 

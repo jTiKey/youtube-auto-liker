@@ -12,7 +12,7 @@ The YouTube Auto-Like Extension ("the Extension") is committed to protecting you
 - We do not collect, store, or transmit any personal information
 - We do not track your browsing history beyond YouTube pages
 - We do not collect login credentials or account information
-- We do not store information about which videos you watch or like (only the channels you choose to auto-like, on your own browser)
+- We do not store information about which videos you watch. The Extension keeps, on your own browser only, the channels you choose to auto-like and a history of the videos it liked for you
 - We do not collect any personally identifiable information (PII)
 
 ### Local Processing Only
@@ -23,14 +23,14 @@ The Extension operates entirely within your browser and performs the following a
 
 ## Permissions Used
 
-The Extension requests only the `storage` permission. It uses it to save the list of channels you turn auto-like on for (each channel's URL and name) and to remember that you have seen the first-run tutorial. It also declares content scripts that run on `https://www.youtube.com/*` pages, so it can find the like button, the channel and the auto-like button on video pages. It cannot access any other website.
+The Extension requests only the `storage` permission. It uses it to save the list of channels you turn auto-like on for (each channel's URL and name), a history of the videos it liked for you, and to remember that you have seen the first-run tutorial. It also declares content scripts that run on `https://www.youtube.com/*` pages, so it can find the like button, the channel and the auto-like button on video pages. It cannot access any other website.
 
 ## Data Processing
 
 All data processing occurs locally within your browser. The Extension:
 - Does not send any data to external servers
 - Does not communicate with third-party services (except YouTube itself through normal browser interactions)
-- Stores only your list of auto-liked channels and its own settings in the browser's extension storage. The channel list uses Chrome sync storage, so if you have Chrome sync turned on, Google syncs it between your signed-in browsers like other extension settings. The Extension itself never sends it anywhere
+- Stores only your list of auto-liked channels, its own settings, and a history of the videos it liked for you (video ID, title, channel and time) in the browser's extension storage. The channel list uses Chrome sync storage, so if you have Chrome sync turned on, Google syncs it between your signed-in browsers like other extension settings. The history stays on this device only. You can remove entries or clear the history from the extension's popup. The Extension itself never sends any of this anywhere
 - Does not create any user profiles or analytics
 
 ## Third-Party Services

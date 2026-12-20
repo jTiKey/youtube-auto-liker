@@ -25,15 +25,15 @@ const ytAutoLikeTutorial = (() => {
     },
     {
       title: 'Know what happened',
-      body: 'A <b style="color:#ffd700">gold</b> thumb means the extension liked the video. ' +
-        'A <b style="color:#5fd4d4">light blue</b> thumb means you had already liked it. ' +
-        'You can unlike any video as usual.',
+      body: 'A <b style="color:#ffd700">gold</b> thumb means the extension liked the video ' +
+        'for you, even when you come back to it later. Videos you liked yourself look as usual. ' +
+        'If you unlike an auto-liked video, it won\'t be liked again.',
       target: () => document.querySelector('ytd-watch-metadata #menu like-button-view-model'),
     },
     {
-      title: 'Manage your channels',
-      body: 'Click the extension\'s icon in the Chrome toolbar to see every ' +
-        'channel you\'ve turned on and remove any of them.',
+      title: 'Channels and history',
+      body: 'Click the extension\'s icon in the Chrome toolbar to manage your ' +
+        'channels and see every video the extension has liked.',
       target: null,
     },
   ];

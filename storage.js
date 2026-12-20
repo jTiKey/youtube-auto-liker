@@ -5,6 +5,11 @@
 //   "settings"               -> { bellAutoLike }
 // One key per channel keeps each item small (sync allows 8 KB per item,
 // 512 items in total).
+//
+// chrome.storage.local, for the history of videos the extension liked (too
+// big for sync's 512-item limit; local holds ~10 MB, tens of thousands of
+// entries):
+//   "video:<videoId>" -> { title, channelId, channelName, likedAt, reason }
 const ytAutoLikeStorage = (() => {
   'use strict';
 
@@ -16,34 +21,20 @@ const ytAutoLikeStorage = (() => {
     bellAutoLike: false,
   };
 
-  const area = () => chrome.storage.sync;
+  const VIDEO_PREFIX = 'video:';
 
-  function get(keys) {
+  function call(area, method, arg) {
     return new Promise((resolve, reject) => {
-      area().get(keys, (items) => {
+      chrome.storage[area][method](arg, (result) => {
         if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
-        else resolve(items || {});
+        else resolve(result || {});
       });
     });
   }
 
-  function set(items) {
-    return new Promise((resolve, reject) => {
-      area().set(items, () => {
-        if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
-        else resolve();
-      });
-    });
-  }
-
-  function remove(keys) {
-    return new Promise((resolve, reject) => {
-      area().remove(keys, () => {
-        if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
-        else resolve();
-      });
-    });
-  }
+  const get = (keys) => call('sync', 'get', keys);
+  const set = (items) => call('sync', 'set', items);
+  const remove = (keys) => call('sync', 'remove', keys);
 
   const keyFor = (channelId) => CHANNEL_PREFIX + channelId;
 
@@ -80,6 +71,49 @@ const ytAutoLikeStorage = (() => {
     return settings;
   }
 
+  // ---- History of videos liked by the extension (storage.local) ----------
+
+  const videoKey = (videoId) => VIDEO_PREFIX + videoId;
+
+  async function getLikedVideo(videoId) {
+    const key = videoKey(videoId);
+    return (await call('local', 'get', key))[key] || null;
+  }
+
+  function addLikedVideo(videoId, { title, channelId, channelName, reason }) {
+    return call('local', 'set', {
+      [videoKey(videoId)]: { title, channelId, channelName, reason, likedAt: Date.now() },
+    });
+  }
+
+  function removeLikedVideo(videoId) {
+    return call('local', 'remove', videoKey(videoId));
+  }
+
+  // [{ id, title, channelId, channelName, likedAt, reason }], newest first.
+  async function listLikedVideos() {
+    const all = await call('local', 'get', null);
+    return Object.entries(all)
+      .filter(([key]) => key.startsWith(VIDEO_PREFIX))
+      .map(([key, value]) => ({ id: key.slice(VIDEO_PREFIX.length), ...value }))
+      .sort((a, b) => (b.likedAt || 0) - (a.likedAt || 0));
+  }
+
+  async function clearLikedVideos() {
+    const all = await call('local', 'get', null);
+    const keys = Object.keys(all).filter((key) => key.startsWith(VIDEO_PREFIX));
+    if (keys.length) await call('local', 'remove', keys);
+  }
+
+  // callback() whenever the history changes.
+  function onHistoryChanged(callback) {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === 'local' && Object.keys(changes).some((key) => key.startsWith(VIDEO_PREFIX))) {
+        callback();
+      }
+    });
+  }
+
   // callback(channelId) whenever any channel is added or removed.
   function onChannelsChanged(callback) {
     chrome.storage.onChanged.addListener((changes, areaName) => {
@@ -98,5 +132,11 @@ const ytAutoLikeStorage = (() => {
     getSettings,
     updateSettings,
     onChannelsChanged,
+    getLikedVideo,
+    addLikedVideo,
+    removeLikedVideo,
+    listLikedVideos,
+    clearLikedVideos,
+    onHistoryChanged,
   };
 })();

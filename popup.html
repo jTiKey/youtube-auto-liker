@@ -7,46 +7,76 @@
     :root {
       color-scheme: light dark;
       --bg: #fff; --fg: #0f0f0f; --muted: #606060; --line: rgba(0, 0, 0, .1);
-      --hover: rgba(0, 0, 0, .05);
+      --hover: rgba(0, 0, 0, .05); --gold: #e0a800;
     }
     @media (prefers-color-scheme: dark) {
       :root { --bg: #212121; --fg: #f1f1f1; --muted: #aaa; --line: rgba(255, 255, 255, .12);
-        --hover: rgba(255, 255, 255, .08); }
+        --hover: rgba(255, 255, 255, .08); --gold: #ffd700; }
     }
-    body { margin: 0; width: 320px; background: var(--bg); color: var(--fg);
+    body { margin: 0; width: 340px; background: var(--bg); color: var(--fg);
       font: 14px/1.4 Roboto, Arial, sans-serif; }
-    header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+    header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px; }
     header img { width: 24px; height: 24px; }
     h1 { margin: 0; font-size: 16px; font-weight: 500; flex: 1; }
-    .count { color: var(--muted); font-size: 12px; }
-    ul { list-style: none; margin: 0; padding: 0 0 8px; max-height: 360px; overflow-y: auto;
-      border-top: 1px solid var(--line); }
+
+    nav { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+    nav button { border: 0; background: none; color: var(--muted); cursor: pointer;
+      font: 500 13px Roboto, Arial, sans-serif; padding: 8px 8px 7px;
+      border-bottom: 2px solid transparent; }
+    nav button:hover { color: var(--fg); }
+    nav button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--gold); }
+    nav .count { color: var(--muted); font-weight: 400; margin-left: 2px; }
+
+    ul { list-style: none; margin: 0; padding: 4px 0 8px; max-height: 380px; overflow-y: auto; }
     li { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; }
     li:hover { background: var(--hover); }
-    li a { flex: 1; min-width: 0; color: inherit; text-decoration: none; overflow: hidden;
+    .main { flex: 1; min-width: 0; }
+    .main a { display: block; color: inherit; text-decoration: none; overflow: hidden;
       text-overflow: ellipsis; white-space: nowrap; }
-    li a:hover { text-decoration: underline; }
-    li .handle { color: var(--muted); font-size: 12px; margin-left: 4px; }
-    li button { border: 0; background: none; color: var(--muted); cursor: pointer;
+    .main a:hover { text-decoration: underline; }
+    .sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; }
+    li button { flex: none; border: 0; background: none; color: var(--muted); cursor: pointer;
       width: 32px; height: 32px; border-radius: 50%; font-size: 18px; line-height: 1; }
     li button:hover { background: var(--hover); color: var(--fg); }
-    .empty { padding: 16px; color: var(--muted); border-top: 1px solid var(--line); }
+
+    .empty { padding: 16px; color: var(--muted); }
     .empty b { color: var(--fg); font-weight: 500; }
-    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
-      background: #ffd700; vertical-align: -1px; }
+    footer { display: flex; justify-content: flex-end; padding: 4px 12px 10px;
+      border-top: 1px solid var(--line); }
+    footer button { border: 0; background: none; color: var(--muted); cursor: pointer;
+      font: 13px Roboto, Arial, sans-serif; padding: 6px 8px; border-radius: 16px; }
+    footer button:hover { background: var(--hover); color: var(--fg); }
   </style>
 </head>
 <body>
   <header>
     <img src="icon.png" alt="">
-    <h1>Auto-liked channels</h1>
-    <span class="count" id="count"></span>
+    <h1>YouTube Auto-Like</h1>
   </header>
-  <ul id="list" hidden></ul>
-  <div class="empty" id="empty" hidden>
-    No channels yet. Open a YouTube video and click the <b>auto-like button</b>
-    next to the like button. It turns <span class="swatch"></span> gold when it's on.
-  </div>
+  <nav role="tablist">
+    <button role="tab" id="tab-channels" aria-selected="true">Channels<span class="count" id="channels-count"></span></button>
+    <button role="tab" id="tab-history" aria-selected="false">History<span class="count" id="history-count"></span></button>
+  </nav>
+
+  <section id="panel-channels" role="tabpanel">
+    <ul id="channels" hidden></ul>
+    <div class="empty" id="channels-empty" hidden>
+      No channels yet. Open a YouTube video and click the <b>heart</b> on the
+      left of the like button to auto-like that channel's videos.
+    </div>
+  </section>
+
+  <section id="panel-history" role="tabpanel" hidden>
+    <ul id="history" hidden></ul>
+    <div class="empty" id="history-empty" hidden>
+      Videos the extension likes for you will show up here.
+    </div>
+    <footer id="history-footer" hidden>
+      <button type="button" id="clear-history">Clear history</button>
+    </footer>
+  </section>
+
   <script src="storage.js"></script>
   <script src="popup.js"></script>
 </body>
