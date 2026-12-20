@@ -183,22 +183,29 @@
     }
     if (run.cancelled) return;
 
-    const toggle = ytAutoLikeToggle.create(async () => {
-      const next = !enabled;
+    async function setChannelEnabled(next) {
+      const previous = enabled;
       enabled = next;
       toggle.update({ enabled, channelName: channel.name });
       try {
-        if (next) {
-          await ytAutoLikeStorage.enableChannel(channel.id, channel.name);
-          likeCurrentVideo(videoId, 'channel turned on');
-        } else {
-          await ytAutoLikeStorage.disableChannel(channel.id);
-        }
+        if (next) await ytAutoLikeStorage.enableChannel(channel.id, channel.name);
+        else await ytAutoLikeStorage.disableChannel(channel.id);
+        return true;
       } catch (e) {
-        enabled = !next;
+        enabled = previous;
         toggle.update({ enabled, channelName: channel.name });
         log('could not save channel', channel.id, e);
+        return false;
       }
+    }
+
+    const toggle = ytAutoLikeToggle.create({
+      onToggle: async () => {
+        const next = !enabled;
+        if ((await setChannelEnabled(next)) && next) {
+          likeCurrentVideo(videoId, 'channel turned on');
+        }
+      },
     });
     toggle.update({ enabled, channelName: channel.name });
     toggle.mount();

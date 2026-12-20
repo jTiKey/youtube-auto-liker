@@ -14,11 +14,14 @@ const ytAutoLikeTutorial = (() => {
       target: null,
     },
     {
-      title: 'Turn it on per channel',
-      body: 'Click this button to auto-like videos from this channel. ' +
-        'It turns <b style="color:#ffd700">gold</b> when it\'s on, and the video ' +
-        'you\'re watching is liked right away. Click again to turn it off.',
-      target: () => visible(document.querySelector('yt-auto-like-toggle')),
+      title: 'Tap the heart',
+      body: 'Click the <b>heart</b> next to the like button to auto-like every ' +
+        'video from this channel. The video you\'re watching is liked right away, ' +
+        'and a <b style="color:#ffd700">gold ring</b> shows the channel is on. ' +
+        'Click the heart again to turn it off.',
+      target: () =>
+        visible(document.querySelector('yt-auto-like-toggle')) ||
+        document.querySelector('ytd-watch-metadata segmented-like-dislike-button-view-model'),
     },
     {
       title: 'Know what happened',
