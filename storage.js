@@ -258,6 +258,12 @@ const ytAutoLikeStorage = (() => {
 
   // Imports a parsed export. merge: adds what's missing and keeps existing
   // entries. replace: clears channels and history first. Returns counts.
+  // Shows the first-run tutorial again (tutorial.js shows it on open video
+  // tabs as soon as the flag is cleared).
+  function resetTutorial() {
+    return call('local', 'remove', TUTORIAL_KEY);
+  }
+
   async function importData(parsed, { replace = false } = {}) {
     if (replace) {
       const existing = await listChannels();
@@ -323,5 +329,6 @@ const ytAutoLikeStorage = (() => {
     exportData,
     parseExport,
     importData,
+    resetTutorial,
   };
 })();

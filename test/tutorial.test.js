@@ -103,6 +103,23 @@ describe('tutorial', () => {
     assert.equal(chrome.storage.local.data.has('tutorialSeen'), false);
   });
 
+  it('shows again right away when "Show again" is clicked in the popup', async () => {
+    const { tutorial, document, chrome } = open({ local: { tutorialSeen: true } });
+    await tutorial.maybeShow();
+    assert.equal(host(document), null);
+
+    chrome.storage.local.remove('tutorialSeen');
+    await waitUntil(() => host(document), { message: 'tutorial shown' });
+    assert.equal(title(document), 'YouTube Auto-Like is installed');
+  });
+
+  it('does not react to the flag being set', async () => {
+    const { document, chrome } = open();
+    chrome.storage.local.set({ tutorialSeen: true });
+    await sleep(30);
+    assert.equal(host(document), null);
+  });
+
   it('follows YouTube\'s dark theme', async () => {
     const { tutorial, document } = open({ dark: true });
     await tutorial.maybeShow();

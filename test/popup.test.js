@@ -211,6 +211,14 @@ describe('popup: settings tab', () => {
     assert.equal(chrome.storage.sync.data.has('settings'), false);
   });
 
+  it('"Show again" resets the tutorial', async () => {
+    const { document, chrome } = open({ local: { tutorialSeen: true, installId: 'x' }, query: '?tab=settings' });
+    $(document, 'show-tutorial').click();
+    await waitUntil(() => !chrome.storage.local.data.has('tutorialSeen'), { message: 'flag cleared' });
+    await waitUntil(() => $(document, 'tutorial-status').textContent.startsWith('Done.'), { message: 'status' });
+    assert.equal(chrome.storage.local.data.get('installId'), 'x');
+  });
+
   it('follows changes made in another window', async () => {
     const { document, chrome } = open();
     await waitUntil(() => $(document, 'setting-bell').checked, { message: 'switch on' });

@@ -220,5 +220,13 @@ const ytAutoLikeTutorial = (() => {
     show();
   }
 
+  // "Show the tutorial again" in the popup clears the flag: show it right
+  // away if this tab is on a video.
+  try {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === 'local' && changes[SEEN_KEY] && !changes[SEEN_KEY].newValue) maybeShow();
+    });
+  } catch (e) { /* extension context gone */ }
+
   return { maybeShow, hide };
 })();

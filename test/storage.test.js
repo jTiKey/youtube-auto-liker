@@ -425,6 +425,13 @@ describe('importData', () => {
     assert.equal((await fresh.listChannels()).find((c) => c.id === '/@bellchan').source, 'bell');
   });
 
+  it('resetTutorial clears only the tutorial flag', async () => {
+    await new Promise((resolve) => chrome.storage.local.set({ tutorialSeen: true }, resolve));
+    await storage.resetTutorial();
+    assert.equal(chrome.storage.local.data.has('tutorialSeen'), false);
+    assert.ok(await storage.getLikedVideo('localvideo1'));
+  });
+
   it('applies settings and the tutorial flag', async () => {
     await storage.importData(file({ settings: { bellAutoLike: true }, tutorialSeen: true }));
     assert.deepEqual(await storage.getSettings(), { bellAutoLike: true });

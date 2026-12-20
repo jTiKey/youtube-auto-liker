@@ -162,6 +162,16 @@
     }
   });
 
+  $('show-tutorial').addEventListener('click', async () => {
+    try {
+      await ytAutoLikeStorage.resetTutorial();
+      $('tutorial-status').textContent =
+        'Done. It shows on any open YouTube video now, or on the next one you open.';
+    } catch (e) {
+      $('tutorial-status').textContent = `Couldn't reset the tutorial: ${e.message || e}`;
+    }
+  });
+
   // ---- Backup ---------------------------------------------------------------
 
   function setStatus(message, kind = '') {

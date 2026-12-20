@@ -16,7 +16,7 @@ This extension likes YouTube videos for you from the channels you choose. Click 
 - **Install ID:** each install gets a random ID (shown on the Backup tab). It's written into exports so you can tell which browser a backup came from. It's never sent anywhere.
 - Your channel list is saved with `chrome.storage.sync`, so it follows your Chrome profile. The history is kept in `chrome.storage.local` on this device (sync storage is too small for it).
 - Works when moving between videos inside YouTube, without a page reload.
-- Shows a short tutorial on the first video you open after installing.
+- Shows a short tutorial on the first video you open after installing. **Settings → Tutorial → Show again** brings it back (handy for testing): it pops up on any open video tab right away, or on the next video you open.
 - **Bell channels:** when a channel's notification bell is set to "All", auto-like is turned on for that channel (on its video and channel pages), and the video you're watching is liked. If you turn a channel off yourself (heart, channel button or popup), the bell won't turn it back on, unless you set the bell to "All" again. While the bell is the reason auto-like is on, the bell button (on channel pages, the Subscribed button) gets the same gold ring as the heart, with a tooltip explaining why. Channels added this way are marked "via bell" in the popup. On by default; turn it off in the popup's **Settings** tab.
 
 ## Permissions
