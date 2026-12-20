@@ -42,8 +42,10 @@
 
     .empty { padding: 16px; color: var(--muted); }
     .empty b { color: var(--fg); font-weight: 500; }
-    footer { display: flex; justify-content: flex-end; padding: 4px 12px 10px;
+    footer { display: flex; justify-content: space-between; padding: 4px 12px 10px;
       border-top: 1px solid var(--line); }
+    footer #clear-history { margin-left: auto; }
+    footer #show-more { color: var(--fg); font-weight: 500; }
     footer button { border: 0; background: none; color: var(--muted); cursor: pointer;
       font: 13px Roboto, Arial, sans-serif; padding: 6px 8px; border-radius: 16px; }
     footer button:hover { background: var(--hover); color: var(--fg); }
@@ -75,6 +77,7 @@
       liked when you open it on YouTube.
     </div>
     <footer id="history-footer" hidden>
+      <button type="button" id="show-more" hidden></button>
       <button type="button" id="clear-history">Clear history</button>
     </footer>
   </section>

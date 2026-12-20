@@ -92,9 +92,16 @@
 
   // ---- History --------------------------------------------------------------
 
+  // Only PAGE_SIZE rows are built at first; "Show more" adds the next page.
+  // Storage can't return entries newest-first, so the full list is still read,
+  // but building rows is what gets slow with a long history.
+  const PAGE_SIZE = 10;
+  let historyShown = PAGE_SIZE;
+
   async function renderHistory() {
     const videos = await ytAutoLikeStorage.listLikedVideos();
-    showList('history', 'history-empty', videos.map((video) => item(
+    const visible = videos.slice(0, historyShown);
+    showList('history', 'history-empty', visible.map((video) => item(
       video.title || video.id,
       `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`,
       `${video.channelName || video.channelId || ''} · ${ago(video.likedAt)}`,
@@ -103,9 +110,19 @@
     )));
     $('history-count').textContent = countText(videos.length);
     $('history-footer').hidden = videos.length === 0;
+
+    const remaining = videos.length - visible.length;
+    $('show-more').hidden = remaining <= 0;
+    $('show-more').textContent = `Show ${Math.min(PAGE_SIZE, remaining)} more`;
+
     delete $('clear-history').dataset.confirm;
     $('clear-history').textContent = 'Clear history';
   }
+
+  $('show-more').addEventListener('click', () => {
+    historyShown += PAGE_SIZE;
+    renderHistory();
+  });
 
   $('clear-history').addEventListener('click', async () => {
     if (!$('clear-history').dataset.confirm) {
