@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Effective Date:** September 16, 2025
+**Effective Date:** December 20, 2026
 
 ## Overview
 
@@ -23,27 +23,7 @@ The Extension operates entirely within your browser and performs the following a
 
 ## Permissions Used
 
-The Extension requires the following permissions to function:
-
-### activeTab Permission
-- **Purpose:** Allows the extension to interact with the currently active YouTube tab
-- **Data Access:** Limited to the content of the active tab when on YouTube
-- **Usage:** Used to detect subscription status and like button elements
-
-### scripting Permission  
-- **Purpose:** Enables injection and execution of scripts on YouTube pages
-- **Data Access:** Access to YouTube page DOM elements only
-- **Usage:** Used to run scripts that detect subscription status and perform like actions
-
-### webNavigation Permission
-- **Purpose:** Monitors navigation events on YouTube to detect when new videos are loaded
-- **Data Access:** Basic navigation information (URL changes) on YouTube only  
-- **Usage:** Used to reinitialize the extension when navigating to new YouTube videos
-
-### host_permissions (YouTube)
-- **Purpose:** Restricts extension functionality to YouTube watch pages only
-- **Data Access:** Limited to `https://www.youtube.com/watch?v=*` pages
-- **Usage:** Ensures the extension only operates on YouTube video pages
+The Extension requests no browser permissions. It only declares a content script that runs on `https://www.youtube.com/*` pages, so it can find the like and notification-bell buttons on video pages. It cannot access any other website.
 
 ## Data Processing
 

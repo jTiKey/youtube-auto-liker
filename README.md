@@ -5,12 +5,15 @@ This extension automatically likes while watching YouTube videos if subscribed w
 
 ## Features
 - Automatically likes YouTube videos if the user is subscribed and has notifications on.
-- Changes the color of the like button to gold after liking the video when it triggered.
+- Changes the color of the like button to gold after liking the video, or to light blue if the video was already liked.
+- Works when moving between videos inside YouTube, without a page reload.
 
 ## Permissions
-- **`activeTab`**: Required to interact with the currently active tab in the browser.
-- **`scripting`**: Required to inject and execute custom scripts on YouTube pages.
-- **`webNavigation`**: Necessary to monitor and respond to changes in the user's navigation on YouTube.
+The extension requests no extra permissions. It runs a single content script on `https://www.youtube.com/*` pages.
+
+## Limitations
+- Notification-bell detection reads the bell button's accessibility label, so it currently works only with YouTube set to English.
+- YouTube changes its markup from time to time; if auto-liking stops working, the selectors in `content.js` may need updating.
 
 ## Installation
 1. Clone the repository:
@@ -32,9 +35,8 @@ This extension automatically likes while watching YouTube videos if subscribed w
 
 ## Development
 ### File Structure
-- `main.js`: Initializes the observer to detect changes on the YouTube page.
-- `scripts/likeVideo.js`: Contains the function to like the video.
-- `scripts/changeLikeColor.js`: Contains the function to change the color of the like button.
+- `manifest.json`: Extension manifest (Manifest V3).
+- `content.js`: Content script. Listens for YouTube's `yt-navigate-finish` event, waits for the like and notification-bell buttons of the current video, likes the video if the bell is set to "All", and colors the like button.
 
 ### Running the Extension
 1. Make changes to the code as needed.

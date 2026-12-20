@@ -1,23 +1,13 @@
 {
   "manifest_version": 3,
   "name": "YouTube Automatic Like on Subscriptions Bell",
-  "version": "1.0",
-  "permissions": ["scripting", "activeTab"],
-  "host_permissions": ["https://www.youtube.com/watch?v=*"],
-  "background": {
-    "service_worker": "background.js"
-  },
+  "version": "1.1",
+  "description": "Automatically likes YouTube videos from channels you're subscribed to with all notifications on.",
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/watch?v=*"],
-      "js": [
-        "scripts/changeLikeColor.js",
-        "scripts/isSubscribedBell.js",
-        "scripts/findObserverNode.js",
-        "scripts/waitForLikeToAppear.js",
-        "scripts/likeVideo.js",
-        "main.js"
-      ]
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
     }
   ],
   "icons": {
