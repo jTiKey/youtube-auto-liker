@@ -1,13 +1,18 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Automatic Like on Subscriptions Bell",
-  "version": "1.2",
+  "name": "YouTube Auto-Like",
+  "version": "2.0",
   "permissions": ["storage"],
-  "description": "Automatically likes YouTube videos from channels you're subscribed to with all notifications on.",
+  "description": "Automatically likes YouTube videos from the channels you choose.",
+  "action": {
+    "default_title": "Auto-liked channels",
+    "default_popup": "popup.html",
+    "default_icon": { "128": "icon.png" }
+  },
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["tutorial.js", "content.js"],
+      "js": ["storage.js", "toggle.js", "tutorial.js", "content.js"],
       "run_at": "document_idle"
     }
   ],

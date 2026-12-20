@@ -8,19 +8,17 @@ const ytAutoLikeTutorial = (() => {
 
   const STEPS = [
     {
-      title: 'YouTube Auto-Like is on',
-      body: 'This extension likes videos for you automatically, but only from ' +
-        'channels where your notification bell is set to <b>All</b>.',
+      title: 'YouTube Auto-Like is installed',
+      body: 'Pick the channels you love, and their videos are liked for you ' +
+        'automatically whenever you open them.',
       target: null,
     },
     {
-      title: 'Turn on the bell',
-      body: 'Subscribe, click the bell and choose <b>All</b>. From then on, ' +
-        'videos from that channel are liked when you open them. ' +
-        'The video you are watching gets liked right away too.',
-      target: () =>
-        visible(document.querySelector('ytd-watch-metadata #notification-preference-button button')) ||
-        document.querySelector('ytd-watch-metadata #subscribe-button'),
+      title: 'Turn it on per channel',
+      body: 'Click this button to auto-like videos from this channel. ' +
+        'It turns <b style="color:#ffd700">gold</b> when it\'s on, and the video ' +
+        'you\'re watching is liked right away. Click again to turn it off.',
+      target: () => visible(document.querySelector('yt-auto-like-toggle')),
     },
     {
       title: 'Know what happened',
@@ -28,6 +26,12 @@ const ytAutoLikeTutorial = (() => {
         'A <b style="color:#5fd4d4">light blue</b> thumb means you had already liked it. ' +
         'You can unlike any video as usual.',
       target: () => document.querySelector('ytd-watch-metadata #menu like-button-view-model'),
+    },
+    {
+      title: 'Manage your channels',
+      body: 'Click the extension\'s icon in the Chrome toolbar to see every ' +
+        'channel you\'ve turned on and remove any of them.',
+      target: null,
     },
   ];
 
@@ -205,7 +209,7 @@ const ytAutoLikeTutorial = (() => {
   async function maybeShow() {
     if (host || document.getElementById(HOST_ID)) return;
     if (await storageGet()) return;
-    if (host || !document.querySelector('ytd-watch-metadata #subscribe-button')) return;
+    if (host || !document.querySelector('yt-auto-like-toggle')) return;
     show();
   }
 
