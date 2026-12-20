@@ -129,6 +129,8 @@
     if (run.cancelled) return;
     if (!likeButton) return log('like button not found for', videoId);
 
+    ytAutoLikeTutorial.maybeShow();
+
     // Initial check: like right away if the bell is already set to "All".
     const label = await waitFor(getBellLabel, run);
     if (run.cancelled) return;
@@ -164,7 +166,10 @@
     currentRun = null;
 
     const videoId = getVideoId();
-    if (!videoId) return;
+    if (!videoId) {
+      ytAutoLikeTutorial.hide(); // left the watch page; show it again next time
+      return;
+    }
     const run = { cancelled: false };
     currentRun = run;
     handleVideo(videoId, run);

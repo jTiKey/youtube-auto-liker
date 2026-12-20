@@ -23,14 +23,14 @@ The Extension operates entirely within your browser and performs the following a
 
 ## Permissions Used
 
-The Extension requests no browser permissions. It only declares a content script that runs on `https://www.youtube.com/*` pages, so it can find the like and notification-bell buttons on video pages. It cannot access any other website.
+The Extension requests only the `storage` permission, which it uses to remember on your device that you have seen the first-run tutorial. It also declares content scripts that runs on `https://www.youtube.com/*` pages, so it can find the like and notification-bell buttons on video pages. It cannot access any other website.
 
 ## Data Processing
 
 All data processing occurs locally within your browser. The Extension:
 - Does not send any data to external servers
 - Does not communicate with third-party services (except YouTube itself through normal browser interactions)
-- Does not store any data persistently
+- Stores only one setting on your device (whether you've seen the tutorial), using the browser's extension storage; it is never sent anywhere
 - Does not create any user profiles or analytics
 
 ## Third-Party Services
