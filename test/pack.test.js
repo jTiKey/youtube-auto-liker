@@ -13,6 +13,7 @@ it('packs exactly the files the extension uses, and nothing for development', ()
     'icons/icon-16.png',
     'icons/icon-32.png',
     'icons/icon-48.png',
+    'icons/kofi-button.png',
     'manifest.json',
     'popup.html',
     'popup.js',

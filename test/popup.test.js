@@ -219,6 +219,23 @@ describe('popup: settings tab', () => {
     assert.equal(chrome.storage.local.data.get('installId'), 'x');
   });
 
+  it('has a Ko-fi support link that opens in a new tab', () => {
+    const { document } = open({ query: '?tab=settings' });
+    const link = $(document, 'support-kofi');
+    assert.match(link.href, /^https:\/\/ko-fi\.com\/[^/]+$/);
+    assert.equal(link.target, '_blank');
+    assert.match(link.rel, /noopener/);
+    assert.equal(link.querySelector('img').getAttribute('src'), 'icons/kofi-button.png');
+  });
+
+  it('has a Ko-fi icon in the header pointing to the same page', () => {
+    const { document } = open();
+    const icon = $(document, 'support-header');
+    assert.equal(icon.href, $(document, 'support-kofi').href);
+    assert.equal(icon.target, '_blank');
+    assert.ok(icon.getAttribute('aria-label'));
+  });
+
   it('follows changes made in another window', async () => {
     const { document, chrome } = open();
     await waitUntil(() => $(document, 'setting-bell').checked, { message: 'switch on' });

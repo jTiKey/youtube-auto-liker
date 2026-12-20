@@ -43,6 +43,9 @@ The content scripts run only on `https://www.youtube.com/*` pages.
    - Enable "Developer mode".
    - Click "Load unpacked" and select the project directory.
 
+## Support
+The extension is free and has no ads. If it's useful to you, you can support it on [Ko-fi](https://ko-fi.com/slava_k) (the cup icon at the top of the popup, or the button in its **Settings** tab).
+
 ## Usage
 1. Open a YouTube video.
 2. Click the heart on the left of the like button. It turns gold, the video is liked, and a gold ring appears around the like button.
