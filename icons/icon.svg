@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd23f"/>
+      <stop offset="1" stop-color="#eaa600"/>
+    </linearGradient>
+  </defs>
+  <!-- Gold heart; a rounded "play button" rectangle is cut out of it, with a
+       gold play triangle inside the cut-out (even-odd fill). -->
+  <g transform="translate(64 64.5) scale(5.75) translate(-12 -12.1)">
+    <path fill="url(#gold)" fill-rule="evenodd" stroke="#b37a00" stroke-width=".35" stroke-linejoin="round"
+      d="M12 21C12 21 1.75 15.1 1.75 8.6 1.75 5.5 4.1 3.25 7 3.25c2.1 0 3.9 1.15 5 2.9 1.1-1.75 2.9-2.9 5-2.9 2.9 0 5.25 2.25 5.25 5.35C22.25 15.1 12 21 12 21z
+         M8.8 7.3h6.4a2.1 2.1 0 0 1 2.1 2.1v3.2a2.1 2.1 0 0 1-2.1 2.1h-6.4a2.1 2.1 0 0 1-2.1-2.1v-3.2a2.1 2.1 0 0 1 2.1-2.1z
+         M10.6 8.95v4.1l3.6-2.05z"/>
+  </g>
+</svg>

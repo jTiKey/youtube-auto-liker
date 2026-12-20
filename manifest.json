@@ -2,21 +2,36 @@
   "manifest_version": 3,
   "name": "YouTube Auto-Like",
   "version": "2.0",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "description": "Likes videos from channels you pick, when you open them on YouTube. Nothing runs in the background: unopened videos aren't liked.",
   "action": {
     "default_title": "Auto-liked channels",
     "default_popup": "popup.html",
-    "default_icon": { "128": "icon.png" }
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["storage.js", "toggle.js", "tutorial.js", "content.js"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "storage.js",
+        "toggle.js",
+        "tutorial.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "icons": {
-    "128": "icon.png"
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   }
 }
