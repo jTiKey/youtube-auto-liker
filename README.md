@@ -77,6 +77,13 @@ npm run pack
 ```
 This writes `dist/youtube-auto-like-<version>.zip` with only the files the extension uses (taken from `manifest.json` and the scripts `popup.html` loads). Tests, `node_modules`, docs and git files are left out. Upload the zip to the Chrome Web Store as it is. Bump `version` in `manifest.json` before each upload.
 
+### Privacy policy page
+`docs/privacy.html` is the hosted version of `PRIVACY.md`, published with GitHub Pages (Settings → Pages → Deploy from a branch → `main`, folder `/docs`) at https://jtikey.github.io/youtube-auto-liker/privacy.html. It is generated, so edit `PRIVACY.md` and then run:
+```bash
+npm run privacy
+```
+`npm test` fails if the page is out of date with `PRIVACY.md`.
+
 ### Running the Extension
 1. Make changes to the code as needed.
 2. Reload the extension in your browser to apply the changes.
@@ -89,7 +96,7 @@ This writes `dist/youtube-auto-like-<version>.zip` with only the files the exten
 5. Create a new Pull Request.
 
 ## Privacy Policy
-This extension respects your privacy and does not collect any personal data. For detailed information about data handling and permissions, please see our [Privacy Policy](PRIVACY.md).
+The extension keeps your channel list and a history of the videos it liked in your browser, and never sends any of it to the developer or anyone else. For details, see the [Privacy Policy](PRIVACY.md).
 
 ## License
 This project is licensed under the MIT License. See the `LICENSE` file for details.

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!-- Generated from PRIVACY.md by scripts/build-privacy.js. Do not edit by hand: run "npm run privacy". -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · YouTube Auto-Like</title>
+<link rel="icon" href="icon-128.png">
+<style>
+  :root { color-scheme: light dark; --fg: #0f0f0f; --muted: #606060; --bg: #fff; --line: #e5e5e5; --accent: #b37a00; --code: #f2f2f2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #f1f1f1; --muted: #aaa; --bg: #181818; --line: #333; --accent: #ffd23f; --code: #272727; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 Roboto, "Segoe UI", Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header img { width: 40px; height: 40px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0; }
+  h2 { font-size: 21px; margin: 36px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 6px; }
+  p, ul { margin: 0 0 12px; }
+  ul { padding-left: 22px; }
+  li { margin: 3px 0; }
+  a { color: var(--accent); }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0 16px; }
+  hr + p { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon-128.png" alt=""><h1>Privacy Policy</h1></header>
+<p><strong>Effective Date:</strong> December 20, 2026</p>
+<h2>Overview</h2>
+<p>This policy explains what information the YouTube Auto-Like extension (&quot;the Extension&quot;) handles, where it is kept, and what it is used for.</p>
+<p>In short: the Extension keeps a list of the channels you chose and a history of the videos it liked for you. That data stays in your browser. Nothing is ever sent to the developer or to anyone else.</p>
+<h2>Information the Extension Handles</h2>
+<h3>Web history: videos the Extension liked</h3>
+<p>When the Extension likes a video for you, it saves:</p>
+<ul>
+  <li>the video's ID and title</li>
+  <li>the channel's address and name</li>
+  <li>the time it liked the video, and why (for example, &quot;channel is on&quot;)</li>
+</ul>
+<p>This is the History you see in the Extension's popup. It is used to:</p>
+<ul>
+  <li>color the like button gold on videos the Extension liked, including when you come back to them later</li>
+  <li>avoid liking a video again after you unliked it yourself</li>
+  <li>show you the list of videos the Extension liked</li>
+</ul>
+<p>The history covers only videos the Extension liked. It does not record other videos you watch, pages you visit, or what you search for. It is kept in the browser's local extension storage on this device only. You can remove single entries or clear the whole history from the popup.</p>
+<h3>Your auto-liked channels</h3>
+<p>For each channel you turn auto-like on for, the Extension saves the channel's address (for example <code>/@channelname</code>) and name, and when you added it. This list uses Chrome sync storage. If Chrome sync is on, Google syncs the list between your signed-in browsers, the same way it syncs other extension settings. You can remove channels from the popup.</p>
+<h3>Settings, tutorial and install ID</h3>
+<p>The Extension also saves:</p>
+<ul>
+  <li>its own settings</li>
+  <li>whether you have seen the first-run tutorial</li>
+  <li>a random install ID (a UUID) created the first time it is needed</li>
+</ul>
+<p>The install ID is not linked to you, your Google account or your device. It is stored only in this browser. Its only use is to be written into backup files, so you can tell which browser a backup came from.</p>
+<h3>What the Extension reads on YouTube pages</h3>
+<p>To work, the Extension reads parts of the YouTube video or channel page you have open:</p>
+<ul>
+  <li>the video ID, title and channel</li>
+  <li>whether the like button is already pressed</li>
+  <li>if the optional notification-bell setting is on, the bell's state</li>
+</ul>
+<p>It uses this only to decide whether to like the video and to show its buttons. Nothing is kept except the history and channel list described above.</p>
+<h3>What the Extension does not handle</h3>
+<ul>
+  <li>Your name, email address, Google or YouTube account details, or passwords</li>
+  <li>Your location or IP address</li>
+  <li>Your keystrokes, mouse movements or scrolling</li>
+  <li>Any website other than <code>https://www.youtube.com</code></li>
+</ul>
+<h2>How Information Is Used and Shared</h2>
+<ul>
+  <li><strong>Never sent anywhere.</strong> The Extension has no server and makes no network requests of its own. The developer never receives any of your data.</li>
+  <li><strong>Not sold or shared.</strong> Your data is never sold or transferred to third parties.</li>
+  <li><strong>Only for the Extension's purpose.</strong> Data is used only to auto-like videos from the channels you chose and to show you what was liked. It is not used for advertising, analytics, profiling, or to determine creditworthiness or for lending purposes.</li>
+  <li><strong>Google:</strong> Chrome sync storage is run by Google. If Chrome sync is on, Google syncs your channel list under its own privacy policy, like any other extension's synced settings.</li>
+</ul>
+<p>The Extension's use of information complies with the <a href="https://developer.chrome.com/docs/webstore/user_data/" rel="noopener">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>Permissions Used</h2>
+<ul>
+  <li><strong><code>storage</code>:</strong> saves the channel list, the history, settings, the tutorial flag and the install ID, as described above.</li>
+  <li><strong>Access to <code>https://www.youtube.com/*</code></strong> (content scripts): needed to show the auto-like buttons next to YouTube's like and Subscribe buttons, read the current video's channel, and click the like button for channels you chose. The Extension cannot access any other website.</li>
+</ul>
+<h2>Backups (Export and Import)</h2>
+<p>When you choose <strong>Export</strong>, the Extension saves your channel list, history, settings and install ID to a file on your computer. When you choose <strong>Import</strong>, it reads a file you pick. Both happen only when you ask. The file never leaves your computer unless you move or share it yourself.</p>
+<h2>Data Retention and Deletion</h2>
+<p>Data is kept until you delete it:</p>
+<ul>
+  <li>Remove channels or history entries, or clear the whole history, from the popup.</li>
+  <li>Uninstalling the Extension removes all of its stored data from your browser.</li>
+  <li>Backup files you exported stay on your computer until you delete them.</li>
+</ul>
+<h2>Third-Party Services</h2>
+<p>The Extension works with YouTube through your browser, by clicking the like button on the page as you would. It does not use YouTube's APIs and does not change how YouTube handles your data. Your use of YouTube, including the likes the Extension makes for you, remains subject to <a href="https://policies.google.com/privacy" rel="noopener">Google's Privacy Policy</a>.</p>
+<h2>Data Security</h2>
+<p>Your data never leaves your browser, apart from Chrome's own sync of the channel list if you have it turned on. It is protected by your browser's extension storage, and only the Extension can access it.</p>
+<h2>Children's Privacy</h2>
+<p>The Extension is not directed at children and does not knowingly handle information from children under 13. The data it keeps is limited to the history and channel list described above.</p>
+<h2>Your Choices and Rights</h2>
+<p>All the data the Extension keeps is on your own device and under your control:</p>
+<ul>
+  <li><strong>See it</strong> in the popup's Channels and History tabs.</li>
+  <li><strong>Export it</strong> to a file from the Backup tab.</li>
+  <li><strong>Correct or delete it</strong> by removing channels or history entries, or clearing the history.</li>
+  <li><strong>Remove all of it</strong> by uninstalling the Extension.</li>
+</ul>
+<p>The developer holds no data about you, so there is nothing to request from the developer.</p>
+<h2>Changes to This Privacy Policy</h2>
+<p>This policy may be updated from time to time. Changes will be reflected in the &quot;Effective Date&quot; at the top. If the Extension ever starts handling data in a new way, the policy will be updated before that change is released.</p>
+<h2>Contact Information</h2>
+<p>If you have any questions about this Privacy Policy, please contact:</p>
+<p><strong>Developer:</strong> Viacheslav Khromiak<br>
+<strong>Repository:</strong> <a href="https://github.com/jTiKey/youtube-auto-liker" rel="noopener">github.com/jTiKey/youtube-auto-liker</a></p>
+<hr>
+<p>This Privacy Policy applies only to the YouTube Auto-Like Extension and does not cover any other applications, websites, or services.</p>
+</main>
+</body>
+</html>
