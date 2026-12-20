@@ -261,6 +261,84 @@
     toggle.remove();
   }
 
+  // ---- Channel page ---------------------------------------------------------
+
+  const CHANNEL_HEADER_SELECTOR =
+    'ytd-browse[page-subtype="channels"]:not([hidden]) yt-page-header-view-model';
+
+  // "/@handle", "/channel/UC…", "/c/name" or "/user/name" for channel pages
+  // (including their tabs, e.g. /@handle/videos); otherwise null.
+  function getChannelPath() {
+    const match = location.pathname.match(/^\/(@[^/]+|(?:channel|c|user)\/[^/]+)(?:\/|$)/);
+    return match ? `/${decodeURIComponent(match[1])}` : null;
+  }
+
+  // { id: "/@handle", name } from the channel header. When the URL has a
+  // handle, waits until the header shows that same handle, so a header left
+  // over from the previous channel is never used.
+  function getHeaderChannel(channelPath) {
+    const header = document.querySelector(CHANNEL_HEADER_SELECTOR);
+    if (!header) return null;
+    const handleEl = [...header.querySelectorAll('yt-content-metadata-view-model span')]
+      .find((el) => !el.children.length && /^@\S+$/.test(el.textContent.trim()));
+    const handle = handleEl && handleEl.textContent.trim();
+    if (!handle) return null;
+    if (channelPath.startsWith('/@') && channelPath.slice(1).toLowerCase() !== handle.toLowerCase()) {
+      return null;
+    }
+    const name = (header.querySelector('h1, yt-dynamic-text-view-model')?.innerText || '').trim();
+    return { id: `/${handle}`, name: name || handle };
+  }
+
+  async function handleChannel(channelPath, run) {
+    ytAutoLikeToggle.removeAllChannelButtons();
+
+    const channel = await waitFor(() => getHeaderChannel(channelPath), run);
+    if (run.cancelled) return;
+    if (!channel) return log('channel header not found for', channelPath);
+
+    let enabled;
+    try {
+      enabled = await ytAutoLikeStorage.isChannelEnabled(channel.id);
+    } catch (e) {
+      return log('storage unavailable (extension reloaded?)', e);
+    }
+    if (run.cancelled) return;
+
+    const button = ytAutoLikeToggle.createChannelButton({
+      onToggle: async () => {
+        const next = !enabled;
+        enabled = next;
+        button.update({ enabled, channelName: channel.name });
+        try {
+          if (next) await ytAutoLikeStorage.enableChannel(channel.id, channel.name);
+          else await ytAutoLikeStorage.disableChannel(channel.id);
+          log(next ? 'auto-like on for' : 'auto-like off for', channel.id);
+        } catch (e) {
+          enabled = !next;
+          button.update({ enabled, channelName: channel.name });
+          log('could not save channel', channel.id, e);
+        }
+      },
+    });
+    button.update({ enabled, channelName: channel.name });
+    run.channelId = channel.id;
+    run.setEnabled = (value) => {
+      enabled = value;
+      button.update({ enabled, channelName: channel.name });
+    };
+
+    // Keep the button next to Subscribe (YouTube re-renders the header) until
+    // the user leaves this channel.
+    while (!run.cancelled && getChannelPath() === channelPath) {
+      button.mount();
+      await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    }
+    button.remove();
+  }
+
+  // ---- Navigation -----------------------------------------------------------
+
   function onNavigate() {
     // yt-navigate-finish can fire for the page we already handled on load.
     if (location.href === lastHref) return;
@@ -270,14 +348,18 @@
     currentRun = null;
 
     const videoId = getVideoId();
+    const channelPath = getChannelPath();
     if (!videoId) {
       ytAutoLikeToggle.removeAll();
       ytAutoLikeTutorial.hide(); // left the watch page; show it again next time
-      return;
     }
+    if (!channelPath) ytAutoLikeToggle.removeAllChannelButtons();
+    if (!videoId && !channelPath) return;
+
     const run = { cancelled: false };
     currentRun = run;
-    handleVideo(videoId, run);
+    if (videoId) handleVideo(videoId, run);
+    else handleChannel(channelPath, run);
   }
 
   // Keep the toggle in sync when the list is edited elsewhere (popup, other tab).

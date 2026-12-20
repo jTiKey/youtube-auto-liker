@@ -6,11 +6,17 @@
 // The segment is a sibling of YouTube's pill (not inserted inside it, since
 // YouTube re-renders that component); CSS squares the pill's left corners so
 // both read as one control.
-// Loaded before content.js; exposes ytAutoLikeToggle.create(...).
+// On channel pages, a pill button next to Subscribe does the same:
+//   [Subscribe] ( ♥ Auto-like )
+// Loaded before content.js; exposes ytAutoLikeToggle.create(...) and
+// ytAutoLikeToggle.createChannelButton(...).
 const ytAutoLikeToggle = (() => {
   'use strict';
 
   const HOST_TAG = 'yt-auto-like-toggle';
+  const CHANNEL_HOST_TAG = 'yt-auto-like-channel-toggle';
+  const CHANNEL_ACTIONS_SELECTOR =
+    'ytd-browse[page-subtype="channels"]:not([hidden]) yt-page-header-view-model yt-flexible-actions-view-model';
   const FUSED_ATTR = 'data-yt-auto-like-fused';
   const GLOBAL_STYLE_ID = 'yt-auto-like-toggle-style';
   const SEGMENT_WIDTH = 44; // px, our segment's width (see button CSS)
@@ -53,11 +59,12 @@ const ytAutoLikeToggle = (() => {
     }
   `;
 
-  const CSS = `
-    /* Colours match YouTube's tonal buttons; YouTube marks dark mode with a
-       "dark" attribute on <html>. */
+  // Shared by both buttons: theme colours (matching YouTube's tonal buttons;
+  // YouTube marks dark mode with a "dark" attribute on <html>) and the heart's
+  // on/off states.
+  const SHARED_CSS = `
     :host {
-      position: relative; z-index: 1; display: inline-flex; flex: none; margin: 0;
+      position: relative; display: inline-flex; flex: none;
       --fg: #0f0f0f; --bg: rgba(0, 0, 0, .05); --bg-hover: rgba(0, 0, 0, .1);
       --divider: rgba(0, 0, 0, .1); --focus: #065fd4;
       --gold: #e0a800; /* deeper gold: #ffd700 is too faint on light grey */
@@ -68,27 +75,34 @@ const ytAutoLikeToggle = (() => {
       --gold: #ffd700;
     }
     button {
+      cursor: pointer; color: var(--fg); background: var(--bg); border: 0;
+      transition: background-color .2s ease, color .2s ease, box-shadow .25s ease;
+    }
+    button:hover { background: var(--bg-hover); }
+    button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    svg { flex: none; fill: currentColor; transition: transform .15s ease; }
+    button:active svg { transform: scale(.85); }
+    .icon-on { display: none; }
+    button[aria-pressed="true"] .icon-off { display: none; }
+    button[aria-pressed="true"] .icon-on { display: inline; }
+    button[aria-pressed="true"] svg { color: var(--gold); animation: pop .3s ease; }
+    @keyframes pop { 50% { transform: scale(1.2); } }
+    button[disabled] { opacity: .5; cursor: default; }
+  `;
+
+  // Heart segment on the watch page.
+  const CSS = `
+    ${SHARED_CSS}
+    :host { z-index: 1; margin: 0; }
+    button {
       position: relative; display: inline-flex; align-items: center; justify-content: center;
-      width: ${SEGMENT_WIDTH}px; height: 40px; padding: 0 0 0 4px; border: 0;
-      border-radius: 20px 0 0 20px;
-      cursor: pointer; font: inherit; color: var(--fg); background: var(--bg);
-      transition: background-color .2s ease, color .2s ease;
+      width: ${SEGMENT_WIDTH}px; height: 40px; padding: 0 0 0 4px;
+      border-radius: 20px 0 0 20px; font: inherit;
     }
     button::after { /* divider, like YouTube's between 👍 and 👎 */
       content: ""; position: absolute; right: 0; top: 6px; bottom: 6px; width: 1px;
       background: var(--divider);
     }
-    button:hover { background: var(--bg-hover); }
-    button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-    svg { fill: currentColor; transition: transform .15s ease; }
-    button:active svg { transform: scale(.85); }
-    .icon-on { display: none; }
-    button[aria-pressed="true"] { color: var(--gold); }
-    button[aria-pressed="true"] .icon-off { display: none; }
-    button[aria-pressed="true"] .icon-on { display: inline; }
-    button[aria-pressed="true"] svg { animation: pop .3s ease; }
-    @keyframes pop { 50% { transform: scale(1.2); } }
-    button[disabled] { opacity: .5; cursor: default; }
 
     /* Gold ring around segment + YouTube's pill while the channel is on. */
     .ring {
@@ -192,5 +206,74 @@ const ytAutoLikeToggle = (() => {
     }
   }
 
-  return { create, removeAll };
+  // ---- Channel page: pill button next to Subscribe --------------------------
+
+  const CHANNEL_CSS = `
+    ${SHARED_CSS}
+    :host { margin-left: 8px; }
+    button {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 40px; padding: 0 16px 0 12px; border-radius: 20px;
+      font: 500 14px/1 "Roboto", "Arial", sans-serif; white-space: nowrap;
+    }
+    button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
+  `;
+
+  function findSubscribeAction() {
+    const actions = document.querySelector(CHANNEL_ACTIONS_SELECTOR);
+    if (!actions) return null;
+    // Subscribe is YouTube's first action; skip our own button if it's there.
+    return [...actions.children].find((el) => el.tagName.toLowerCase() !== CHANNEL_HOST_TAG) || null;
+  }
+
+  // onToggle(): button clicked.
+  function createChannelButton({ onToggle }) {
+    const host = document.createElement(CHANNEL_HOST_TAG);
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+      <style>${CHANNEL_CSS}</style>
+      <button type="button" aria-pressed="false" disabled>${HEART_ICON}<span>Auto-like</span></button>`;
+    const button = root.querySelector('button');
+    const label = root.querySelector('span');
+
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!button.disabled) onToggle();
+    });
+
+    return {
+      element: host,
+
+      // Places the button right after Subscribe. Called repeatedly, since
+      // YouTube re-renders the header; returns false while it isn't there.
+      mount() {
+        const subscribe = findSubscribeAction();
+        if (!subscribe) return false;
+        if (subscribe.nextElementSibling !== host) subscribe.after(host);
+        return true;
+      },
+
+      update({ enabled, channelName }) {
+        const name = channelName || 'this channel';
+        const text = enabled
+          ? `Auto-like is on for ${name}. Click to turn off.`
+          : `Auto-like videos from ${name}`;
+        button.disabled = false;
+        button.setAttribute('aria-pressed', String(enabled));
+        button.setAttribute('aria-label', text);
+        button.title = text;
+        label.textContent = enabled ? 'Auto-liking' : 'Auto-like';
+      },
+
+      remove() {
+        host.remove();
+      },
+    };
+  }
+
+  function removeAllChannelButtons() {
+    document.querySelectorAll(CHANNEL_HOST_TAG).forEach((el) => el.remove());
+  }
+
+  return { create, removeAll, createChannelButton, removeAllChannelButtons };
 })();

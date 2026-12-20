@@ -10,15 +10,17 @@ const ytAutoLikeTutorial = (() => {
     {
       title: 'YouTube Auto-Like is installed',
       body: 'Pick the channels you love, and their videos are liked for you ' +
-        'automatically whenever you open them.',
+        'when you <b>open them</b>. Nothing happens in the background: ' +
+        'videos you don\'t open aren\'t liked.',
       target: null,
     },
     {
       title: 'Tap the heart',
-      body: 'Click the <b>heart</b> next to the like button to auto-like every ' +
-        'video from this channel. The video you\'re watching is liked right away, ' +
+      body: 'Click the <b>heart</b> next to the like button, and every video you ' +
+        'open from this channel will be liked. The video you\'re watching is liked right away, ' +
         'and a <b style="color:#ffd700">gold ring</b> shows the channel is on. ' +
-        'Click the heart again to turn it off.',
+        'Click the heart again to turn it off. Channel pages have the same ' +
+        'switch next to the Subscribe button.',
       target: () =>
         visible(document.querySelector('yt-auto-like-toggle')) ||
         document.querySelector('ytd-watch-metadata segmented-like-dislike-button-view-model'),

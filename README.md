@@ -1,10 +1,13 @@
 # YouTube Auto-Like Extension
 
 ## Overview
-This extension automatically likes YouTube videos from the channels you choose. Click the heart next to the like button to turn auto-like on for a channel, and every video you open from it is liked for you.
+This extension likes YouTube videos for you from the channels you choose. Click the heart next to the like button to turn auto-like on for a channel. From then on, **when you open one of that channel's videos**, it is liked for you.
+
+**It only works on videos you actually open.** The extension doesn't run in the background, doesn't watch for new uploads and never likes videos you haven't opened. It simply clicks the like button for you on the video page you're viewing, the same as you would.
 
 ## Features
 - **Heart segment:** a heart with a play triangle, joined to the left of YouTube's like/dislike pill, toggles auto-like for the channel. It's an outline when off and a solid gold heart when on. Turning it on also likes the current video.
+- **Channel pages:** an "Auto-like" button next to Subscribe does the same for the channel you're viewing (it reads "Auto-liking" with a gold ring when on).
 - A gold ring around the like pill shows the channel is auto-liked.
 - **History:** every video the extension likes is recorded (title, channel, time). The like button is gold for any video in the history, including when you come back to it later. Videos you liked yourself keep YouTube's normal look.
 - If you unlike an auto-liked video, the extension remembers and won't like it again.
@@ -48,7 +51,7 @@ The content scripts run only on `https://www.youtube.com/*` pages.
 ### File Structure
 - `manifest.json`: Extension manifest (Manifest V3).
 - `storage.js`: Saved channels and settings (`chrome.storage.sync`), shared by the content scripts and the popup.
-- `toggle.js`: The heart segment joined to YouTube's like pill, and the gold ring shown while a channel is on.
+- `toggle.js`: The heart segment joined to YouTube's like pill (with the gold ring shown while a channel is on), and the "Auto-like" button next to Subscribe on channel pages.
 - `tutorial.js`: The first-run tutorial overlay.
 - `content.js`: Main content script. Listens for YouTube's `yt-navigate-finish` event, identifies the current video's channel, adds the toggle, likes the video if the channel is on (or, with `bellAutoLike`, if the bell is set to "All"), and colors the like button.
 - `popup.html` / `popup.js`: Toolbar popup listing the auto-liked channels.
