@@ -27,6 +27,9 @@
     '#menu .ytLikeButtonViewModelHost button, #menu like-button-view-model button';
   const TITLE_SELECTOR = '#title h1, h1.ytd-watch-metadata';
   const CHANNEL_LINK_SELECTOR = '#owner ytd-channel-name a[href], #owner a[href^="/@"], #owner a[href^="/channel/"]';
+  // Videos with several channels: see collaborators.js.
+  const READ_OWNERS_EVENT = 'yt-auto-like-read-owners';
+  const OWNERS_ATTR = 'data-yt-auto-like-owners';
 
   const log = (...args) => console.debug('[yt-auto-like]', ...args);
 
@@ -86,8 +89,33 @@
     return metadata && metadata.querySelector(LIKE_BUTTON_SELECTOR);
   }
 
-  // { id: "/@handle" or "/channel/UC…", name } for the current video's channel.
-  function getChannel() {
+  // [{ id: "/@handle" or "/channel/UC…", name }] for the current video: one
+  // channel, or all collaborators with the video's own channel first. Null
+  // while not rendered.
+  function getChannels() {
+    // Collaborators first: a link from the previous video can linger, hidden.
+    const collaborators = getCollaborators();
+    if (collaborators.length) return collaborators;
+    const channel = getLinkedChannel();
+    return channel && [channel];
+  }
+
+  function getCollaborators() {
+    // Handled synchronously by collaborators.js, which sets the attribute.
+    document.dispatchEvent(new Event(READ_OWNERS_EVENT));
+    const owner = getMetadata()?.querySelector(`#owner [${OWNERS_ATTR}]`);
+    if (!owner) return [];
+    try {
+      return JSON.parse(owner.getAttribute(OWNERS_ATTR)).map(({ url, name }) => {
+        const id = new URL(url, location.origin).pathname.replace(/\/$/, '');
+        return { id, name: name.trim() || id };
+      });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getLinkedChannel() {
     const metadata = getMetadata();
     const link = metadata && metadata.querySelector(CHANNEL_LINK_SELECTOR);
     if (!link) return null;
@@ -257,20 +285,19 @@
     ytAutoLikeToggle.removeAll();
 
     const ready = await waitFor(
-      () => isPageForVideo(videoId) && findLikeButton() && getChannel(),
+      () => isPageForVideo(videoId) && findLikeButton() && getChannels(),
       run
     );
     if (run.cancelled) return;
     if (!ready) return log('like button or channel not found for', videoId);
 
-    const channel = getChannel();
+    const channels = getChannels();
     run.videoId = videoId;
-    run.channel = channel;
-    let entry;
+    let entries;
     let settings;
     try {
-      [entry, settings, run.historyEntry] = await Promise.all([
-        ytAutoLikeStorage.getChannel(channel.id),
+      [entries, settings, run.historyEntry] = await Promise.all([
+        Promise.all(channels.map(({ id }) => ytAutoLikeStorage.getChannel(id))),
         ytAutoLikeStorage.getSettings(),
         ytAutoLikeStorage.getLikedVideo(videoId),
       ]);
@@ -278,6 +305,12 @@
       return log('storage unavailable (extension reloaded?)', e);
     }
     if (run.cancelled) return;
+    // On a collaboration, any channel that's on counts, and the heart controls
+    // that one; if none is on, it controls the video's own channel.
+    const index = Math.max(0, entries.findIndex(Boolean));
+    const channel = channels[index];
+    const entry = entries[index];
+    run.channel = channel;
     let enabled = !!entry;
     let source = entry ? entry.source : undefined; // "bell" if the bell turned it on
 
@@ -327,6 +360,9 @@
     if (enabled) likeCurrentVideo(run, 'channel is on');
     else log('auto-like is off for', channel.id);
 
+    // A bell on a collaboration doesn't say which channel it belongs to, so
+    // it's ignored there.
+    const useBell = channels.length === 1;
     // Changed from the popup while on this video: see onSettingsChanged below.
     run.bellAutoLike = settings.bellAutoLike;
     const watchBell = createBellWatcher(() => getBellLabel(getMetadata()), async (switched) => {
@@ -345,8 +381,8 @@
     // enabled, watch the bell, until the user leaves this video.
     while (!run.cancelled && getVideoId() === videoId) {
       toggle.mount();
-      if (run.bellAutoLike) watchBell();
-      showBellReason(getMetadata(), bellIsReason(run, enabled, source, getMetadata()));
+      if (useBell && run.bellAutoLike) watchBell();
+      showBellReason(getMetadata(), useBell && bellIsReason(run, enabled, source, getMetadata()));
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
     toggle.remove();

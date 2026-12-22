@@ -76,7 +76,7 @@ function fakeControl(onToggle) {
 // Opens `url` with `html`, loads the real storage.js and content.js, and
 // stubs the toggle and tutorial.
 let page = null;
-function open({ url = 'https://www.youtube.com/watch?v=VIDEO000001', html = watchPage(), sync = {}, local = {} } = {}) {
+function open({ url = 'https://www.youtube.com/watch?v=VIDEO000001', html = watchPage(), sync = {}, local = {}, setup = () => {} } = {}) {
   const chrome = createFakeChrome({ sync, local });
   const toggle = createToggleStub();
   const tutorial = { shown: 0, hidden: 0, maybeShow() { tutorial.shown += 1; }, hide() { tutorial.hidden += 1; } };
@@ -91,7 +91,8 @@ function open({ url = 'https://www.youtube.com/watch?v=VIDEO000001', html = watc
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
   }, true);
 
-  page.load('storage.js', 'content.js');
+  setup(page.document);
+  page.load('collaborators.js', 'storage.js', 'content.js');
   return { page, chrome, toggle, tutorial, clicks, document: page.document };
 }
 
@@ -184,6 +185,81 @@ describe('watch page', () => {
 
     document.querySelector('ytd-watch-flexy').setAttribute('video-id', 'VIDEO000001');
     await waitUntil(() => clicks.length === 1, { message: 'like after render' });
+  });
+
+  describe('with several channels', () => {
+    const row = (name, handle, id) => ({
+      listItemViewModel: {
+        title: {
+          content: name,
+          commandRuns: [{ onTap: { innertubeCommand: { browseEndpoint: { canonicalBaseUrl: `/channel/${id}` } } } }],
+        },
+        rendererContext: handle && {
+          commandContext: { onTap: { innertubeCommand: { browseEndpoint: { canonicalBaseUrl: `/${handle}` } } } },
+        },
+      },
+    });
+    const ownerData = (...listItems) => ({
+      navigationEndpoint: { showDialogCommand: { panelLoadingStrategy: { inlineContent: {
+        dialogViewModel: { customContent: { listViewModel: { listItems } } },
+      } } } },
+    });
+    const COLLAB = ownerData(row('Chan Name', '@chan', 'UC1'), row('Guest', '@guest', 'UC2'), row('No Handle', null, 'UC3'));
+    // The owner row of a collaboration; `stale` is a hidden link left over
+    // from the previous video.
+    const setOwner = (document, data, stale = '') => {
+      document.querySelector('#owner').innerHTML = `<ytd-video-owner-renderer>
+        <yt-attributed-string><a role="button">Chan Name and 2 more</a></yt-attributed-string>
+        <ytd-channel-name hidden>${stale}</ytd-channel-name></ytd-video-owner-renderer>`;
+      document.querySelector('ytd-video-owner-renderer').data = data;
+    };
+    const setup = (document) => setOwner(document, COLLAB, '<a href="/@stale">Stale</a>');
+
+    it("turns on the video's own channel, ignoring a stale link", async () => {
+      const { chrome, toggle, clicks } = open({ setup });
+      await toggleReady(toggle);
+      assert.deepEqual(toggle.toggles[0].state, { enabled: false, channelName: 'Chan Name' });
+      assert.equal(clicks.length, 0);
+      await toggle.toggles[0].onToggle();
+      assert.deepEqual(Object.keys(chrome.storage.sync.dump()), ['channel:/@chan']);
+      assert.equal(clicks.length, 1);
+    });
+
+    for (const [name, id] of [['Guest', '/@guest'], ['No Handle', '/channel/UC3']]) {
+      it(`likes the video when only the collaborator ${id} is on`, async () => {
+        const { chrome, toggle, clicks } = open({ setup, sync: { [`channel:${id}`]: { name } } });
+        await waitUntil(() => chrome.storage.local.data.get('video:VIDEO000001'), { message: 'history entry' });
+        assert.equal(clicks.length, 1);
+        assert.equal(chrome.storage.local.data.get('video:VIDEO000001').channelId, id);
+        assert.deepEqual(toggle.toggles[0].state, { enabled: true, channelName: name });
+        await toggle.toggles[0].onToggle();
+        assert.ok(!chrome.storage.sync.data.has(`channel:${id}`));
+      });
+    }
+
+    it('ignores the bell', async () => {
+      const { chrome, toggle, clicks } = open({
+        setup: (document) => {
+          setup(document);
+          document.querySelector('#owner').insertAdjacentHTML('beforeend',
+            '<div id="notification-preference-button"><button aria-label="Current setting is all notifications."></button></div>');
+        },
+      });
+      await toggleReady(toggle);
+      await sleep(300);
+      assert.equal(clicks.length, 0);
+      assert.deepEqual(chrome.storage.sync.dump(), {});
+    });
+
+    it('uses the link again on the next, regular video', async () => {
+      const { toggle, document } = open({ setup });
+      await toggleReady(toggle);
+      setOwner(document, { navigationEndpoint: { browseEndpoint: {} } }, '<a href="/@next">Next</a>');
+      document.querySelector('ytd-watch-flexy').setAttribute('video-id', 'VIDEO000002');
+      page.navigate('/watch?v=VIDEO000002');
+      await toggleReady(toggle, 1);
+      assert.equal(toggle.toggles[1].state.channelName, 'Next');
+    });
   });
 
   it('shows the tutorial check once the toggle is set up', async () => {
