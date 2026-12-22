@@ -36,8 +36,23 @@ afterEach(() => page.close());
 
 const shadowButton = (host) => host.shadowRoot.querySelector('button');
 
+function assertDarkColors(host) {
+  const { textContent } = document.getElementById('yt-auto-like-toggle-style');
+  const [, selector] = textContent.match(/([^{}]*)\{[^}]*--fg: #f1f1f1/);
+  const matches = () => host.matches(selector.replace(/\/\*[\s\S]*?\*\//g, '').trim());
+  assert.equal(matches(), false, 'light theme');
+  document.documentElement.setAttribute('dark', '');
+  assert.equal(matches(), true, 'dark theme');
+}
+
 describe('heart segment (watch page)', () => {
   beforeEach(() => open(WATCH_HTML));
+
+  it('gets light-on-dark colors in dark mode', () => {
+    const toggle = Toggle.create({ onToggle() {} });
+    toggle.mount();
+    assertDarkColors(toggle.element);
+  });
 
   it('mounts directly to the left of the like pill', () => {
     const toggle = Toggle.create({ onToggle() {} });
@@ -150,12 +165,18 @@ describe('heart segment (watch page)', () => {
     assert.ok(shadowRoot.querySelector('.icon-off'));
     assert.ok(shadowRoot.querySelector('.icon-on'));
     const css = shadowRoot.querySelector('style').textContent;
-    assert.match(css, /:host-context\(html\[dark\]\)/, 'has dark-mode colors');
+    assert.doesNotMatch(css, /:host-context/, 'not supported in Firefox');
   });
 });
 
 describe('channel page button', () => {
   beforeEach(() => open(CHANNEL_HTML));
+
+  it('gets light-on-dark colors in dark mode', () => {
+    const button = Toggle.createChannelButton({ onToggle() {} });
+    button.mount();
+    assertDarkColors(button.element);
+  });
 
   it('mounts right after Subscribe', () => {
     const button = Toggle.createChannelButton({ onToggle() {} });

@@ -57,22 +57,25 @@ const ytAutoLikeToggle = (() => {
       left: 0 !important;
       width: var(${WIDTH_VAR}, auto) !important;
     }
+    /* Dark theme colours for both buttons (YouTube sets "dark" on <html>).
+       Page rules override the :host defaults in SHARED_CSS. They're here
+       because Firefox doesn't support :host-context(). */
+    html[dark] ${HOST_TAG}, html[dark] ${CHANNEL_HOST_TAG} {
+      --fg: #f1f1f1; --bg: rgba(255, 255, 255, .1); --bg-hover: rgba(255, 255, 255, .2);
+      --divider: rgba(255, 255, 255, .2); --focus: #3ea6ff;
+      --gold: #ffd700;
+    }
   `;
 
-  // Shared by both buttons: theme colours (matching YouTube's tonal buttons;
-  // YouTube marks dark mode with a "dark" attribute on <html>) and the heart's
-  // on/off states.
+  // Shared by both buttons: light theme colours (matching YouTube's tonal
+  // buttons; GLOBAL_CSS overrides them in dark mode) and the heart's on/off
+  // states.
   const SHARED_CSS = `
     :host {
       position: relative; display: inline-flex; flex: none;
       --fg: #0f0f0f; --bg: rgba(0, 0, 0, .05); --bg-hover: rgba(0, 0, 0, .1);
       --divider: rgba(0, 0, 0, .1); --focus: #065fd4;
       --gold: #e0a800; /* deeper gold: #ffd700 is too faint on light grey */
-    }
-    :host-context(html[dark]) {
-      --fg: #f1f1f1; --bg: rgba(255, 255, 255, .1); --bg-hover: rgba(255, 255, 255, .2);
-      --divider: rgba(255, 255, 255, .2); --focus: #3ea6ff;
-      --gold: #ffd700;
     }
     button {
       cursor: pointer; color: var(--fg); background: var(--bg); border: 0;
@@ -228,6 +231,8 @@ const ytAutoLikeToggle = (() => {
 
   // onToggle(): button clicked.
   function createChannelButton({ onToggle }) {
+    injectGlobalStyle();
+
     const host = document.createElement(CHANNEL_HOST_TAG);
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
