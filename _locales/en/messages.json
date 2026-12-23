@@ -255,6 +255,12 @@
   "tutorial_3_body": {
     "message": "A <b style=\"color:#ffd700\">gold</b> thumb means the extension liked the video for you, even when you come back to it later. Videos you liked yourself look as usual. If you unlike an auto-liked video, it won't be liked again."
   },
+  "tutorial_bell_title": {
+    "message": "Auto-like with the bell"
+  },
+  "tutorial_bell_body": {
+    "message": "Set a channel's bell to <b>All</b> and auto-like turns on for that channel too, so its videos are liked as you open them. Turning auto-like off keeps it off until you set the bell to All again. Works with YouTube in English."
+  },
   "tutorial_4_title": {
     "message": "Channels and history"
   },

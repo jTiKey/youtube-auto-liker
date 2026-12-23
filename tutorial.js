@@ -25,6 +25,11 @@ const ytAutoLikeTutorial = (() => {
       target: () => document.querySelector('ytd-watch-metadata #menu like-button-view-model'),
     },
     {
+      title: chrome.i18n.getMessage('tutorial_bell_title'),
+      body: chrome.i18n.getMessage('tutorial_bell_body'),
+      target: () => document.querySelector('#notification-preference-button button'),
+    },
+    {
       title: chrome.i18n.getMessage('tutorial_4_title'),
       body: chrome.i18n.getMessage('tutorial_4_body'),
       target: null,

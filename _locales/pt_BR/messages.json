@@ -255,6 +255,12 @@
   "tutorial_3_body": {
     "message": "Um polegar <b style=\"color:#ffd700\">dourado</b> indica que a extensão curtiu o vídeo por você, mesmo quando você volta a ele depois. Vídeos que você curtiu por conta própria aparecem como sempre. Se você descurtir um vídeo curtido automaticamente, ele não será curtido de novo."
   },
+  "tutorial_bell_title": {
+    "message": "Curtir automático com o sininho"
+  },
+  "tutorial_bell_body": {
+    "message": "Defina o sininho de um canal como <b>Todas</b> e o curtir automático também é ativado para esse canal, então os vídeos dele recebem curtida ao serem abertos. Se você desligar o curtir automático, ele continuará desligado até você definir o sininho como Todas de novo. Funciona com o YouTube em inglês."
+  },
   "tutorial_4_title": {
     "message": "Canais e histórico"
   },

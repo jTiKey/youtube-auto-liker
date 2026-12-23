@@ -70,6 +70,8 @@ describe('tutorial', () => {
     click(document, '.next');
     assert.equal(title(document), 'Know what happened');
     click(document, '.next');
+    assert.equal(title(document), 'Auto-like with the bell');
+    click(document, '.next');
     assert.equal(title(document), 'Channels and history');
     assert.equal(card(document).querySelector('.next').textContent, 'Got it');
     assert.equal(card(document).querySelectorAll('.dot.on').length, 1);

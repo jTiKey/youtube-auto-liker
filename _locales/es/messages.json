@@ -255,6 +255,12 @@
   "tutorial_3_body": {
     "message": "Un pulgar <b style=\"color:#ffd700\">dorado</b> indica que la extensión le dio me gusta al video por ti, incluso cuando vuelves a él más tarde. Los videos que te gustaron por tu cuenta se ven como siempre. Si quitas el me gusta a un video con auto-like, no volverá a recibirlo."
   },
+  "tutorial_bell_title": {
+    "message": "Me gusta automático con la campana"
+  },
+  "tutorial_bell_body": {
+    "message": "Si pones la campana de un canal en <b>Todas</b>, el «Me gusta» automático también se activa para ese canal, así que sus videos reciben «Me gusta» al abrirlos. Si desactivas el «Me gusta» automático, seguirá desactivado hasta que vuelvas a poner la campana en Todas. Funciona con YouTube en inglés."
+  },
   "tutorial_4_title": {
     "message": "Canales e historial"
   },

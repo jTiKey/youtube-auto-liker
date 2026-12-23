@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "YouTube Auto-Like",
-  "version": "2.3",
+  "version": "2.4",
   "permissions": [
     "storage"
   ],

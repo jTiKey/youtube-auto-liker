@@ -39,19 +39,28 @@
   .label { position: absolute; font-size: 15px; font-weight: 600; color: #cfcfcf; letter-spacing: .3px; }
   .label b { color: #ffd23f; font-weight: 700; }
   .center { left: 0; right: 0; text-align: center; }
+  .langs { margin-top: 34px; }
+  .langs .kicker { margin-bottom: 12px; font-size: 15px; font-weight: 600; color: #cfcfcf; letter-spacing: .3px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22);
+    font-size: 15px; color: #e6e6e6; }
 </style>
 </head>
 <body>
 
-<!-- 1: what it does -->
+<!-- 1: the bell feature -->
 <section class="shot" data-n="1">
   <div class="brand"><img src="../icons/icon-128.png" alt="">YouTube Auto-Like</div>
-  <div class="copy" style="top: 190px; width: 400px">
-    <h1>Auto-like the channels you <em>love</em></h1>
-    <p>Tap the heart next to Like once. From then on, every video you open from that channel is liked for you.</p>
+  <div class="copy" style="top: 170px; width: 410px">
+    <h1>Set the bell to <em>All</em> and the channel is auto-liked</h1>
+    <p>Channels with the bell on All join your auto-like list by themselves. Every video you open from them is liked for you.</p>
+    <div class="langs">
+      <div class="kicker">Interface in 6 languages</div>
+      <div class="chips"><span>English</span><span>Español</span><span>Português (Brasil)</span><span>हिन्दी</span><span>日本語</span><span>Українська</span></div>
+    </div>
   </div>
-  <iframe class="frame fit" data-scene="kind=watch;on=1;liked=1;w=700;art=0" style="left: 520px; top: 96px; width: 700px; height: 560px"></iframe>
-  <div class="callout below" data-target="1" data-el="yt-auto-like-toggle">Auto-like is on for this channel</div>
+  <iframe class="frame fit" data-scene="kind=watch;on=1;liked=1;bell=1;w=700;art=0" style="left: 520px; top: 96px; width: 700px; height: 560px"></iframe>
+  <div class="callout below" data-target="1" data-el="#notification-preference-button">Bell on All adds this channel</div>
 </section>
 
 <!-- 2: gold = liked by the extension, in both themes -->

@@ -69,6 +69,25 @@
     };
   }
 
+  // Store screenshots are English only: strings come from the English _locales
+  // file, read synchronously so chrome.i18n.getMessage works at render time.
+  const xhr = new XMLHttpRequest();
+  xhr.open('GET', '/_locales/en/messages.json', false);
+  xhr.send();
+  const MESSAGES = xhr.status === 200 ? JSON.parse(xhr.responseText) : {};
+
+  function getMessage(key, substitutions) {
+    const entry = MESSAGES[key];
+    if (!entry) return '';
+    const values = substitutions == null ? [] : [].concat(substitutions);
+    let text = entry.message;
+    Object.entries(entry.placeholders || {}).forEach(([name, { content }]) => {
+      const index = Number(content.slice(1)) - 1;
+      text = text.replace(new RegExp(`\\$${name}\\$`, 'gi'), values[index] ?? '');
+    });
+    return text;
+  }
+
   window.chrome = {
     runtime: {
       lastError: undefined,
@@ -80,6 +99,7 @@
       local: area(seed.local),
       onChanged: { addListener() {} },
     },
+    i18n: { getMessage },
     tabs: { create() {} },
   };
 })();
