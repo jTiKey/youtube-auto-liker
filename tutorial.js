@@ -6,7 +6,8 @@ const ytAutoLikeTutorial = (() => {
   const SEEN_KEY = 'tutorialSeen';
   const HOST_ID = 'yt-auto-like-tutorial';
 
-  const STEPS = [
+  // A function, so the text is read after the language is loaded.
+  function steps() { return [
     {
       title: chrome.i18n.getMessage('tutorial_1_title'),
       body: chrome.i18n.getMessage('tutorial_1_body'),
@@ -34,7 +35,7 @@ const ytAutoLikeTutorial = (() => {
       body: chrome.i18n.getMessage('tutorial_4_body'),
       target: null,
     },
-  ];
+  ]; }
 
   let host = null;
   let cleanup = null;
@@ -107,8 +108,9 @@ const ytAutoLikeTutorial = (() => {
   `;
 
   function render(root, index, onDone) {
-    const step = STEPS[index];
-    const last = index === STEPS.length - 1;
+    const list = steps();
+    const step = list[index];
+    const last = index === list.length - 1;
     root.innerHTML = `
       <style>${CSS}</style>
       <div class="ring" hidden></div>
@@ -119,7 +121,7 @@ const ytAutoLikeTutorial = (() => {
         </div>
         <p class="body">${step.body}</p>
         <div class="foot">
-          <div class="dots">${STEPS.map((_, i) => `<span class="dot${i === index ? ' on' : ''}"></span>`).join('')}</div>
+          <div class="dots">${list.map((_, i) => `<span class="dot${i === index ? ' on' : ''}"></span>`).join('')}</div>
           ${index > 0 ? `<button class="nav back">${chrome.i18n.getMessage('tutorial_back')}</button>` : ''}
           <button class="nav next">${chrome.i18n.getMessage(last ? 'tutorial_done' : 'tutorial_next')}</button>
         </div>
@@ -209,6 +211,7 @@ const ytAutoLikeTutorial = (() => {
   // Shows the tutorial once, after the watch page's metadata has rendered.
   async function maybeShow() {
     if (host || document.getElementById(HOST_ID)) return;
+    await ytAutoLikeI18n.load();
     if (await storageGet()) return;
     if (host || !document.querySelector('yt-auto-like-toggle')) return;
     show();

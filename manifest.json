@@ -31,12 +31,28 @@
         "https://www.youtube.com/*"
       ],
       "js": [
+        "i18n.js",
         "storage.js",
         "toggle.js",
         "tutorial.js",
         "content.js"
       ],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "_locales/en/messages.json",
+        "_locales/es/messages.json",
+        "_locales/hi/messages.json",
+        "_locales/ja/messages.json",
+        "_locales/pt_BR/messages.json",
+        "_locales/uk/messages.json"
+      ],
+      "matches": [
+        "https://www.youtube.com/*"
+      ]
     }
   ],
   "icons": {

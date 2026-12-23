@@ -16,6 +16,7 @@ it('packs exactly the files the extension uses, and nothing for development', ()
     '_locales/uk/messages.json',
     'collaborators.js',
     'content.js',
+    'i18n.js',
     'icons/icon-128.png',
     'icons/icon-16.png',
     'icons/icon-32.png',

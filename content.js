@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
 
   const LIKED_COLOR = '#ffd700';         // video is in the extension's like history
@@ -533,6 +533,7 @@
     if (currentRun) currentRun.bellAutoLike = settings.bellAutoLike;
   });
 
+  await ytAutoLikeI18n.load();
   injectStyle();
   document.addEventListener('yt-navigate-finish', onNavigate);
   onNavigate();

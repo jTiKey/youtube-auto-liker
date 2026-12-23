@@ -128,7 +128,7 @@
     }
   },
   "import_done_skipped": {
-    "message": "$CHANNELS$と$VIDEOSをインポートしました（$SKIPPED$件は既にあったため、そのまま残しました）。",
+    "message": "$CHANNELS$と$VIDEOS$をインポートしました（$SKIPPED$件は既にあったため、そのまま残しました）。",
     "placeholders": {
       "channels": { "content": "$1" },
       "videos": { "content": "$2" },
@@ -136,14 +136,14 @@
     }
   },
   "replace_done": {
-    "message": "$CHANNELS$と$VIDEOSで置き換えました。",
+    "message": "$CHANNELS$と$VIDEOS$で置き換えました。",
     "placeholders": {
       "channels": { "content": "$1" },
       "videos": { "content": "$2" }
     }
   },
   "replace_done_skipped": {
-    "message": "$CHANNELS$と$VIDEOSで置き換えました（$SKIPPED$件は既にあったため、そのまま残しました）。",
+    "message": "$CHANNELS$と$VIDEOS$で置き換えました（$SKIPPED$件は既にあったため、そのまま残しました）。",
     "placeholders": {
       "channels": { "content": "$1" },
       "videos": { "content": "$2" },
@@ -173,6 +173,15 @@
   },
   "settings_bell_hint": {
     "message": "チャンネルの通知ベルを<b>すべて</b>に設定すると、そのチャンネルの自動高評価がオンになり、開いた動画が高評価されます。チャンネルを自分でオフにした場合、ベルを再度「すべて」に設定しない限り、ベルによって再びオンになることはありません。英語のYouTubeでのみ動作します。"
+  },
+  "settings_language_label": {
+    "message": "言語"
+  },
+  "settings_language_hint": {
+    "message": "ポップアップ、チュートリアル、YouTube上のボタンの表示が変わります。YouTubeのタブを開き直すと反映されます。"
+  },
+  "settings_language_browser": {
+    "message": "ブラウザの言語"
   },
   "settings_tutorial_label": {
     "message": "チュートリアル"

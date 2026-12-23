@@ -92,7 +92,7 @@ function open({ url = 'https://www.youtube.com/watch?v=VIDEO000001', html = watc
   }, true);
 
   setup(page.document);
-  page.load('collaborators.js', 'storage.js', 'content.js');
+  page.load('i18n.js', 'collaborators.js', 'storage.js', 'content.js');
   return { page, chrome, toggle, tutorial, clicks, document: page.document };
 }
 

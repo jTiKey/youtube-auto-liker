@@ -5,7 +5,7 @@
 //                               source "bell" if the bell setting turned it on
 //   "bellOff:<channel path>" -> { at }   the user turned auto-like off for this
 //                               channel, so the bell won't turn it back on
-//   "settings"               -> { bellAutoLike }
+//   "settings"               -> { bellAutoLike, language }
 // One key per channel keeps each item small (sync allows 8 KB per item,
 // 512 items in total).
 //
@@ -22,6 +22,8 @@ const ytAutoLikeStorage = (() => {
     // Also auto-like when the channel's notification bell is set to "All"
     // (popup: Settings tab).
     bellAutoLike: true,
+    // Interface language, a _locales folder name; '' follows the browser.
+    language: '',
   };
 
   const VIDEO_PREFIX = 'video:';

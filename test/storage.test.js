@@ -101,10 +101,10 @@ describe('settings', () => {
   it('defaults bellAutoLike to true and merges updates', async () => {
     const chrome = createFakeChrome();
     const { storage } = loadStorage(chrome);
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true });
-    assert.deepEqual(await storage.updateSettings({ bellAutoLike: false }), { bellAutoLike: false });
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: false });
-    assert.deepEqual(chrome.storage.sync.dump(), { settings: { bellAutoLike: false } });
+    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true, language: '' });
+    assert.deepEqual(await storage.updateSettings({ bellAutoLike: false }), { bellAutoLike: false, language: '' });
+    assert.deepEqual(await storage.getSettings(), { bellAutoLike: false, language: '' });
+    assert.deepEqual(chrome.storage.sync.dump(), { settings: { bellAutoLike: false, language: '' } });
   });
 
   it('reports settings changes with defaults filled in', async () => {
@@ -116,13 +116,13 @@ describe('settings', () => {
     await new Promise((resolve) => chrome.storage.sync.set({ settings: {} }, resolve)); // older shape
     await storage.enableChannel('/@a', 'A'); // not a settings change
     await sleep(5);
-    assert.deepEqual(seen, [{ bellAutoLike: false }, { bellAutoLike: true }]);
+    assert.deepEqual(seen, [{ bellAutoLike: false, language: '' }, { bellAutoLike: true, language: '' }]);
   });
 
   it('keeps defaults for settings saved by an older version', async () => {
     const chrome = createFakeChrome({ sync: { settings: {} } });
     const { storage } = loadStorage(chrome);
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true });
+    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true, language: '' });
   });
 });
 
@@ -215,7 +215,7 @@ describe('exportData', () => {
       exportedAt: new Date(1_000_000).toISOString(),
       extensionVersion: '2.3',
       installId: await storage.getInstallId(),
-      settings: { bellAutoLike: true },
+      settings: { bellAutoLike: true, language: '' },
       tutorialSeen: true,
       channels: [{ id: '/@alpha', name: 'Alpha', addedAt: 1_000_000 }],
       history: [{ id: 'abcdefghijk', title: 'T', channelId: '/@alpha', channelName: 'Alpha', reason: 'r', likedAt: 1_000_000 }],
@@ -229,7 +229,7 @@ describe('exportData', () => {
     const { storage } = loadStorage(createFakeChrome());
     const data = await storage.exportData();
     assert.deepEqual([data.channels, data.history, data.tutorialSeen], [[], [], false]);
-    assert.deepEqual(data.settings, { bellAutoLike: true });
+    assert.deepEqual(data.settings, { bellAutoLike: true, language: '' });
   });
 });
 
@@ -434,7 +434,7 @@ describe('importData', () => {
 
   it('applies settings and the tutorial flag', async () => {
     await storage.importData(file({ settings: { bellAutoLike: true }, tutorialSeen: true }));
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true });
+    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true, language: '' });
     assert.equal(chrome.storage.local.data.get('tutorialSeen'), true);
   });
 
@@ -457,6 +457,6 @@ describe('importData', () => {
     await fresh.importData(fresh.parseExport(exported));
     assert.deepEqual(await fresh.listChannels(), await storage.listChannels());
     assert.deepEqual(await fresh.listLikedVideos(), await storage.listLikedVideos());
-    assert.deepEqual(await fresh.getSettings(), { bellAutoLike: true });
+    assert.deepEqual(await fresh.getSettings(), { bellAutoLike: true, language: '' });
   });
 });

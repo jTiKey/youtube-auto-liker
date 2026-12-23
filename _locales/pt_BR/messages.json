@@ -174,6 +174,15 @@
   "settings_bell_hint": {
     "message": "Quando você coloca o sino de notificações de um canal em <b>Todas</b>, a curtida automática é ativada para ele e os vídeos são curtidos ao abri-los. Se você desativar um canal, o sino não o ativará de novo, a não ser que você coloque o sino em Todas outra vez. Funciona só com o YouTube em inglês."
   },
+  "settings_language_label": {
+    "message": "Idioma"
+  },
+  "settings_language_hint": {
+    "message": "Muda o popup, o tutorial e os botões no YouTube. Recarregue as abas do YouTube abertas para ver lá."
+  },
+  "settings_language_browser": {
+    "message": "Idioma do navegador"
+  },
   "settings_tutorial_label": {
     "message": "Tutorial"
   },

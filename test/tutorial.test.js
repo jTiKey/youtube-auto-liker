@@ -17,7 +17,7 @@ function open({ local = {}, toggle = true, dark = false } = {}) {
   page = createPage({ html: WATCH_HTML, chrome });
   if (toggle) page.document.querySelector('ytd-watch-metadata').append(page.document.createElement('yt-auto-like-toggle'));
   if (dark) page.document.documentElement.setAttribute('dark', '');
-  page.load('tutorial.js');
+  page.load('i18n.js', 'tutorial.js');
   return { chrome, tutorial: page.evaluate('ytAutoLikeTutorial'), document: page.document };
 }
 afterEach(() => page.close());

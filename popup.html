@@ -81,6 +81,8 @@
     .setting .label { display: block; font-weight: 500; }
     .setting .hint { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
     .setting .hint b { color: var(--fg); font-weight: 500; }
+    .setting select { flex: none; border: 0; border-radius: 16px; padding: 5px 8px; cursor: pointer;
+      font: 13px Roboto, Arial, sans-serif; background: var(--hover); color: var(--fg); }
     .switch { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 2px 0 0;
       border-radius: 10px; background: var(--track); cursor: pointer; transition: background .2s; }
     .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
@@ -173,6 +175,21 @@
       </label>
       <div class="setting">
         <span class="text">
+          <span class="label" data-i18n="settings_language_label">Language</span>
+          <span class="hint" data-i18n="settings_language_hint">Changes the popup, tutorial and buttons on YouTube. Reload open YouTube tabs to see it there.</span>
+        </span>
+        <select id="setting-language" aria-label="Language" data-i18n-aria-label="settings_language_label">
+          <option value="" data-i18n="settings_language_browser">Browser language</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="pt_BR">Português (Brasil)</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ja">日本語</option>
+          <option value="uk">Українська</option>
+        </select>
+      </div>
+      <div class="setting">
+        <span class="text">
           <span class="label" data-i18n="settings_tutorial_label">Tutorial</span>
           <span class="hint" id="tutorial-status" data-i18n="settings_tutorial_hint">Show the first-run tutorial again on YouTube.</span>
         </span>
@@ -190,6 +207,7 @@
     </div>
   </section>
 
+  <script src="i18n.js"></script>
   <script src="storage.js"></script>
   <script src="popup.js"></script>
 </body>

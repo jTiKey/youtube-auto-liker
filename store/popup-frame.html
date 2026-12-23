@@ -15,7 +15,7 @@
     document.head.append(...doc.head.querySelectorAll('style'));
     doc.body.querySelectorAll('script').forEach((s) => s.remove());
     document.body.innerHTML = doc.body.innerHTML;
-    for (const src of ['storage.js', 'popup.js']) {
+    for (const src of ['i18n.js', 'storage.js', 'popup.js']) {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = src;

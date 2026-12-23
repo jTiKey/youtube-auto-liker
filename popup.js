@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
@@ -19,7 +19,6 @@
       el.alt = chrome.i18n.getMessage(el.dataset.i18nAlt);
     });
   }
-  applyI18n();
 
   // ---- Tabs -----------------------------------------------------------------
 
@@ -40,6 +39,9 @@
     });
   }
   Object.entries(tabs).forEach(([key, tab]) => tab.addEventListener('click', () => selectTab(key)));
+
+  if (params.get('tab') && tabs[params.get('tab')]) selectTab(params.get('tab'));
+  if (params.get('replace') === '1') $('replace').checked = true;
 
   // ---- Helpers --------------------------------------------------------------
 
@@ -79,8 +81,8 @@
     return li;
   }
 
-  const relativeTime = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
   function ago(timestamp) {
+    const relativeTime = new Intl.RelativeTimeFormat(ytAutoLikeI18n.locale(), { numeric: 'auto' });
     const seconds = Math.round((timestamp - Date.now()) / 1000);
     const units = [['year', 31536000], ['month', 2592000], ['week', 604800],
       ['day', 86400], ['hour', 3600], ['minute', 60]];
@@ -169,6 +171,7 @@
   async function renderSettings() {
     const settings = await ytAutoLikeStorage.getSettings();
     $('setting-bell').checked = settings.bellAutoLike;
+    $('setting-language').value = settings.language || '';
   }
 
   $('setting-bell').addEventListener('change', async () => {
@@ -178,6 +181,16 @@
     } catch (e) {
       input.checked = !input.checked; // not saved: show the real state
     }
+  });
+
+  $('setting-language').addEventListener('change', async () => {
+    try {
+      await ytAutoLikeStorage.updateSettings({ language: $('setting-language').value });
+    } catch (e) {
+      return renderSettings();
+    }
+    // Strings are drawn once at load, so reopen this page in the new language.
+    location.href = `popup.html?${isFullTab ? 'full=1&' : ''}tab=settings`;
   });
 
   $('show-tutorial').addEventListener('click', async () => {
@@ -280,10 +293,10 @@
     setTimeout(() => { $('copy-id').textContent = chrome.i18n.getMessage('copy'); }, 1500);
   });
 
-  ytAutoLikeStorage.getInstallId().then((id) => { $('install-id').textContent = id; });
+  await ytAutoLikeI18n.load();
+  applyI18n();
 
-  if (params.get('tab') && tabs[params.get('tab')]) selectTab(params.get('tab'));
-  if (params.get('replace') === '1') $('replace').checked = true;
+  ytAutoLikeStorage.getInstallId().then((id) => { $('install-id').textContent = id; });
 
   ytAutoLikeStorage.onChannelsChanged(renderChannels);
   ytAutoLikeStorage.onHistoryChanged(renderHistory);

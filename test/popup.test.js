@@ -32,7 +32,7 @@ function open({ sync = {}, local = {}, query = '' } = {}) {
   window.HTMLAnchorElement.prototype.click = function click() {
     Object.assign(downloads[downloads.length - 1], { name: this.download, href: this.href });
   };
-  page.load('storage.js', 'popup.js');
+  page.load('i18n.js', 'storage.js', 'popup.js');
   return { chrome, document: page.document, closed, clipboard, downloads };
 }
 afterEach(() => page.close());

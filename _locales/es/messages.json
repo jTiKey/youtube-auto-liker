@@ -174,6 +174,15 @@
   "settings_bell_hint": {
     "message": "Cuando pones la campana de notificaciones de un canal en <b>Todas</b>, el auto-like se activa para él y sus videos reciben me gusta al abrirlos. Si desactivas un canal, la campana no lo volverá a activar salvo que vuelvas a poner la campana en Todas. Solo funciona con YouTube en inglés."
   },
+  "settings_language_label": {
+    "message": "Idioma"
+  },
+  "settings_language_hint": {
+    "message": "Cambia la ventana emergente, el tutorial y los botones de YouTube. Recarga las pestañas de YouTube abiertas para verlo allí."
+  },
+  "settings_language_browser": {
+    "message": "Idioma del navegador"
+  },
   "settings_tutorial_label": {
     "message": "Tutorial"
   },
