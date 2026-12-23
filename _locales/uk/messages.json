@@ -1,0 +1,264 @@
+{
+  "support_title": {
+    "message": "Підтримати на Ko-fi"
+  },
+  "tab_channels": {
+    "message": "Канали"
+  },
+  "tab_history": {
+    "message": "Історія"
+  },
+  "tab_backup": {
+    "message": "Резервна копія"
+  },
+  "tab_settings": {
+    "message": "Налаштування"
+  },
+  "channels_empty": {
+    "message": "Каналів поки немає. Відкрийте відео на YouTube і натисніть <b>серце</b> ліворуч від кнопки «Подобається». Відео з цього каналу отримуватимуть «Подобається», щойно ви їх відкриватимете."
+  },
+  "history_empty": {
+    "message": "Тут з'являтимуться відео, яким розширення поставило «Подобається» за вас. Відео отримує «Подобається», лише коли ви його відкриваєте на YouTube."
+  },
+  "clear_history": {
+    "message": "Очистити історію"
+  },
+  "clear_history_confirm": {
+    "message": "Натисніть ще раз, щоб очистити"
+  },
+  "show_more": {
+    "message": "Показати ще $COUNT$",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "remove_from_history": {
+    "message": "Видалити з історії"
+  },
+  "stop_auto_liking": {
+    "message": "Припинити автоматичні «Подобається» для $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "added_ago": {
+    "message": "Додано $AGO$",
+    "placeholders": {
+      "ago": { "content": "$1" }
+    }
+  },
+  "via_bell": {
+    "message": "через дзвіночок"
+  },
+  "just_now": {
+    "message": "щойно"
+  },
+  "channel_one": {
+    "message": "$N$ канал",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "channel_other": {
+    "message": "$N$ каналів",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_one": {
+    "message": "$N$ відео",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_other": {
+    "message": "$N$ відео",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "backup_export_title": {
+    "message": "Експорт"
+  },
+  "backup_export_text": {
+    "message": "Зберегти канали, історію та налаштування у файл."
+  },
+  "backup_export_button": {
+    "message": "Експортувати у файл"
+  },
+  "export_done": {
+    "message": "Експортовано $CHANNELS$ і $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "export_failed": {
+    "message": "Не вдалося експортувати: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "backup_import_title": {
+    "message": "Імпорт"
+  },
+  "backup_import_text": {
+    "message": "Завантажте файл, який ви експортували. За замовчуванням він об'єднується з наявними даними: відсутні канали та відео додаються, нічого не видаляється."
+  },
+  "backup_replace": {
+    "message": "Замість цього замінити мої поточні канали та історію"
+  },
+  "backup_import_button": {
+    "message": "Імпортувати з файлу…"
+  },
+  "backup_import_confirm": {
+    "message": "Натисніть ще раз: це замінить ваші дані"
+  },
+  "importing": {
+    "message": "Імпорт…"
+  },
+  "import_invalid_json": {
+    "message": "Цей файл не є коректним JSON."
+  },
+  "import_done": {
+    "message": "Імпортовано $CHANNELS$ і $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "import_done_skipped": {
+    "message": "Імпортовано $CHANNELS$ і $VIDEOS$ ($SKIPPED$ уже були тут і залишилися без змін).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "replace_done": {
+    "message": "Замінено на $CHANNELS$ і $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "replace_done_skipped": {
+    "message": "Замінено на $CHANNELS$ і $VIDEOS$ ($SKIPPED$ уже були тут і залишилися без змін).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "from_install": {
+    "message": "З встановлення $ID$…",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "backup_id_title": {
+    "message": "ID встановлення"
+  },
+  "backup_id_text": {
+    "message": "Випадковий ID копії розширення в цьому браузері. Він додається до експортів, щоб можна було визначити, звідки взято резервну копію, і ніколи нікуди не надсилається."
+  },
+  "copy": {
+    "message": "Копіювати"
+  },
+  "copied": {
+    "message": "Скопійовано"
+  },
+  "settings_bell_label": {
+    "message": "Вмикати автоматичні «Подобається» для каналів із дзвіночком на «Усі»"
+  },
+  "settings_bell_hint": {
+    "message": "Коли ви ставите дзвіночок сповіщень каналу на <b>Усі</b>, автоматичні «Подобається» вмикаються для нього, і його відео отримують «Подобається», коли ви їх відкриваєте. Якщо ви вимкнете канал, дзвіночок не ввімкне його знову, доки ви не поставите дзвіночок на «Усі». Працює лише з YouTube англійською мовою."
+  },
+  "settings_tutorial_label": {
+    "message": "Підказка"
+  },
+  "settings_tutorial_hint": {
+    "message": "Показати вступну підказку на YouTube ще раз."
+  },
+  "settings_tutorial_button": {
+    "message": "Показати знову"
+  },
+  "settings_tutorial_done": {
+    "message": "Готово. Тепер вона з'являється на будь-якому відкритому відео YouTube або на наступному, яке ви відкриєте."
+  },
+  "settings_tutorial_error": {
+    "message": "Не вдалося скинути підказку: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "settings_support_label": {
+    "message": "Підтримати розширення"
+  },
+  "settings_support_hint": {
+    "message": "Розширення безкоштовне і без реклами. Якщо воно вам корисне, можете пригостити мене кавою на Ko-fi."
+  },
+  "settings_kofi_alt": {
+    "message": "Пригостити мене кавою на Ko-fi"
+  },
+  "this_channel": {
+    "message": "цей канал"
+  },
+  "toggle_on": {
+    "message": "Автоматичні «Подобається» увімкнено для $NAME$. Натисніть, щоб вимкнути.",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_off": {
+    "message": "Автоматично ставити «Подобається» відео з $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_auto_liking": {
+    "message": "Автоматичні «Подобається»"
+  },
+  "toggle_auto_like": {
+    "message": "Автоматичне «Подобається»"
+  },
+  "tutorial_dialog_label": {
+    "message": "Підказка розширення YouTube Auto-Like"
+  },
+  "tutorial_close": {
+    "message": "Закрити підказку"
+  },
+  "tutorial_back": {
+    "message": "Назад"
+  },
+  "tutorial_next": {
+    "message": "Далі"
+  },
+  "tutorial_done": {
+    "message": "Зрозуміло"
+  },
+  "tutorial_1_title": {
+    "message": "YouTube Auto-Like встановлено"
+  },
+  "tutorial_1_body": {
+    "message": "Оберіть канали, які вам подобаються, і їхні відео отримуватимуть «Подобається», коли ви їх <b>відкриваєте</b>. У фоновому режимі нічого не відбувається: відео, які ви не відкриваєте, не отримують «Подобається»."
+  },
+  "tutorial_2_title": {
+    "message": "Натисніть на серце"
+  },
+  "tutorial_2_body": {
+    "message": "Натисніть <b>серце</b> поруч із кнопкою «Подобається», і кожне відео, яке ви відкриєте з цього каналу, отримає «Подобається». Відео, яке ви дивитеся, отримує «Подобається» одразу, а <b style=\"color:#ffd700\">золота обводка</b> показує, що канал увімкнено. Щоб вимкнути, натисніть серце ще раз. На сторінках каналів є такий самий перемикач поруч із кнопкою «Підписатися». Установлення дзвіночка каналу на <b>Усі</b> також його вмикає."
+  },
+  "tutorial_3_title": {
+    "message": "Дізнайтеся, що сталося"
+  },
+  "tutorial_3_body": {
+    "message": "<b style=\"color:#ffd700\">Золотий</b> палець вгору означає, що розширення поставило відео «Подобається» за вас, навіть коли ви повертаєтеся до нього пізніше. Відео, яким ви поставили «Подобається» самостійно, виглядають звичайно. Якщо ви прибрали «Подобається» з відео, поставленого автоматично, воно більше не отримає його."
+  },
+  "tutorial_4_title": {
+    "message": "Канали та історія"
+  },
+  "tutorial_4_body": {
+    "message": "Натисніть значок розширення на панелі інструментів Chrome, щоб керувати каналами, переглядати всі відео, яким розширення поставило «Подобається», і змінювати налаштування, наприклад автоматичні «Подобається» для каналів із дзвіночком на «Усі»."
+  }
+}

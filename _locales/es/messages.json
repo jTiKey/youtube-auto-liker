@@ -1,0 +1,264 @@
+{
+  "support_title": {
+    "message": "Apoya en Ko-fi"
+  },
+  "tab_channels": {
+    "message": "Canales"
+  },
+  "tab_history": {
+    "message": "Historial"
+  },
+  "tab_backup": {
+    "message": "Copia de seguridad"
+  },
+  "tab_settings": {
+    "message": "Ajustes"
+  },
+  "channels_empty": {
+    "message": "Aún no hay canales. Abre un video de YouTube y haz clic en el <b>corazón</b> a la izquierda del botón de me gusta. Los videos de ese canal recibirán me gusta cada vez que los abras."
+  },
+  "history_empty": {
+    "message": "Aquí aparecerán los videos a los que la extensión les dio me gusta por ti. Un video solo recibe me gusta cuando lo abres en YouTube."
+  },
+  "clear_history": {
+    "message": "Borrar historial"
+  },
+  "clear_history_confirm": {
+    "message": "Haz clic de nuevo para borrar"
+  },
+  "show_more": {
+    "message": "Mostrar $COUNT$ más",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "remove_from_history": {
+    "message": "Quitar del historial"
+  },
+  "stop_auto_liking": {
+    "message": "Dejar de dar auto-like a $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "added_ago": {
+    "message": "Añadido $AGO$",
+    "placeholders": {
+      "ago": { "content": "$1" }
+    }
+  },
+  "via_bell": {
+    "message": "vía campana"
+  },
+  "just_now": {
+    "message": "justo ahora"
+  },
+  "channel_one": {
+    "message": "$N$ canal",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "channel_other": {
+    "message": "$N$ canales",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_one": {
+    "message": "$N$ video",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_other": {
+    "message": "$N$ videos",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "backup_export_title": {
+    "message": "Exportar"
+  },
+  "backup_export_text": {
+    "message": "Guarda tus canales, historial y ajustes en un archivo."
+  },
+  "backup_export_button": {
+    "message": "Exportar a archivo"
+  },
+  "export_done": {
+    "message": "Exportados $CHANNELS$ y $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "export_failed": {
+    "message": "Error al exportar: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "backup_import_title": {
+    "message": "Importar"
+  },
+  "backup_import_text": {
+    "message": "Carga un archivo que hayas exportado. Por defecto se combina con lo que tienes: se añaden los canales y videos que faltan, y no se elimina nada."
+  },
+  "backup_replace": {
+    "message": "Reemplazar en su lugar mis canales e historial actuales"
+  },
+  "backup_import_button": {
+    "message": "Importar desde archivo…"
+  },
+  "backup_import_confirm": {
+    "message": "Haz clic otra vez: esto reemplaza tus datos"
+  },
+  "importing": {
+    "message": "Importando…"
+  },
+  "import_invalid_json": {
+    "message": "Este archivo no es JSON válido."
+  },
+  "import_done": {
+    "message": "Importados $CHANNELS$ y $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "import_done_skipped": {
+    "message": "Importados $CHANNELS$ y $VIDEOS$ ($SKIPPED$ ya estaban aquí y se mantuvieron como estaban).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "replace_done": {
+    "message": "Reemplazado con $CHANNELS$ y $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "replace_done_skipped": {
+    "message": "Reemplazado con $CHANNELS$ y $VIDEOS$ ($SKIPPED$ ya estaban aquí y se mantuvieron como estaban).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "from_install": {
+    "message": "De la instalación $ID$…",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "backup_id_title": {
+    "message": "ID de instalación"
+  },
+  "backup_id_text": {
+    "message": "Un ID aleatorio para la copia de esta extensión en este navegador. Se incluye en las exportaciones para saber de dónde viene una copia de seguridad, y nunca se envía a ningún lugar."
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "settings_bell_label": {
+    "message": "Activar el auto-like en canales con la campana en \"Todas\""
+  },
+  "settings_bell_hint": {
+    "message": "Cuando pones la campana de notificaciones de un canal en <b>Todas</b>, el auto-like se activa para él y sus videos reciben me gusta al abrirlos. Si desactivas un canal, la campana no lo volverá a activar salvo que vuelvas a poner la campana en Todas. Solo funciona con YouTube en inglés."
+  },
+  "settings_tutorial_label": {
+    "message": "Tutorial"
+  },
+  "settings_tutorial_hint": {
+    "message": "Mostrar otra vez el tutorial de primer uso en YouTube."
+  },
+  "settings_tutorial_button": {
+    "message": "Mostrar de nuevo"
+  },
+  "settings_tutorial_done": {
+    "message": "Listo. Ahora aparece en cualquier video de YouTube abierto, o en el siguiente que abras."
+  },
+  "settings_tutorial_error": {
+    "message": "No se pudo restablecer el tutorial: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "settings_support_label": {
+    "message": "Apoya la extensión"
+  },
+  "settings_support_hint": {
+    "message": "Es gratuita y no tiene anuncios. Si te resulta útil, puedes invitarme a un café en Ko-fi."
+  },
+  "settings_kofi_alt": {
+    "message": "Invítame a un café en Ko-fi"
+  },
+  "this_channel": {
+    "message": "este canal"
+  },
+  "toggle_on": {
+    "message": "El auto-like está activado para $NAME$. Haz clic para desactivarlo.",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_off": {
+    "message": "Dar auto-like a los videos de $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_auto_liking": {
+    "message": "Auto-like activo"
+  },
+  "toggle_auto_like": {
+    "message": "Auto-like"
+  },
+  "tutorial_dialog_label": {
+    "message": "Tutorial de YouTube Auto-Like"
+  },
+  "tutorial_close": {
+    "message": "Cerrar tutorial"
+  },
+  "tutorial_back": {
+    "message": "Atrás"
+  },
+  "tutorial_next": {
+    "message": "Siguiente"
+  },
+  "tutorial_done": {
+    "message": "Entendido"
+  },
+  "tutorial_1_title": {
+    "message": "YouTube Auto-Like está instalado"
+  },
+  "tutorial_1_body": {
+    "message": "Elige los canales que te gustan, y sus videos recibirán me gusta por ti cuando <b>los abras</b>. No pasa nada en segundo plano: los videos que no abres no reciben me gusta."
+  },
+  "tutorial_2_title": {
+    "message": "Toca el corazón"
+  },
+  "tutorial_2_body": {
+    "message": "Haz clic en el <b>corazón</b> junto al botón de me gusta, y cada video que abras de este canal recibirá me gusta. El video que estás viendo recibe me gusta al momento, y un <b style=\"color:#ffd700\">anillo dorado</b> indica que el canal está activado. Haz clic de nuevo en el corazón para desactivarlo. Las páginas de canales tienen el mismo interruptor junto al botón de suscribirse. Poner la campana de notificaciones de un canal en <b>Todas</b> también lo activa."
+  },
+  "tutorial_3_title": {
+    "message": "Entérate de lo que pasó"
+  },
+  "tutorial_3_body": {
+    "message": "Un pulgar <b style=\"color:#ffd700\">dorado</b> indica que la extensión le dio me gusta al video por ti, incluso cuando vuelves a él más tarde. Los videos que te gustaron por tu cuenta se ven como siempre. Si quitas el me gusta a un video con auto-like, no volverá a recibirlo."
+  },
+  "tutorial_4_title": {
+    "message": "Canales e historial"
+  },
+  "tutorial_4_body": {
+    "message": "Haz clic en el icono de la extensión en la barra de Chrome para gestionar tus canales, ver todos los videos a los que la extensión dio me gusta y cambiar ajustes como el auto-like de canales con la campana en \"Todas\"."
+  }
+}

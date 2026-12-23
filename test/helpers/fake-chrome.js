@@ -8,7 +8,27 @@
 // Callbacks run asynchronously, as in Chrome. Values are deep-copied in and
 // out, so tests can't accidentally share objects with the code under test.
 
+const fs = require('fs');
+const path = require('path');
+
 const SYNC_MAX_ITEMS = 512; // chrome.storage.sync.MAX_ITEMS
+
+// The English messages, as chrome.i18n.getMessage reads them from _locales/en.
+const EN_MESSAGES = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', '..', '_locales', 'en', 'messages.json'), 'utf8')
+);
+
+function getMessage(key, substitutions) {
+  const entry = EN_MESSAGES[key];
+  if (!entry) return '';
+  const values = substitutions == null ? [] : [].concat(substitutions);
+  let text = entry.message;
+  Object.entries(entry.placeholders || {}).forEach(([name, { content }]) => {
+    const index = Number(content.slice(1)) - 1;
+    text = text.replace(new RegExp(`\\$${name}\\$`, 'gi'), values[index] ?? '');
+  });
+  return text;
+}
 
 function createFakeChrome({ sync = {}, local = {}, version = '2.0' } = {}) {
   const listeners = new Set();
@@ -24,6 +44,9 @@ function createFakeChrome({ sync = {}, local = {}, version = '2.0' } = {}) {
         addListener: (fn) => listeners.add(fn),
         removeListener: (fn) => listeners.delete(fn),
       },
+    },
+    i18n: {
+      getMessage,
     },
     tabs: {
       created: [],

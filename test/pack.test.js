@@ -8,6 +8,12 @@ const { readFile } = require('./helpers/dom');
 it('packs exactly the files the extension uses, and nothing for development', () => {
   const files = collectFiles(JSON.parse(readFile('manifest.json')));
   assert.deepEqual(files, [
+    '_locales/en/messages.json',
+    '_locales/es/messages.json',
+    '_locales/hi/messages.json',
+    '_locales/ja/messages.json',
+    '_locales/pt_BR/messages.json',
+    '_locales/uk/messages.json',
     'collaborators.js',
     'content.js',
     'icons/icon-128.png',

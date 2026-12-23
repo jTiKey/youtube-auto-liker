@@ -8,36 +8,25 @@ const ytAutoLikeTutorial = (() => {
 
   const STEPS = [
     {
-      title: 'YouTube Auto-Like is installed',
-      body: 'Pick the channels you love, and their videos are liked for you ' +
-        'when you <b>open them</b>. Nothing happens in the background: ' +
-        'videos you don\'t open aren\'t liked.',
+      title: chrome.i18n.getMessage('tutorial_1_title'),
+      body: chrome.i18n.getMessage('tutorial_1_body'),
       target: null,
     },
     {
-      title: 'Tap the heart',
-      body: 'Click the <b>heart</b> next to the like button, and every video you ' +
-        'open from this channel will be liked. The video you\'re watching is liked right away, ' +
-        'and a <b style="color:#ffd700">gold ring</b> shows the channel is on. ' +
-        'Click the heart again to turn it off. Channel pages have the same ' +
-        'switch next to the Subscribe button. Setting a channel\'s notification bell ' +
-        'to <b>All</b> turns it on too.',
+      title: chrome.i18n.getMessage('tutorial_2_title'),
+      body: chrome.i18n.getMessage('tutorial_2_body'),
       target: () =>
         visible(document.querySelector('yt-auto-like-toggle')) ||
         document.querySelector('ytd-watch-metadata segmented-like-dislike-button-view-model'),
     },
     {
-      title: 'Know what happened',
-      body: 'A <b style="color:#ffd700">gold</b> thumb means the extension liked the video ' +
-        'for you, even when you come back to it later. Videos you liked yourself look as usual. ' +
-        'If you unlike an auto-liked video, it won\'t be liked again.',
+      title: chrome.i18n.getMessage('tutorial_3_title'),
+      body: chrome.i18n.getMessage('tutorial_3_body'),
       target: () => document.querySelector('ytd-watch-metadata #menu like-button-view-model'),
     },
     {
-      title: 'Channels and history',
-      body: 'Click the extension\'s icon in the Chrome toolbar to manage your ' +
-        'channels, see every video the extension has liked, and change settings ' +
-        'such as auto-liking channels with the bell on "All".',
+      title: chrome.i18n.getMessage('tutorial_4_title'),
+      body: chrome.i18n.getMessage('tutorial_4_body'),
       target: null,
     },
   ];
@@ -118,16 +107,16 @@ const ytAutoLikeTutorial = (() => {
     root.innerHTML = `
       <style>${CSS}</style>
       <div class="ring" hidden></div>
-      <div class="card ${isDark() ? 'dark' : 'light'}" role="dialog" aria-label="YouTube Auto-Like tutorial">
+      <div class="card ${isDark() ? 'dark' : 'light'}" role="dialog" aria-label="${chrome.i18n.getMessage('tutorial_dialog_label')}">
         <div class="head">
           <div class="title">${step.title}</div>
-          <button class="close" aria-label="Close tutorial">&times;</button>
+          <button class="close" aria-label="${chrome.i18n.getMessage('tutorial_close')}">&times;</button>
         </div>
         <p class="body">${step.body}</p>
         <div class="foot">
           <div class="dots">${STEPS.map((_, i) => `<span class="dot${i === index ? ' on' : ''}"></span>`).join('')}</div>
-          ${index > 0 ? '<button class="nav back">Back</button>' : ''}
-          <button class="nav next">${last ? 'Got it' : 'Next'}</button>
+          ${index > 0 ? `<button class="nav back">${chrome.i18n.getMessage('tutorial_back')}</button>` : ''}
+          <button class="nav next">${chrome.i18n.getMessage(last ? 'tutorial_done' : 'tutorial_next')}</button>
         </div>
       </div>`;
 

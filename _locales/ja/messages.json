@@ -1,0 +1,264 @@
+{
+  "support_title": {
+    "message": "Ko-fiで応援する"
+  },
+  "tab_channels": {
+    "message": "チャンネル"
+  },
+  "tab_history": {
+    "message": "履歴"
+  },
+  "tab_backup": {
+    "message": "バックアップ"
+  },
+  "tab_settings": {
+    "message": "設定"
+  },
+  "channels_empty": {
+    "message": "まだチャンネルがありません。YouTubeの動画を開き、高評価ボタンの左にある<b>ハート</b>をクリックしてください。そのチャンネルの動画は、開くたびに高評価されます。"
+  },
+  "history_empty": {
+    "message": "拡張機能が代わりに高評価した動画がここに表示されます。動画は、YouTubeで開いたときだけ高評価されます。"
+  },
+  "clear_history": {
+    "message": "履歴を消去"
+  },
+  "clear_history_confirm": {
+    "message": "もう一度クリックして消去"
+  },
+  "show_more": {
+    "message": "さらに$COUNT$件を表示",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "remove_from_history": {
+    "message": "履歴から削除"
+  },
+  "stop_auto_liking": {
+    "message": "$NAME$の自動高評価を停止",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "added_ago": {
+    "message": "$AGO$に追加",
+    "placeholders": {
+      "ago": { "content": "$1" }
+    }
+  },
+  "via_bell": {
+    "message": "通知ベル経由"
+  },
+  "just_now": {
+    "message": "たった今"
+  },
+  "channel_one": {
+    "message": "$N$ チャンネル",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "channel_other": {
+    "message": "$N$ チャンネル",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_one": {
+    "message": "$N$ 本の動画",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_other": {
+    "message": "$N$ 本の動画",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "backup_export_title": {
+    "message": "エクスポート"
+  },
+  "backup_export_text": {
+    "message": "チャンネル、履歴、設定をファイルに保存します。"
+  },
+  "backup_export_button": {
+    "message": "ファイルにエクスポート"
+  },
+  "export_done": {
+    "message": "$CHANNELS$と$VIDEOS$をエクスポートしました。",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "export_failed": {
+    "message": "エクスポートに失敗しました: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "backup_import_title": {
+    "message": "インポート"
+  },
+  "backup_import_text": {
+    "message": "エクスポートしたファイルを読み込みます。初期設定では、今のデータと統合されます。足りないチャンネルと動画が追加され、何も削除されません。"
+  },
+  "backup_replace": {
+    "message": "代わりに現在のチャンネルと履歴を置き換える"
+  },
+  "backup_import_button": {
+    "message": "ファイルからインポート…"
+  },
+  "backup_import_confirm": {
+    "message": "もう一度クリック: データが置き換わります"
+  },
+  "importing": {
+    "message": "インポート中…"
+  },
+  "import_invalid_json": {
+    "message": "このファイルは有効なJSONではありません。"
+  },
+  "import_done": {
+    "message": "$CHANNELS$と$VIDEOS$をインポートしました。",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "import_done_skipped": {
+    "message": "$CHANNELS$と$VIDEOSをインポートしました（$SKIPPED$件は既にあったため、そのまま残しました）。",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "replace_done": {
+    "message": "$CHANNELS$と$VIDEOSで置き換えました。",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "replace_done_skipped": {
+    "message": "$CHANNELS$と$VIDEOSで置き換えました（$SKIPPED$件は既にあったため、そのまま残しました）。",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "from_install": {
+    "message": "インストールID $ID$ から…",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "backup_id_title": {
+    "message": "インストールID"
+  },
+  "backup_id_text": {
+    "message": "このブラウザでの拡張機能のコピーを識別するランダムなIDです。バックアップの出どころを確認できるようにエクスポートに含まれ、どこにも送信されることはありません。"
+  },
+  "copy": {
+    "message": "コピー"
+  },
+  "copied": {
+    "message": "コピーしました"
+  },
+  "settings_bell_label": {
+    "message": "通知ベルが\"すべて\"のチャンネルで自動高評価をオンにする"
+  },
+  "settings_bell_hint": {
+    "message": "チャンネルの通知ベルを<b>すべて</b>に設定すると、そのチャンネルの自動高評価がオンになり、開いた動画が高評価されます。チャンネルを自分でオフにした場合、ベルを再度「すべて」に設定しない限り、ベルによって再びオンになることはありません。英語のYouTubeでのみ動作します。"
+  },
+  "settings_tutorial_label": {
+    "message": "チュートリアル"
+  },
+  "settings_tutorial_hint": {
+    "message": "初回のチュートリアルをYouTubeで再表示します。"
+  },
+  "settings_tutorial_button": {
+    "message": "再表示"
+  },
+  "settings_tutorial_done": {
+    "message": "完了しました。開いているYouTubeの動画ですぐに表示されるか、次に開く動画で表示されます。"
+  },
+  "settings_tutorial_error": {
+    "message": "チュートリアルをリセットできませんでした: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "settings_support_label": {
+    "message": "拡張機能を応援する"
+  },
+  "settings_support_hint": {
+    "message": "無料で、広告もありません。役に立ったら、Ko-fiでコーヒーをおごっていただけると励みになります。"
+  },
+  "settings_kofi_alt": {
+    "message": "Ko-fiでコーヒーをおごる"
+  },
+  "this_channel": {
+    "message": "このチャンネル"
+  },
+  "toggle_on": {
+    "message": "$NAME$の自動高評価はオンです。クリックでオフにします。",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_off": {
+    "message": "$NAME$の動画を自動で高評価",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_auto_liking": {
+    "message": "自動高評価中"
+  },
+  "toggle_auto_like": {
+    "message": "自動高評価"
+  },
+  "tutorial_dialog_label": {
+    "message": "YouTube Auto-Like のチュートリアル"
+  },
+  "tutorial_close": {
+    "message": "チュートリアルを閉じる"
+  },
+  "tutorial_back": {
+    "message": "戻る"
+  },
+  "tutorial_next": {
+    "message": "次へ"
+  },
+  "tutorial_done": {
+    "message": "わかりました"
+  },
+  "tutorial_1_title": {
+    "message": "YouTube Auto-Like をインストールしました"
+  },
+  "tutorial_1_body": {
+    "message": "好きなチャンネルを選ぶと、その動画を<b>開いたとき</b>に代わりに高評価されます。バックグラウンドでは何も起きません。開かなかった動画は高評価されません。"
+  },
+  "tutorial_2_title": {
+    "message": "ハートをタップ"
+  },
+  "tutorial_2_body": {
+    "message": "高評価ボタンの横にある<b>ハート</b>をクリックすると、このチャンネルの動画を開くたびに高評価されます。今見ている動画もすぐに高評価され、<b style=\"color:#ffd700\">金色のリング</b>でチャンネルがオンであることが分かります。もう一度ハートをクリックするとオフになります。チャンネルページにも、チャンネル登録ボタンの横に同じスイッチがあります。チャンネルの通知ベルを<b>すべて</b>に設定しても、オンになります。"
+  },
+  "tutorial_3_title": {
+    "message": "何が起きたか確認"
+  },
+  "tutorial_3_body": {
+    "message": "<b style=\"color:#ffd700\">金色</b>の親指は、後で戻ってきたときも、拡張機能が代わりに高評価したことを示します。自分で高評価した動画は通常どおり表示されます。自動高評価された動画の高評価を取り消すと、その動画は再び高評価されなくなります。"
+  },
+  "tutorial_4_title": {
+    "message": "チャンネルと履歴"
+  },
+  "tutorial_4_body": {
+    "message": "Chromeのツールバーにある拡張機能のアイコンをクリックすると、チャンネルの管理、拡張機能が高評価したすべての動画の確認、ベルが\"すべて\"のチャンネルの自動高評価などの設定変更ができます。"
+  }
+}

@@ -98,7 +98,8 @@
     <img src="icons/icon-48.png" alt="">
     <h1>YouTube Auto-Like</h1>
     <a class="support" id="support-header" href="https://ko-fi.com/slava_k" target="_blank"
-      rel="noopener noreferrer" title="Support on Ko-fi" aria-label="Support on Ko-fi">
+      rel="noopener noreferrer" title="Support on Ko-fi" aria-label="Support on Ko-fi"
+      data-i18n-title="support_title" data-i18n-aria-label="support_title">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"
         stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z"/>
@@ -108,15 +109,15 @@
     </a>
   </header>
   <nav role="tablist">
-    <button role="tab" id="tab-channels" aria-selected="true">Channels<span class="count" id="channels-count"></span></button>
-    <button role="tab" id="tab-history" aria-selected="false">History<span class="count" id="history-count"></span></button>
-    <button role="tab" id="tab-backup" aria-selected="false">Backup</button>
-    <button role="tab" id="tab-settings" aria-selected="false">Settings</button>
+    <button role="tab" id="tab-channels" aria-selected="true"><span data-i18n="tab_channels">Channels</span><span class="count" id="channels-count"></span></button>
+    <button role="tab" id="tab-history" aria-selected="false"><span data-i18n="tab_history">History</span><span class="count" id="history-count"></span></button>
+    <button role="tab" id="tab-backup" aria-selected="false" data-i18n="tab_backup">Backup</button>
+    <button role="tab" id="tab-settings" aria-selected="false" data-i18n="tab_settings">Settings</button>
   </nav>
 
   <section id="panel-channels" role="tabpanel">
     <ul id="channels" hidden></ul>
-    <div class="empty" id="channels-empty" hidden>
+    <div class="empty" id="channels-empty" data-i18n="channels_empty" hidden>
       No channels yet. Open a YouTube video and click the <b>heart</b> on the
       left of the like button. That channel's videos will be liked whenever you
       open them.
@@ -125,36 +126,36 @@
 
   <section id="panel-history" role="tabpanel" hidden>
     <ul id="history" hidden></ul>
-    <div class="empty" id="history-empty" hidden>
+    <div class="empty" id="history-empty" data-i18n="history_empty" hidden>
       Videos the extension likes for you will show up here. A video is only
       liked when you open it on YouTube.
     </div>
     <footer id="history-footer" hidden>
       <button type="button" id="show-more" hidden></button>
-      <button type="button" id="clear-history">Clear history</button>
+      <button type="button" id="clear-history" data-i18n="clear_history">Clear history</button>
     </footer>
   </section>
 
   <section id="panel-backup" role="tabpanel" hidden>
     <div class="backup">
-      <h2>Export</h2>
-      <p>Save your channels, history and settings to a file.</p>
-      <button type="button" class="action" id="export">Export to file</button>
+      <h2 data-i18n="backup_export_title">Export</h2>
+      <p data-i18n="backup_export_text">Save your channels, history and settings to a file.</p>
+      <button type="button" class="action" id="export" data-i18n="backup_export_button">Export to file</button>
 
-      <h2>Import</h2>
-      <p>Load a file you exported. By default it's merged with what you have:
+      <h2 data-i18n="backup_import_title">Import</h2>
+      <p data-i18n="backup_import_text">Load a file you exported. By default it's merged with what you have:
         missing channels and videos are added, nothing is removed.</p>
-      <label class="check"><input type="checkbox" id="replace"> Replace my current
-        channels and history instead</label>
-      <button type="button" class="action" id="import">Import from file…</button>
+      <label class="check"><input type="checkbox" id="replace"> <span data-i18n="backup_replace">Replace my current
+        channels and history instead</span></label>
+      <button type="button" class="action" id="import" data-i18n="backup_import_button">Import from file…</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
       <p class="status" id="backup-status" role="status"></p>
 
-      <h2>Install ID</h2>
-      <p>A random ID for this browser's copy of the extension. It's included in
+      <h2 data-i18n="backup_id_title">Install ID</h2>
+      <p data-i18n="backup_id_text">A random ID for this browser's copy of the extension. It's included in
         exports so you can tell where a backup came from, and is never sent anywhere.</p>
       <div class="id-row"><code id="install-id">…</code>
-        <button type="button" class="action small" id="copy-id">Copy</button></div>
+        <button type="button" class="action small" id="copy-id" data-i18n="copy">Copy</button></div>
     </div>
   </section>
 
@@ -162,8 +163,8 @@
     <div class="settings">
       <label class="setting">
         <span class="text">
-          <span class="label">Turn on auto-like for channels with the bell on "All"</span>
-          <span class="hint">When you've set a channel's notification bell to <b>All</b>,
+          <span class="label" data-i18n="settings_bell_label">Turn on auto-like for channels with the bell on "All"</span>
+          <span class="hint" data-i18n="settings_bell_hint">When you've set a channel's notification bell to <b>All</b>,
             auto-like turns on for it and its videos are liked when you open them.
             If you turn a channel off, the bell won't turn it back on unless you set
             the bell to All again. Works with YouTube in English.</span>
@@ -172,19 +173,19 @@
       </label>
       <div class="setting">
         <span class="text">
-          <span class="label">Tutorial</span>
-          <span class="hint" id="tutorial-status">Show the first-run tutorial again on YouTube.</span>
+          <span class="label" data-i18n="settings_tutorial_label">Tutorial</span>
+          <span class="hint" id="tutorial-status" data-i18n="settings_tutorial_hint">Show the first-run tutorial again on YouTube.</span>
         </span>
-        <button type="button" class="action small" id="show-tutorial">Show again</button>
+        <button type="button" class="action small" id="show-tutorial" data-i18n="settings_tutorial_button">Show again</button>
       </div>
       <div class="setting">
         <span class="text">
-          <span class="label">Support the extension</span>
-          <span class="hint">It's free and has no ads. If it's useful to you, you can buy me a coffee on Ko-fi.</span>
+          <span class="label" data-i18n="settings_support_label">Support the extension</span>
+          <span class="hint" data-i18n="settings_support_hint">It's free and has no ads. If it's useful to you, you can buy me a coffee on Ko-fi.</span>
         </span>
         <a class="kofi-button" id="support-kofi" href="https://ko-fi.com/slava_k"
           target="_blank" rel="noopener noreferrer"><img src="icons/kofi-button.png"
-          alt="Buy me a coffee on Ko-fi"></a>
+          data-i18n-alt="settings_kofi_alt" alt="Buy me a coffee on Ko-fi"></a>
       </div>
     </div>
   </section>

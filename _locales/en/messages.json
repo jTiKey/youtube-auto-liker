@@ -1,0 +1,264 @@
+{
+  "support_title": {
+    "message": "Support on Ko-fi"
+  },
+  "tab_channels": {
+    "message": "Channels"
+  },
+  "tab_history": {
+    "message": "History"
+  },
+  "tab_backup": {
+    "message": "Backup"
+  },
+  "tab_settings": {
+    "message": "Settings"
+  },
+  "channels_empty": {
+    "message": "No channels yet. Open a YouTube video and click the <b>heart</b> on the left of the like button. That channel's videos will be liked whenever you open them."
+  },
+  "history_empty": {
+    "message": "Videos the extension likes for you will show up here. A video is only liked when you open it on YouTube."
+  },
+  "clear_history": {
+    "message": "Clear history"
+  },
+  "clear_history_confirm": {
+    "message": "Click again to clear"
+  },
+  "show_more": {
+    "message": "Show $COUNT$ more",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "remove_from_history": {
+    "message": "Remove from history"
+  },
+  "stop_auto_liking": {
+    "message": "Stop auto-liking $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "added_ago": {
+    "message": "Added $AGO$",
+    "placeholders": {
+      "ago": { "content": "$1" }
+    }
+  },
+  "via_bell": {
+    "message": "via bell"
+  },
+  "just_now": {
+    "message": "just now"
+  },
+  "channel_one": {
+    "message": "$N$ channel",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "channel_other": {
+    "message": "$N$ channels",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_one": {
+    "message": "$N$ video",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_other": {
+    "message": "$N$ videos",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "backup_export_title": {
+    "message": "Export"
+  },
+  "backup_export_text": {
+    "message": "Save your channels, history and settings to a file."
+  },
+  "backup_export_button": {
+    "message": "Export to file"
+  },
+  "export_done": {
+    "message": "Exported $CHANNELS$ and $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "export_failed": {
+    "message": "Export failed: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "backup_import_title": {
+    "message": "Import"
+  },
+  "backup_import_text": {
+    "message": "Load a file you exported. By default it's merged with what you have: missing channels and videos are added, nothing is removed."
+  },
+  "backup_replace": {
+    "message": "Replace my current channels and history instead"
+  },
+  "backup_import_button": {
+    "message": "Import from file…"
+  },
+  "backup_import_confirm": {
+    "message": "Click again: this replaces your data"
+  },
+  "importing": {
+    "message": "Importing…"
+  },
+  "import_invalid_json": {
+    "message": "This file is not valid JSON."
+  },
+  "import_done": {
+    "message": "Imported $CHANNELS$ and $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "import_done_skipped": {
+    "message": "Imported $CHANNELS$ and $VIDEOS$ ($SKIPPED$ already here, kept as they were).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "replace_done": {
+    "message": "Replaced with $CHANNELS$ and $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "replace_done_skipped": {
+    "message": "Replaced with $CHANNELS$ and $VIDEOS$ ($SKIPPED$ already here, kept as they were).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "from_install": {
+    "message": "From install $ID$…",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "backup_id_title": {
+    "message": "Install ID"
+  },
+  "backup_id_text": {
+    "message": "A random ID for this browser's copy of the extension. It's included in exports so you can tell where a backup came from, and is never sent anywhere."
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "settings_bell_label": {
+    "message": "Turn on auto-like for channels with the bell on \"All\""
+  },
+  "settings_bell_hint": {
+    "message": "When you've set a channel's notification bell to <b>All</b>, auto-like turns on for it and its videos are liked when you open them. If you turn a channel off, the bell won't turn it back on unless you set the bell to All again. Works with YouTube in English."
+  },
+  "settings_tutorial_label": {
+    "message": "Tutorial"
+  },
+  "settings_tutorial_hint": {
+    "message": "Show the first-run tutorial again on YouTube."
+  },
+  "settings_tutorial_button": {
+    "message": "Show again"
+  },
+  "settings_tutorial_done": {
+    "message": "Done. It shows on any open YouTube video now, or on the next one you open."
+  },
+  "settings_tutorial_error": {
+    "message": "Couldn't reset the tutorial: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "settings_support_label": {
+    "message": "Support the extension"
+  },
+  "settings_support_hint": {
+    "message": "It's free and has no ads. If it's useful to you, you can buy me a coffee on Ko-fi."
+  },
+  "settings_kofi_alt": {
+    "message": "Buy me a coffee on Ko-fi"
+  },
+  "this_channel": {
+    "message": "this channel"
+  },
+  "toggle_on": {
+    "message": "Auto-like is on for $NAME$. Click to turn off.",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_off": {
+    "message": "Auto-like videos from $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_auto_liking": {
+    "message": "Auto-liking"
+  },
+  "toggle_auto_like": {
+    "message": "Auto-like"
+  },
+  "tutorial_dialog_label": {
+    "message": "YouTube Auto-Like tutorial"
+  },
+  "tutorial_close": {
+    "message": "Close tutorial"
+  },
+  "tutorial_back": {
+    "message": "Back"
+  },
+  "tutorial_next": {
+    "message": "Next"
+  },
+  "tutorial_done": {
+    "message": "Got it"
+  },
+  "tutorial_1_title": {
+    "message": "YouTube Auto-Like is installed"
+  },
+  "tutorial_1_body": {
+    "message": "Pick the channels you love, and their videos are liked for you when you <b>open them</b>. Nothing happens in the background: videos you don't open aren't liked."
+  },
+  "tutorial_2_title": {
+    "message": "Tap the heart"
+  },
+  "tutorial_2_body": {
+    "message": "Click the <b>heart</b> next to the like button, and every video you open from this channel will be liked. The video you're watching is liked right away, and a <b style=\"color:#ffd700\">gold ring</b> shows the channel is on. Click the heart again to turn it off. Channel pages have the same switch next to the Subscribe button. Setting a channel's notification bell to <b>All</b> turns it on too."
+  },
+  "tutorial_3_title": {
+    "message": "Know what happened"
+  },
+  "tutorial_3_body": {
+    "message": "A <b style=\"color:#ffd700\">gold</b> thumb means the extension liked the video for you, even when you come back to it later. Videos you liked yourself look as usual. If you unlike an auto-liked video, it won't be liked again."
+  },
+  "tutorial_4_title": {
+    "message": "Channels and history"
+  },
+  "tutorial_4_body": {
+    "message": "Click the extension's icon in the Chrome toolbar to manage your channels, see every video the extension has liked, and change settings such as auto-liking channels with the bell on \"All\"."
+  }
+}

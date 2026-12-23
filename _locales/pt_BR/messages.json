@@ -1,0 +1,264 @@
+{
+  "support_title": {
+    "message": "Apoie no Ko-fi"
+  },
+  "tab_channels": {
+    "message": "Canais"
+  },
+  "tab_history": {
+    "message": "Histórico"
+  },
+  "tab_backup": {
+    "message": "Backup"
+  },
+  "tab_settings": {
+    "message": "Configurações"
+  },
+  "channels_empty": {
+    "message": "Nenhum canal ainda. Abra um vídeo do YouTube e clique no <b>coração</b> à esquerda do botão de curtir. Os vídeos desse canal serão curtidos sempre que você os abrir."
+  },
+  "history_empty": {
+    "message": "Os vídeos que a extensão curtir para você aparecerão aqui. Um vídeo só é curtido quando você o abre no YouTube."
+  },
+  "clear_history": {
+    "message": "Limpar histórico"
+  },
+  "clear_history_confirm": {
+    "message": "Clique de novo para limpar"
+  },
+  "show_more": {
+    "message": "Mostrar mais $COUNT$",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "remove_from_history": {
+    "message": "Remover do histórico"
+  },
+  "stop_auto_liking": {
+    "message": "Parar de curtir automaticamente $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "added_ago": {
+    "message": "Adicionado $AGO$",
+    "placeholders": {
+      "ago": { "content": "$1" }
+    }
+  },
+  "via_bell": {
+    "message": "pelo sino"
+  },
+  "just_now": {
+    "message": "agora mesmo"
+  },
+  "channel_one": {
+    "message": "$N$ canal",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "channel_other": {
+    "message": "$N$ canais",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_one": {
+    "message": "$N$ vídeo",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_other": {
+    "message": "$N$ vídeos",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "backup_export_title": {
+    "message": "Exportar"
+  },
+  "backup_export_text": {
+    "message": "Salve seus canais, histórico e configurações em um arquivo."
+  },
+  "backup_export_button": {
+    "message": "Exportar para arquivo"
+  },
+  "export_done": {
+    "message": "Exportados $CHANNELS$ e $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "export_failed": {
+    "message": "Falha ao exportar: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "backup_import_title": {
+    "message": "Importar"
+  },
+  "backup_import_text": {
+    "message": "Carregue um arquivo que você exportou. Por padrão, ele é mesclado com o que você já tem: canais e vídeos que faltam são adicionados, e nada é removido."
+  },
+  "backup_replace": {
+    "message": "Substituir meus canais e histórico atuais"
+  },
+  "backup_import_button": {
+    "message": "Importar de arquivo…"
+  },
+  "backup_import_confirm": {
+    "message": "Clique de novo: isso substitui seus dados"
+  },
+  "importing": {
+    "message": "Importando…"
+  },
+  "import_invalid_json": {
+    "message": "Este arquivo não é um JSON válido."
+  },
+  "import_done": {
+    "message": "Importados $CHANNELS$ e $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "import_done_skipped": {
+    "message": "Importados $CHANNELS$ e $VIDEOS$ ($SKIPPED$ já estavam aqui e foram mantidos como estavam).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "replace_done": {
+    "message": "Substituído por $CHANNELS$ e $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "replace_done_skipped": {
+    "message": "Substituído por $CHANNELS$ e $VIDEOS$ ($SKIPPED$ já estavam aqui e foram mantidos como estavam).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "from_install": {
+    "message": "Da instalação $ID$…",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "backup_id_title": {
+    "message": "ID da instalação"
+  },
+  "backup_id_text": {
+    "message": "Um ID aleatório para a cópia da extensão neste navegador. Ele é incluído nas exportações para você saber de onde veio um backup, e nunca é enviado para lugar nenhum."
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "settings_bell_label": {
+    "message": "Ativar a curtida automática em canais com o sino em \"Todas\""
+  },
+  "settings_bell_hint": {
+    "message": "Quando você coloca o sino de notificações de um canal em <b>Todas</b>, a curtida automática é ativada para ele e os vídeos são curtidos ao abri-los. Se você desativar um canal, o sino não o ativará de novo, a não ser que você coloque o sino em Todas outra vez. Funciona só com o YouTube em inglês."
+  },
+  "settings_tutorial_label": {
+    "message": "Tutorial"
+  },
+  "settings_tutorial_hint": {
+    "message": "Mostrar de novo o tutorial de primeiro uso no YouTube."
+  },
+  "settings_tutorial_button": {
+    "message": "Mostrar de novo"
+  },
+  "settings_tutorial_done": {
+    "message": "Pronto. Ele aparece em qualquer vídeo do YouTube aberto agora, ou no próximo que você abrir."
+  },
+  "settings_tutorial_error": {
+    "message": "Não foi possível reiniciar o tutorial: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "settings_support_label": {
+    "message": "Apoie a extensão"
+  },
+  "settings_support_hint": {
+    "message": "Ela é gratuita e não tem anúncios. Se for útil para você, pode me pagar um café no Ko-fi."
+  },
+  "settings_kofi_alt": {
+    "message": "Me pague um café no Ko-fi"
+  },
+  "this_channel": {
+    "message": "este canal"
+  },
+  "toggle_on": {
+    "message": "A curtida automática está ativa para $NAME$. Clique para desativar.",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_off": {
+    "message": "Curtir automaticamente os vídeos de $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_auto_liking": {
+    "message": "Curtindo automaticamente"
+  },
+  "toggle_auto_like": {
+    "message": "Curtir automaticamente"
+  },
+  "tutorial_dialog_label": {
+    "message": "Tutorial do YouTube Auto-Like"
+  },
+  "tutorial_close": {
+    "message": "Fechar tutorial"
+  },
+  "tutorial_back": {
+    "message": "Voltar"
+  },
+  "tutorial_next": {
+    "message": "Próximo"
+  },
+  "tutorial_done": {
+    "message": "Entendi"
+  },
+  "tutorial_1_title": {
+    "message": "O YouTube Auto-Like está instalado"
+  },
+  "tutorial_1_body": {
+    "message": "Escolha os canais de que você gosta, e os vídeos deles serão curtidos por você quando você <b>abri-los</b>. Nada acontece em segundo plano: vídeos que você não abre não são curtidos."
+  },
+  "tutorial_2_title": {
+    "message": "Toque no coração"
+  },
+  "tutorial_2_body": {
+    "message": "Clique no <b>coração</b> ao lado do botão de curtir, e cada vídeo que você abrir deste canal será curtido. O vídeo que você está assistindo é curtido na hora, e um <b style=\"color:#ffd700\">anel dourado</b> mostra que o canal está ativo. Clique no coração de novo para desativar. As páginas de canal têm o mesmo botão ao lado de Inscrever-se. Colocar o sino de notificações de um canal em <b>Todas</b> também o ativa."
+  },
+  "tutorial_3_title": {
+    "message": "Veja o que aconteceu"
+  },
+  "tutorial_3_body": {
+    "message": "Um polegar <b style=\"color:#ffd700\">dourado</b> indica que a extensão curtiu o vídeo por você, mesmo quando você volta a ele depois. Vídeos que você curtiu por conta própria aparecem como sempre. Se você descurtir um vídeo curtido automaticamente, ele não será curtido de novo."
+  },
+  "tutorial_4_title": {
+    "message": "Canais e histórico"
+  },
+  "tutorial_4_body": {
+    "message": "Clique no ícone da extensão na barra do Chrome para gerenciar seus canais, ver todos os vídeos que a extensão curtiu e mudar configurações como a curtida automática de canais com o sino em \"Todas\"."
+  }
+}

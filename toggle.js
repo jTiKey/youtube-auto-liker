@@ -177,10 +177,10 @@ const ytAutoLikeToggle = (() => {
       },
 
       update({ enabled, channelName }) {
-        const name = channelName || 'this channel';
+        const name = channelName || chrome.i18n.getMessage('this_channel');
         const text = enabled
-          ? `Auto-like is on for ${name}. Click to turn off.`
-          : `Auto-like videos from ${name}`;
+          ? chrome.i18n.getMessage('toggle_on', name)
+          : chrome.i18n.getMessage('toggle_off', name);
         button.disabled = false;
         button.setAttribute('aria-pressed', String(enabled));
         button.setAttribute('aria-label', text);
@@ -237,7 +237,7 @@ const ytAutoLikeToggle = (() => {
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>${CHANNEL_CSS}</style>
-      <button type="button" aria-pressed="false" disabled>${HEART_ICON}<span>Auto-like</span></button>`;
+      <button type="button" aria-pressed="false" disabled>${HEART_ICON}<span>${chrome.i18n.getMessage('toggle_auto_like')}</span></button>`;
     const button = root.querySelector('button');
     const label = root.querySelector('span');
 
@@ -259,15 +259,15 @@ const ytAutoLikeToggle = (() => {
       },
 
       update({ enabled, channelName }) {
-        const name = channelName || 'this channel';
+        const name = channelName || chrome.i18n.getMessage('this_channel');
         const text = enabled
-          ? `Auto-like is on for ${name}. Click to turn off.`
-          : `Auto-like videos from ${name}`;
+          ? chrome.i18n.getMessage('toggle_on', name)
+          : chrome.i18n.getMessage('toggle_off', name);
         button.disabled = false;
         button.setAttribute('aria-pressed', String(enabled));
         button.setAttribute('aria-label', text);
         button.title = text;
-        label.textContent = enabled ? 'Auto-liking' : 'Auto-like';
+        label.textContent = chrome.i18n.getMessage(enabled ? 'toggle_auto_liking' : 'toggle_auto_like');
       },
 
       remove() {

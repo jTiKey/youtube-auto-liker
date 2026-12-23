@@ -3,6 +3,24 @@
 
   const $ = (id) => document.getElementById(id);
 
+  // Fills in the data-i18n attributes from _locales (chrome.i18n can't be used
+  // from HTML). The messages are this extension's own, so they're set as HTML.
+  function applyI18n() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.innerHTML = chrome.i18n.getMessage(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.title = chrome.i18n.getMessage(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+      el.setAttribute('aria-label', chrome.i18n.getMessage(el.dataset.i18nAriaLabel));
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+      el.alt = chrome.i18n.getMessage(el.dataset.i18nAlt);
+    });
+  }
+  applyI18n();
+
   // ---- Tabs -----------------------------------------------------------------
 
   const tabs = {
@@ -69,7 +87,7 @@
     for (const [unit, size] of units) {
       if (Math.abs(seconds) >= size) return relativeTime.format(Math.round(seconds / size), unit);
     }
-    return 'just now';
+    return chrome.i18n.getMessage('just_now');
   }
 
   function showList(listId, emptyId, items) {
@@ -88,14 +106,14 @@
       const name = channel.name || channel.id;
       const handle = channel.id.startsWith('/@') ? channel.id.slice(1) : '';
       const sub = [
-        handle && handle !== name ? handle : `Added ${ago(channel.addedAt)}`,
-        channel.source === 'bell' ? 'via bell' : '',
+        handle && handle !== name ? handle : chrome.i18n.getMessage('added_ago', ago(channel.addedAt)),
+        channel.source === 'bell' ? chrome.i18n.getMessage('via_bell') : '',
       ].filter(Boolean).join(' · ');
       return item(
         name,
         `https://www.youtube.com${channel.id}/videos`,
         sub,
-        `Stop auto-liking ${name}`,
+        chrome.i18n.getMessage('stop_auto_liking', name),
         // The user's choice: the bell won't turn it back on.
         () => ytAutoLikeStorage.disableChannel(channel.id, { optOut: true })
       );
@@ -118,7 +136,7 @@
       video.title || video.id,
       `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`,
       `${video.channelName || video.channelId || ''} · ${ago(video.likedAt)}`,
-      'Remove from history',
+      chrome.i18n.getMessage('remove_from_history'),
       () => ytAutoLikeStorage.removeLikedVideo(video.id)
     )));
     $('history-count').textContent = countText(videos.length);
@@ -126,10 +144,10 @@
 
     const remaining = videos.length - visible.length;
     $('show-more').hidden = remaining <= 0;
-    $('show-more').textContent = `Show ${Math.min(PAGE_SIZE, remaining)} more`;
+    $('show-more').textContent = chrome.i18n.getMessage('show_more', String(Math.min(PAGE_SIZE, remaining)));
 
     delete $('clear-history').dataset.confirm;
-    $('clear-history').textContent = 'Clear history';
+    $('clear-history').textContent = chrome.i18n.getMessage('clear_history');
   }
 
   $('show-more').addEventListener('click', () => {
@@ -140,7 +158,7 @@
   $('clear-history').addEventListener('click', async () => {
     if (!$('clear-history').dataset.confirm) {
       $('clear-history').dataset.confirm = '1';
-      $('clear-history').textContent = 'Click again to clear';
+      $('clear-history').textContent = chrome.i18n.getMessage('clear_history_confirm');
       return;
     }
     await ytAutoLikeStorage.clearLikedVideos();
@@ -165,10 +183,9 @@
   $('show-tutorial').addEventListener('click', async () => {
     try {
       await ytAutoLikeStorage.resetTutorial();
-      $('tutorial-status').textContent =
-        'Done. It shows on any open YouTube video now, or on the next one you open.';
+      $('tutorial-status').textContent = chrome.i18n.getMessage('settings_tutorial_done');
     } catch (e) {
-      $('tutorial-status').textContent = `Couldn't reset the tutorial: ${e.message || e}`;
+      $('tutorial-status').textContent = chrome.i18n.getMessage('settings_tutorial_error', String(e.message || e));
     }
   });
 
@@ -191,17 +208,17 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
-      setStatus(`Exported ${plural(data.channels.length, 'channel')} and ${plural(data.history.length, 'video')}.`, 'ok');
+      setStatus(chrome.i18n.getMessage('export_done', [plural(data.channels.length, 'channel'), plural(data.history.length, 'video')]), 'ok');
     } catch (e) {
-      setStatus(`Export failed: ${e.message || e}`, 'error');
+      setStatus(chrome.i18n.getMessage('export_failed', String(e.message || e)), 'error');
     }
   });
 
-  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const plural = (n, word) => chrome.i18n.getMessage(`${word}_${n === 1 ? 'one' : 'other'}`, String(n));
 
   $('replace').addEventListener('change', () => {
     delete $('import').dataset.confirm;
-    $('import').textContent = 'Import from file…';
+    $('import').textContent = chrome.i18n.getMessage('backup_import_button');
   });
 
   $('import').addEventListener('click', () => {
@@ -214,7 +231,7 @@
     }
     if ($('replace').checked && !$('import').dataset.confirm) {
       $('import').dataset.confirm = '1';
-      $('import').textContent = 'Click again: this replaces your data';
+      $('import').textContent = chrome.i18n.getMessage('backup_import_confirm');
       return;
     }
     $('import-file').click();
@@ -226,22 +243,26 @@
     if (!file) return;
     const replace = $('replace').checked;
     $('import').disabled = true;
-    setStatus('Importing…');
+    setStatus(chrome.i18n.getMessage('importing'));
     try {
       let raw;
       try {
         raw = JSON.parse(await file.text());
       } catch (e) {
-        throw new Error('This file is not valid JSON.');
+        throw new Error(chrome.i18n.getMessage('import_invalid_json'));
       }
       const parsed = ytAutoLikeStorage.parseExport(raw);
       const result = await ytAutoLikeStorage.importData(parsed, { replace });
       const skipped = result.channelsSkipped + result.historySkipped;
+      const counts = [plural(result.channelsAdded, 'channel'), plural(result.historyAdded, 'video')];
+      const key = replace ? 'replace_done' : 'import_done';
+      const message = skipped
+        ? chrome.i18n.getMessage(`${key}_skipped`, [...counts, String(skipped)])
+        : chrome.i18n.getMessage(key, counts);
       setStatus(
-        `${replace ? 'Replaced with' : 'Imported'} ${plural(result.channelsAdded, 'channel')} and ` +
-        `${plural(result.historyAdded, 'video')}` +
-        (skipped ? ` (${skipped} already here, kept as they were).` : '.') +
-        (parsed.installId ? ` From install ${parsed.installId.slice(0, 8)}…` : ''),
+        parsed.installId
+          ? `${message} ${chrome.i18n.getMessage('from_install', parsed.installId.slice(0, 8))}`
+          : message,
         'ok'
       );
     } catch (e) {
@@ -249,14 +270,14 @@
     } finally {
       $('import').disabled = false;
       delete $('import').dataset.confirm;
-      $('import').textContent = 'Import from file…';
+      $('import').textContent = chrome.i18n.getMessage('backup_import_button');
     }
   });
 
   $('copy-id').addEventListener('click', async () => {
     await navigator.clipboard.writeText($('install-id').textContent);
-    $('copy-id').textContent = 'Copied';
-    setTimeout(() => { $('copy-id').textContent = 'Copy'; }, 1500);
+    $('copy-id').textContent = chrome.i18n.getMessage('copied');
+    setTimeout(() => { $('copy-id').textContent = chrome.i18n.getMessage('copy'); }, 1500);
   });
 
   ytAutoLikeStorage.getInstallId().then((id) => { $('install-id').textContent = id; });

@@ -1,0 +1,264 @@
+{
+  "support_title": {
+    "message": "Ko-fi पर समर्थन करें"
+  },
+  "tab_channels": {
+    "message": "चैनल"
+  },
+  "tab_history": {
+    "message": "इतिहास"
+  },
+  "tab_backup": {
+    "message": "बैकअप"
+  },
+  "tab_settings": {
+    "message": "सेटिंग्स"
+  },
+  "channels_empty": {
+    "message": "अभी कोई चैनल नहीं है। कोई YouTube वीडियो खोलें और लाइक बटन के बाईं ओर <b>दिल</b> पर क्लिक करें। उस चैनल के वीडियो जब भी आप खोलेंगे, उन्हें लाइक किया जाएगा।"
+  },
+  "history_empty": {
+    "message": "एक्सटेंशन जिन वीडियो को आपके लिए लाइक करेगा, वे यहाँ दिखेंगे। कोई वीडियो तभी लाइक होता है जब आप उसे YouTube पर खोलते हैं।"
+  },
+  "clear_history": {
+    "message": "इतिहास साफ़ करें"
+  },
+  "clear_history_confirm": {
+    "message": "साफ़ करने के लिए फिर से क्लिक करें"
+  },
+  "show_more": {
+    "message": "$COUNT$ और दिखाएँ",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "remove_from_history": {
+    "message": "इतिहास से हटाएँ"
+  },
+  "stop_auto_liking": {
+    "message": "$NAME$ के वीडियो को अपने-आप लाइक करना बंद करें",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "added_ago": {
+    "message": "$AGO$ जोड़ा गया",
+    "placeholders": {
+      "ago": { "content": "$1" }
+    }
+  },
+  "via_bell": {
+    "message": "घंटी के ज़रिए"
+  },
+  "just_now": {
+    "message": "अभी-अभी"
+  },
+  "channel_one": {
+    "message": "$N$ चैनल",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "channel_other": {
+    "message": "$N$ चैनल",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_one": {
+    "message": "$N$ वीडियो",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_other": {
+    "message": "$N$ वीडियो",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "backup_export_title": {
+    "message": "निर्यात करें"
+  },
+  "backup_export_text": {
+    "message": "अपने चैनल, इतिहास और सेटिंग्स एक फ़ाइल में सहेजें।"
+  },
+  "backup_export_button": {
+    "message": "फ़ाइल में निर्यात करें"
+  },
+  "export_done": {
+    "message": "$CHANNELS$ और $VIDEOS$ निर्यात किए गए।",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "export_failed": {
+    "message": "निर्यात विफल रहा: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "backup_import_title": {
+    "message": "आयात करें"
+  },
+  "backup_import_text": {
+    "message": "आपके द्वारा निर्यात की गई फ़ाइल लोड करें। डिफ़ॉल्ट रूप से यह आपके मौजूदा डेटा के साथ मिलाई जाती है: जो चैनल और वीडियो नहीं हैं, वे जोड़ दिए जाते हैं, और कुछ नहीं हटता।"
+  },
+  "backup_replace": {
+    "message": "इसके बजाय मेरे मौजूदा चैनल और इतिहास बदलें"
+  },
+  "backup_import_button": {
+    "message": "फ़ाइल से आयात करें…"
+  },
+  "backup_import_confirm": {
+    "message": "फिर से क्लिक करें: इससे आपका डेटा बदल जाएगा"
+  },
+  "importing": {
+    "message": "आयात हो रहा है…"
+  },
+  "import_invalid_json": {
+    "message": "यह फ़ाइल मान्य JSON नहीं है।"
+  },
+  "import_done": {
+    "message": "$CHANNELS$ और $VIDEOS$ आयात किए गए।",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "import_done_skipped": {
+    "message": "$CHANNELS$ और $VIDEOS$ आयात किए गए ($SKIPPED$ पहले से मौजूद थे और जैसे थे वैसे रखे गए)।",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "replace_done": {
+    "message": "$CHANNELS$ और $VIDEOS$ से बदला गया।",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "replace_done_skipped": {
+    "message": "$CHANNELS$ और $VIDEOS$ से बदला गया ($SKIPPED$ पहले से मौजूद थे और जैसे थे वैसे रखे गए)।",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "from_install": {
+    "message": "इंस्टॉल $ID$ से…",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "backup_id_title": {
+    "message": "इंस्टॉल ID"
+  },
+  "backup_id_text": {
+    "message": "इस ब्राउज़र में एक्सटेंशन की प्रति के लिए एक रैंडम ID। यह निर्यात में शामिल होती है ताकि पता चले कि बैकअप कहाँ से आया है, और इसे कहीं भेजा नहीं जाता।"
+  },
+  "copy": {
+    "message": "कॉपी करें"
+  },
+  "copied": {
+    "message": "कॉपी हो गया"
+  },
+  "settings_bell_label": {
+    "message": "\"सभी\" पर घंटी वाले चैनलों के लिए अपने-आप लाइक चालू करें"
+  },
+  "settings_bell_hint": {
+    "message": "जब आप किसी चैनल की सूचना घंटी <b>सभी</b> पर सेट करते हैं, तो उसके लिए अपने-आप लाइक चालू हो जाता है और उसके वीडियो खोलने पर लाइक होते हैं। अगर आप कोई चैनल बंद करते हैं, तो घंटी उसे फिर से चालू नहीं करेगी, जब तक आप घंटी को फिर से सभी पर सेट न करें। यह केवल अंग्रेज़ी में सेट YouTube के साथ काम करता है।"
+  },
+  "settings_tutorial_label": {
+    "message": "ट्यूटोरियल"
+  },
+  "settings_tutorial_hint": {
+    "message": "YouTube पर पहली बार वाला ट्यूटोरियल फिर से दिखाएँ।"
+  },
+  "settings_tutorial_button": {
+    "message": "फिर से दिखाएँ"
+  },
+  "settings_tutorial_done": {
+    "message": "हो गया। यह अब किसी भी खुले YouTube वीडियो पर, या आपके अगले खोले गए वीडियो पर दिखेगा।"
+  },
+  "settings_tutorial_error": {
+    "message": "ट्यूटोरियल रीसेट नहीं हो सका: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "settings_support_label": {
+    "message": "एक्सटेंशन का समर्थन करें"
+  },
+  "settings_support_hint": {
+    "message": "यह मुफ़्त है और इसमें कोई विज्ञापन नहीं है। अगर यह आपके काम का है, तो आप Ko-fi पर मुझे एक कॉफ़ी खरीद सकते हैं।"
+  },
+  "settings_kofi_alt": {
+    "message": "Ko-fi पर मुझे एक कॉफ़ी खरीदें"
+  },
+  "this_channel": {
+    "message": "यह चैनल"
+  },
+  "toggle_on": {
+    "message": "$NAME$ के लिए अपने-आप लाइक चालू है। बंद करने के लिए क्लिक करें।",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_off": {
+    "message": "$NAME$ के वीडियो अपने-आप लाइक करें",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_auto_liking": {
+    "message": "अपने-आप लाइक हो रहा है"
+  },
+  "toggle_auto_like": {
+    "message": "अपने-आप लाइक"
+  },
+  "tutorial_dialog_label": {
+    "message": "YouTube Auto-Like ट्यूटोरियल"
+  },
+  "tutorial_close": {
+    "message": "ट्यूटोरियल बंद करें"
+  },
+  "tutorial_back": {
+    "message": "वापस"
+  },
+  "tutorial_next": {
+    "message": "आगे"
+  },
+  "tutorial_done": {
+    "message": "समझ गया"
+  },
+  "tutorial_1_title": {
+    "message": "YouTube Auto-Like इंस्टॉल हो गया है"
+  },
+  "tutorial_1_body": {
+    "message": "अपने पसंदीदा चैनल चुनें, और आप जब <b>उनके वीडियो खोलेंगे</b>, तो वे आपके लिए लाइक होंगे। पृष्ठभूमि में कुछ नहीं होता: जो वीडियो आप नहीं खोलते, वे लाइक नहीं होते।"
+  },
+  "tutorial_2_title": {
+    "message": "दिल पर टैप करें"
+  },
+  "tutorial_2_body": {
+    "message": "लाइक बटन के बगल में <b>दिल</b> पर क्लिक करें, और इस चैनल का हर वीडियो जो आप खोलेंगे, लाइक होगा। जो वीडियो आप देख रहे हैं, वह तुरंत लाइक हो जाता है, और एक <b style=\"color:#ffd700\">सुनहरा घेरा</b> दिखाता है कि चैनल चालू है। बंद करने के लिए दिल पर फिर से क्लिक करें। चैनल पेज पर Subscribe बटन के बगल में भी यही स्विच है। किसी चैनल की सूचना घंटी <b>सभी</b> पर सेट करने से भी यह चालू हो जाता है।"
+  },
+  "tutorial_3_title": {
+    "message": "जानें क्या हुआ"
+  },
+  "tutorial_3_body": {
+    "message": "<b style=\"color:#ffd700\">सुनहरा</b> अंगूठा दिखाता है कि एक्सटेंशन ने आपके लिए वीडियो लाइक किया, भले ही आप बाद में उस पर लौटें। आपके अपने-आप लाइक किए वीडियो सामान्य दिखते हैं। अगर आप अपने-आप लाइक हुए वीडियो को अनलाइक करते हैं, तो वह फिर से लाइक नहीं होगा।"
+  },
+  "tutorial_4_title": {
+    "message": "चैनल और इतिहास"
+  },
+  "tutorial_4_body": {
+    "message": "अपने चैनल प्रबंधित करने, एक्सटेंशन द्वारा लाइक किए गए सभी वीडियो देखने, और \"सभी\" पर घंटी वाले चैनलों के अपने-आप लाइक जैसी सेटिंग बदलने के लिए Chrome टूलबार में एक्सटेंशन के आइकन पर क्लिक करें।"
+  }
+}

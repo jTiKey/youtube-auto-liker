@@ -31,6 +31,13 @@ function collectFiles(manifest) {
   if (manifest.background) add(manifest.background.service_worker);
   (manifest.web_accessible_resources || []).forEach((r) => (r.resources || []).forEach(add));
 
+  // Every language in _locales/ ships, so Chrome can pick the browser's language.
+  if (manifest.default_locale) {
+    fs.readdirSync(path.join(ROOT, '_locales'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .forEach((entry) => add(`_locales/${entry.name}/messages.json`));
+  }
+
   const pages = [action.default_popup, manifest.options_page, manifest.options_ui && manifest.options_ui.page].filter(Boolean);
   pages.forEach((page) => {
     add(page);
