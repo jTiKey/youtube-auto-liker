@@ -13,11 +13,11 @@
 <meta charset="utf-8">
 <style>
   :root {
-    --bg: #fff; --fg: #0f0f0f; --muted: #606060; --chip: rgba(0, 0, 0, .05); --line: rgba(0, 0, 0, .1);
+    --bg: #fff; --fg: #0f0f0f; --muted: #606060; --chip: rgba(0, 0, 0, .05); --line: rgba(0, 0, 0, .1); --divider: rgba(0, 0, 0, .2);
     --sub-bg: #0f0f0f; --sub-fg: #fff;
   }
   html[dark] {
-    --bg: #0f0f0f; --fg: #f1f1f1; --muted: #aaa; --chip: rgba(255, 255, 255, .1); --line: rgba(255, 255, 255, .2);
+    --bg: #0f0f0f; --fg: #f1f1f1; --muted: #aaa; --chip: rgba(255, 255, 255, .1); --line: rgba(255, 255, 255, .2); --divider: rgba(255, 255, 255, .2);
     --sub-bg: #f1f1f1; --sub-fg: #0f0f0f;
   }
   * { box-sizing: border-box; }
@@ -45,10 +45,18 @@
   like-button-view-model button, .dislike { display: inline-flex; align-items: center; gap: 6px; height: 40px; border: 0;
     background: none; color: var(--fg); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; }
   like-button-view-model button { padding: 0 14px 0 12px; border-radius: 20px 0 0 20px; position: relative; }
-  like-button-view-model button::after { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+  like-button-view-model button::after { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px; background: var(--divider); }
   .dislike { padding: 0 14px 0 10px; border-radius: 0 20px 20px 0; }
   ytd-watch-metadata[data-yt-auto-like-fused] segmented-like-dislike-button-view-model { border-radius: 0 20px 20px 0; }
   svg.icon { width: 24px; height: 24px; fill: currentColor; }
+  /* YouTube's rim light: a soft sheen and a 1px edge. On the like pill,
+     toggle.js replaces it with its own (see .light there). */
+  .pill:not(.subscribe) { position: relative; }
+  .pill:not(.subscribe)::before, .pill:not(.subscribe)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  .pill:not(.subscribe)::before { background: rgba(255, 255, 255, .154); mask: linear-gradient(#000 12%, transparent 97%); }
+  .pill:not(.subscribe)::after { border: 1px solid rgba(0, 0, 0, .042); mask: linear-gradient(#000, transparent 84%); }
+  html[dark] .pill:not(.subscribe)::before { background: rgba(255, 255, 255, .046); }
+  html[dark] .pill:not(.subscribe)::after { border-color: rgba(255, 255, 255, .1); }
   .more { width: 40px; padding: 0; justify-content: center; }
   .bell { width: 40px; margin-left: 8px; padding: 0; justify-content: center; }
   /* Same rule content.js injects: gold thumb on videos the extension liked. */
@@ -141,6 +149,7 @@
               <segmented-like-dislike-button-view-model>
                 <like-button-view-model><button aria-pressed="${liked}">${icon(liked ? THUMB_FILLED : THUMB)}18K</button></like-button-view-model>
                 <button class="dislike">${icon(THUMB, 'transform:rotate(180deg)')}</button>
+                <yt-light-shape></yt-light-shape>
               </segmented-like-dislike-button-view-model>
               <button class="pill">Share</button>
               <button class="pill more">&middot;&middot;&middot;</button>

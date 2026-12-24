@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "pack": "node scripts/pack.js",
-    "privacy": "node scripts/build-privacy.js"
+    "privacy": "node scripts/build-privacy.js",
+    "screenshots": "node scripts/screenshots.js"
   },
   "keywords": [
     "youtube",
