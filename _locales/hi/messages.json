@@ -193,7 +193,7 @@
     "message": "फिर से दिखाएँ"
   },
   "settings_tutorial_done": {
-    "message": "हो गया। यह अब किसी भी खुले YouTube वीडियो पर, या आपके अगले खोले गए वीडियो पर दिखेगा।"
+    "message": "हो गया। किसी भी खुले YouTube वीडियो पर, या आपके अगले खोले गए वीडियो पर, दिल वाले बटन के चमकते \"i\" पर क्लिक करें।"
   },
   "settings_tutorial_error": {
     "message": "ट्यूटोरियल रीसेट नहीं हो सका: $ERROR$",
@@ -233,6 +233,9 @@
   },
   "tutorial_dialog_label": {
     "message": "YouTube Auto-Like ट्यूटोरियल"
+  },
+  "tutorial_open": {
+    "message": "YouTube Auto-Like कैसे काम करता है"
   },
   "tutorial_close": {
     "message": "ट्यूटोरियल बंद करें"

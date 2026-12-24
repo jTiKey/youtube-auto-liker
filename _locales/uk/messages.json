@@ -193,7 +193,7 @@
     "message": "Показати знову"
   },
   "settings_tutorial_done": {
-    "message": "Готово. Тепер вона з'являється на будь-якому відкритому відео YouTube або на наступному, яке ви відкриєте."
+    "message": "Готово. Натисніть на «i», що світиться на кнопці із серцем, на будь-якому відкритому відео YouTube або на наступному, яке ви відкриєте."
   },
   "settings_tutorial_error": {
     "message": "Не вдалося скинути підказку: $ERROR$",
@@ -233,6 +233,9 @@
   },
   "tutorial_dialog_label": {
     "message": "Підказка розширення YouTube Auto-Like"
+  },
+  "tutorial_open": {
+    "message": "Як працює YouTube Auto-Like"
   },
   "tutorial_close": {
     "message": "Закрити підказку"

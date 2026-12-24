@@ -193,7 +193,7 @@
     "message": "Show again"
   },
   "settings_tutorial_done": {
-    "message": "Done. It shows on any open YouTube video now, or on the next one you open."
+    "message": "Done. Click the glowing \"i\" on the heart button of any open YouTube video, or of the next one you open."
   },
   "settings_tutorial_error": {
     "message": "Couldn't reset the tutorial: $ERROR$",
@@ -233,6 +233,9 @@
   },
   "tutorial_dialog_label": {
     "message": "YouTube Auto-Like tutorial"
+  },
+  "tutorial_open": {
+    "message": "How YouTube Auto-Like works"
   },
   "tutorial_close": {
     "message": "Close tutorial"

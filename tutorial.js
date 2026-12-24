@@ -1,10 +1,14 @@
-// First-run tutorial shown on the first YouTube video page after install.
+// First-run tutorial. Until it has been seen, a glowing "i" badge sits on the
+// heart button of YouTube video pages; clicking it opens the tutorial, and
+// closing the tutorial removes the badge for good.
 // Loaded before content.js; exposes ytAutoLikeTutorial.maybeShow/hide.
 const ytAutoLikeTutorial = (() => {
   'use strict';
 
   const SEEN_KEY = 'tutorialSeen';
   const HOST_ID = 'yt-auto-like-tutorial';
+  const BADGE_TAG = 'yt-auto-like-tutorial-badge';
+  const BADGE_ATTR = 'data-tutorial-badge';
 
   // A function, so the text is read after the language is loaded.
   function steps() { return [
@@ -37,7 +41,8 @@ const ytAutoLikeTutorial = (() => {
     },
   ]; }
 
-  let host = null;
+  let host = null;  // the open tutorial
+  let badge = null; // the "i" that opens it
   let cleanup = null;
 
   function visible(el) {
@@ -107,6 +112,23 @@ const ytAutoLikeTutorial = (() => {
     .next:hover { background: #ffe34d; }
   `;
 
+  // On the heart button's rounded left end, vertically centred: YouTube cuts off
+  // anything more than 8px above the button (or, in narrow windows, left of it).
+  const BADGE_CSS = `
+    :host { all: initial; position: absolute; top: 11px; left: -8px; z-index: 2; }
+    button {
+      display: block; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%;
+      background: #ffd700; color: #0f0f0f; cursor: pointer;
+      font: italic 700 13px/18px Georgia, "Times New Roman", serif; text-align: center;
+      box-shadow: 0 0 6px 2px rgba(255, 200, 0, .7);
+      animation: glow 1.6s ease-in-out infinite;
+    }
+    button:hover { background: #ffe34d; }
+    button:focus-visible { outline: 2px solid #065fd4; outline-offset: 2px; }
+    @keyframes glow { 50% { box-shadow: 0 0 12px 5px rgba(255, 200, 0, .9); } }
+    @media (prefers-reduced-motion: reduce) { button { animation: none; } }
+  `;
+
   function render(root, index, onDone) {
     const list = steps();
     const step = list[index];
@@ -171,6 +193,28 @@ const ytAutoLikeTutorial = (() => {
     card.style.top = `${Math.round(top)}px`;
   }
 
+  // Puts the badge on the heart button. It's a child of that button's element,
+  // so it moves and disappears together with it.
+  function showBadge(toggle) {
+    removeBadge();
+    badge = document.createElement(BADGE_TAG);
+    const root = badge.attachShadow({ mode: 'open' });
+    const label = chrome.i18n.getMessage('tutorial_open');
+    root.innerHTML = `<style>${BADGE_CSS}</style><button type="button" title="${label}" aria-label="${label}">i</button>`;
+    root.querySelector('button').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!host) show();
+    });
+    toggle.append(badge);
+    toggle.setAttribute(BADGE_ATTR, ''); // toggle.js makes room for it in narrow windows
+  }
+
+  function removeBadge() {
+    if (badge && badge.parentNode) badge.parentNode.removeAttribute(BADGE_ATTR);
+    if (badge) badge.remove();
+    badge = null;
+  }
+
   function show() {
     host = document.createElement('div');
     host.id = HOST_ID;
@@ -201,27 +245,33 @@ const ytAutoLikeTutorial = (() => {
     render(root, 0, finish);
   }
 
+  // Removes the tutorial and its badge from the page.
   function hide() {
+    removeBadge();
     if (cleanup) cleanup();
     cleanup = null;
     if (host) host.remove();
     host = null;
   }
 
-  // Shows the tutorial once, after the watch page's metadata has rendered.
+  // Shows the badge if the tutorial hasn't been seen, once the heart button is
+  // on the page. Called for every video, as each one gets a new heart button.
   async function maybeShow() {
-    if (host || document.getElementById(HOST_ID)) return;
     await ytAutoLikeI18n.load();
     if (await storageGet()) return;
-    if (host || !document.querySelector('yt-auto-like-toggle')) return;
-    show();
+    const toggle = document.querySelector('yt-auto-like-toggle');
+    if (!toggle || (badge && badge.parentNode === toggle)) return;
+    showBadge(toggle);
   }
 
-  // "Show the tutorial again" in the popup clears the flag: show it right
-  // away if this tab is on a video.
+  // "Show the tutorial again" in the popup clears the flag: show the badge
+  // right away if this tab is on a video. Once the tutorial is closed in
+  // another tab, the badge goes away here too.
   try {
     chrome.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName === 'local' && changes[SEEN_KEY] && !changes[SEEN_KEY].newValue) maybeShow();
+      if (areaName !== 'local' || !changes[SEEN_KEY]) return;
+      if (!changes[SEEN_KEY].newValue) maybeShow();
+      else if (!host) removeBadge();
     });
   } catch (e) { /* extension context gone */ }
 

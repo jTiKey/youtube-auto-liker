@@ -97,6 +97,10 @@ const ytAutoLikeToggle = (() => {
   const CSS = `
     ${SHARED_CSS}
     :host { z-index: 1; margin: 0; }
+    /* In narrow windows the button is at the window's left edge, where
+       YouTube's invisible 20px swipe area for its menu would take clicks on the
+       tutorial badge: make room (tutorial.js sets the attribute). */
+    @media (max-width: 700px) { :host([data-tutorial-badge]) { margin-left: 12px; } }
     button {
       position: relative; display: inline-flex; align-items: center; justify-content: center;
       width: ${SEGMENT_WIDTH}px; height: 40px; padding: 0 0 0 4px;
@@ -138,7 +142,8 @@ const ytAutoLikeToggle = (() => {
     root.innerHTML = `
       <style>${CSS}</style>
       <div class="ring"></div>
-      <button type="button" aria-pressed="false" disabled>${HEART_ICON}</button>`;
+      <button type="button" aria-pressed="false" disabled>${HEART_ICON}</button>
+      <slot></slot>`; // the slot shows tutorial.js's "i" badge
     const button = root.querySelector('button');
     const ring = root.querySelector('.ring');
 

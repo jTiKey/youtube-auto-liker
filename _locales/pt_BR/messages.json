@@ -193,7 +193,7 @@
     "message": "Mostrar de novo"
   },
   "settings_tutorial_done": {
-    "message": "Pronto. Ele aparece em qualquer vídeo do YouTube aberto agora, ou no próximo que você abrir."
+    "message": "Pronto. Clique no \"i\" brilhante no botão de coração de qualquer vídeo do YouTube aberto, ou do próximo que você abrir."
   },
   "settings_tutorial_error": {
     "message": "Não foi possível reiniciar o tutorial: $ERROR$",
@@ -233,6 +233,9 @@
   },
   "tutorial_dialog_label": {
     "message": "Tutorial do YouTube Auto-Like"
+  },
+  "tutorial_open": {
+    "message": "Como o YouTube Auto-Like funciona"
   },
   "tutorial_close": {
     "message": "Fechar tutorial"

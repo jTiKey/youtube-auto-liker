@@ -25,12 +25,25 @@ afterEach(() => page.close());
 const host = (document) => document.getElementById('yt-auto-like-tutorial');
 const card = (document) => host(document).shadowRoot.querySelector('.card');
 const title = (document) => card(document).querySelector('.title').textContent;
+const badge = (document) => document.querySelector('yt-auto-like-toggle > yt-auto-like-tutorial-badge');
+const clickBadge = (document) => badge(document).shadowRoot.querySelector('button').click();
 const click = (document, selector) => card(document).querySelector(selector).click();
 
 describe('tutorial', () => {
-  it('shows on the first video page after install', async () => {
+  it('shows only a badge on the heart until it is clicked', async () => {
     const { tutorial, document } = open();
     await tutorial.maybeShow();
+    assert.ok(badge(document));
+    assert.equal(badge(document).shadowRoot.querySelector('button').getAttribute('aria-label'), 'How YouTube Auto-Like works');
+    assert.equal(host(document), null);
+  });
+
+  it('opens when the badge is clicked, and the badge stays while it is open', async () => {
+    const { tutorial, document } = open();
+    await tutorial.maybeShow();
+    clickBadge(document);
+    assert.ok(badge(document));
+    assert.ok(badge(document).parentNode.hasAttribute('data-tutorial-badge'));
     assert.ok(host(document));
     assert.equal(title(document), 'YouTube Auto-Like is installed');
     assert.equal(card(document).getAttribute('role'), 'dialog');
@@ -40,25 +53,62 @@ describe('tutorial', () => {
   it('is not shown again once seen', async () => {
     const { tutorial, document } = open({ local: { tutorialSeen: true } });
     await tutorial.maybeShow();
+    assert.equal(badge(document), null);
     assert.equal(host(document), null);
   });
 
   it('waits for the heart toggle to be on the page', async () => {
     const { tutorial, document } = open({ toggle: false });
     await tutorial.maybeShow();
-    assert.equal(host(document), null);
+    assert.equal(document.querySelector('yt-auto-like-tutorial-badge'), null);
   });
 
   it('is shown only once even if asked twice', async () => {
     const { tutorial, document } = open();
     await Promise.all([tutorial.maybeShow(), tutorial.maybeShow()]);
     await tutorial.maybeShow();
+    assert.equal(document.querySelectorAll('yt-auto-like-tutorial-badge').length, 1);
+    clickBadge(document);
+    clickBadge(document);
     assert.equal(document.querySelectorAll('#yt-auto-like-tutorial').length, 1);
+  });
+
+  it('moves the badge to the new heart on the next video', async () => {
+    const { tutorial, document } = open();
+    await tutorial.maybeShow();
+    document.querySelector('yt-auto-like-toggle').replaceWith(document.createElement('yt-auto-like-toggle'));
+    assert.equal(badge(document), null);
+    await tutorial.maybeShow();
+    assert.ok(badge(document));
+  });
+
+  it('clicking the badge does not toggle the heart', async () => {
+    const { tutorial, document } = open({ toggle: false });
+    page.load('toggle.js');
+    page.window.toggled = 0;
+    page.evaluate(`{
+      const toggle = ytAutoLikeToggle.create({ onToggle: () => { window.toggled += 1; } });
+      toggle.update({ enabled: false, channelName: 'A' });
+      document.querySelector('ytd-watch-metadata').append(toggle.element);
+    }`);
+    await tutorial.maybeShow();
+    assert.ok(badge(document).assignedSlot, 'the heart button has a slot for it');
+    clickBadge(document);
+    assert.ok(host(document));
+    assert.equal(page.window.toggled, 0);
+  });
+
+  it('the badge goes away when the tutorial is closed in another tab', async () => {
+    const { tutorial, document, chrome } = open();
+    await tutorial.maybeShow();
+    chrome.storage.local.set({ tutorialSeen: true });
+    await waitUntil(() => !badge(document), { message: 'badge removed' });
   });
 
   it('steps forward and back, and "Got it" on the last step finishes it', async () => {
     const { tutorial, document, chrome } = open();
     await tutorial.maybeShow();
+    clickBadge(document);
 
     assert.equal(card(document).querySelector('.back'), null, 'no Back on the first step');
     click(document, '.next');
@@ -78,6 +128,8 @@ describe('tutorial', () => {
 
     click(document, '.next');
     assert.equal(host(document), null);
+    assert.equal(badge(document), null);
+    assert.equal(document.querySelector('yt-auto-like-toggle').hasAttribute('data-tutorial-badge'), false);
     await waitUntil(() => chrome.storage.local.data.get('tutorialSeen') === true, { message: 'seen flag' });
   });
 
@@ -88,8 +140,10 @@ describe('tutorial', () => {
     ]) {
       const { tutorial, document, chrome } = open();
       await tutorial.maybeShow();
+      clickBadge(document);
       close(document);
       assert.equal(host(document), null);
+      assert.equal(badge(document), null);
       await waitUntil(() => chrome.storage.local.data.get('tutorialSeen') === true, { message: 'seen flag' });
       page.close();
     }
@@ -99,19 +153,23 @@ describe('tutorial', () => {
   it('hide() (leaving the watch page) does not mark it as seen', async () => {
     const { tutorial, document, chrome } = open();
     await tutorial.maybeShow();
+    clickBadge(document);
     tutorial.hide();
     assert.equal(host(document), null);
+    assert.equal(badge(document), null);
     await sleep(20);
     assert.equal(chrome.storage.local.data.has('tutorialSeen'), false);
   });
 
-  it('shows again right away when "Show again" is clicked in the popup', async () => {
+  it('shows the badge again right away when "Show again" is clicked in the popup', async () => {
     const { tutorial, document, chrome } = open({ local: { tutorialSeen: true } });
     await tutorial.maybeShow();
-    assert.equal(host(document), null);
+    assert.equal(badge(document), null);
 
     chrome.storage.local.remove('tutorialSeen');
-    await waitUntil(() => host(document), { message: 'tutorial shown' });
+    await waitUntil(() => badge(document), { message: 'badge shown' });
+    assert.equal(host(document), null);
+    clickBadge(document);
     assert.equal(title(document), 'YouTube Auto-Like is installed');
   });
 
@@ -119,12 +177,13 @@ describe('tutorial', () => {
     const { document, chrome } = open();
     chrome.storage.local.set({ tutorialSeen: true });
     await sleep(30);
-    assert.equal(host(document), null);
+    assert.equal(badge(document), null);
   });
 
   it('follows YouTube\'s dark theme', async () => {
     const { tutorial, document } = open({ dark: true });
     await tutorial.maybeShow();
+    clickBadge(document);
     assert.ok(card(document).classList.contains('dark'));
   });
 
@@ -132,6 +191,6 @@ describe('tutorial', () => {
     const { tutorial, document, chrome } = open();
     chrome.storage.local.get = () => { throw new Error('Extension context invalidated.'); };
     await tutorial.maybeShow();
-    assert.equal(host(document), null);
+    assert.equal(badge(document), null);
   });
 });

@@ -193,7 +193,7 @@
     "message": "再表示"
   },
   "settings_tutorial_done": {
-    "message": "完了しました。開いているYouTubeの動画ですぐに表示されるか、次に開く動画で表示されます。"
+    "message": "完了しました。開いているYouTubeの動画、または次に開く動画で、ハートボタンの光る「i」をクリックしてください。"
   },
   "settings_tutorial_error": {
     "message": "チュートリアルをリセットできませんでした: $ERROR$",
@@ -233,6 +233,9 @@
   },
   "tutorial_dialog_label": {
     "message": "YouTube Auto-Like のチュートリアル"
+  },
+  "tutorial_open": {
+    "message": "YouTube Auto-Like の使い方"
   },
   "tutorial_close": {
     "message": "チュートリアルを閉じる"
