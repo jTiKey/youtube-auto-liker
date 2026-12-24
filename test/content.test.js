@@ -656,3 +656,55 @@ describe('channel page', () => {
     await waitUntil(() => toggle.channelButtons[0].removed, { message: 'button removed' });
   });
 });
+
+// ---- Bell in other languages ----------------------------------------------------
+
+describe('bell with YouTube in another language', () => {
+  const JA = { all: '現在の設定はすべての通知です。Chan Name', occasional: '現在の設定はカスタマイズされた通知です。Chan Name', off: '現在の設定は通知なしです。Chan Name' };
+  const CHANNEL_URL = 'https://www.youtube.com/@chan';
+  const enabledByBell = (chrome) => (chrome.storage.sync.data.get('channel:/@chan') || {}).source === 'bell';
+  const bellOf = (document) => document.querySelector('#notification-preference-button button');
+
+  // The data YouTube keeps on its bell element (watch page).
+  function addWatchData(document) {
+    const renderer = document.createElement('ytd-subscription-notification-toggle-button-renderer-next');
+    const button = bellOf(document);
+    button.replaceWith(renderer);
+    renderer.append(button);
+    const state = (iconType, label) => ({ state: { buttonRenderer: { icon: { iconType }, accessibility: { label } } } });
+    renderer.data = { states: [state('NOTIFICATIONS_ACTIVE', JA.all), state('NOTIFICATIONS_NONE', JA.occasional), state('NOTIFICATIONS_OFF', JA.off)] };
+  }
+
+  function addChannelData(document) {
+    document.querySelector('ytd-browse').data = { header: { pageHeaderRenderer: { content: { pageHeaderViewModel: {
+      actions: { rows: [{ subscribeButtonViewModel: { bellAccessibilityData: { allLabel: JA.all, occasionalLabel: JA.occasional, offLabel: JA.off } } }] },
+    } } } } };
+  }
+
+  it('turns the channel on from a video, and when the bell is switched to "All"', async () => {
+    const { chrome, clicks, document } = open({ html: watchPage({ bell: JA.occasional }) });
+    addWatchData(document);
+    await waitUntil(() => bellOf(document).getAttribute('data-yt-auto-like-bell-state') === 'other', { message: 'bell read' });
+    await sleep(300);
+    assert.equal(enabledByBell(chrome), false);
+    bellOf(document).setAttribute('aria-label', JA.all);
+    await waitUntil(() => enabledByBell(chrome), { message: 'on by bell' });
+    await waitUntil(() => clicks.length === 1, { message: 'liked' });
+  });
+
+  it('turns the channel on from its page', async () => {
+    const { chrome, document } = open({ url: CHANNEL_URL, html: channelPage({ bell: JA.all }) });
+    addChannelData(document);
+    await waitUntil(() => enabledByBell(chrome), { message: 'on by bell' });
+  });
+
+  it('leaves the channel off on other settings and on labels it does not know', async () => {
+    for (const bell of [JA.occasional, JA.off, '現在の設定はすべての通知です。Other channel']) {
+      const { chrome, document } = open({ url: CHANNEL_URL, html: channelPage({ bell }) });
+      addChannelData(document);
+      await sleep(400);
+      assert.equal(enabledByBell(chrome), false, bell);
+      page.close();
+    }
+  });
+});

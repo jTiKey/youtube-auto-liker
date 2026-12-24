@@ -27,7 +27,7 @@ The content scripts run only on `https://www.youtube.com/*` pages.
 ## Limitations
 - Channels are identified by their URL (usually the `@handle`). If a channel changes its handle, turn auto-like on again.
 - On videos with several channels (collaborations), the video is liked if any of them is on. The heart controls the channel that's on, or the video's own channel if none is; hover it to see which. The bell is ignored on these videos.
-- The bell setting reads the bell button's accessibility label, so it only works with YouTube set to English. The heart works in every language.
+- The bell's state is read by comparing its label with the labels in YouTube's own page data, so it works in every language. If YouTube changes that data, the bell only works with YouTube in English until `collaborators.js` is updated. The heart doesn't depend on it.
 - YouTube changes its markup from time to time; if auto-liking stops working, the selectors in `content.js` and `toggle.js` may need updating. The joined-pill look relies on YouTube's current pill shape; if YouTube restyles it, the seam may look off while everything keeps working.
 
 ## Installation
@@ -59,7 +59,7 @@ The extension is free and has no ads. If it's useful to you, you can support it 
 - `storage.js`: Saved channels and settings (`chrome.storage.sync`), history and install ID (`chrome.storage.local`), and export/import, shared by the content scripts and the popup.
 - `toggle.js`: The heart segment joined to YouTube's like pill (with the gold ring shown while a channel is on), and the "Auto-like" button next to Subscribe on channel pages.
 - `tutorial.js`: The first-run tutorial overlay.
-- `collaborators.js`: Runs in the page's own JS world and reads the list of channels on videos with several collaborators, which YouTube doesn't put in links.
+- `collaborators.js`: Runs in the page's own JS world and reads the list of channels on videos with several collaborators, which YouTube doesn't put in links, and the state of the notification bell in any language.
 - `content.js`: Main content script. Listens for YouTube's `yt-navigate-finish` event, identifies the current video's channel, adds the toggle, likes the video if the channel is on (or, with the bell setting on, if the bell is set to "All"), and colors the like button.
 - `popup.html` / `popup.js`: Toolbar popup with the channel list, history and backup. Importing opens the same page in a tab (`popup.html?full=1&tab=backup`), because the file picker would close the popup.
 

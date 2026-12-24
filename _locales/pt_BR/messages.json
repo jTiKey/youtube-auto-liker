@@ -175,7 +175,7 @@
     "message": "Ativar a curtida automática em canais com o sino em \"Todas\""
   },
   "settings_bell_hint": {
-    "message": "Quando você coloca o sino de notificações de um canal em <b>Todas</b>, a curtida automática é ativada para ele e os vídeos são curtidos ao abri-los. Se você desativar um canal, o sino não o ativará de novo, a não ser que você coloque o sino em Todas outra vez. Funciona só com o YouTube em inglês."
+    "message": "Quando você coloca o sino de notificações de um canal em <b>Todas</b>, a curtida automática é ativada para ele e os vídeos são curtidos ao abri-los. Se você desativar um canal, o sino não o ativará de novo, a não ser que você coloque o sino em Todas outra vez."
   },
   "settings_language_label": {
     "message": "Idioma"
@@ -212,6 +212,9 @@
   },
   "settings_kofi_alt": {
     "message": "Me pague um café no Ko-fi"
+  },
+  "bell_reason": {
+    "message": "A curtida automática está ativa porque o sino deste canal está em Todas"
   },
   "this_channel": {
     "message": "este canal"
@@ -274,7 +277,7 @@
     "message": "Curtir automático com o sininho"
   },
   "tutorial_bell_body": {
-    "message": "Defina o sininho de um canal como <b>Todas</b> e o curtir automático também é ativado para esse canal, então os vídeos dele recebem curtida ao serem abertos. Se você desligar o curtir automático, ele continuará desligado até você definir o sininho como Todas de novo. Funciona com o YouTube em inglês."
+    "message": "Defina o sininho de um canal como <b>Todas</b> e o curtir automático também é ativado para esse canal, então os vídeos dele recebem curtida ao serem abertos. Se você desligar o curtir automático, ele continuará desligado até você definir o sininho como Todas de novo."
   },
   "tutorial_4_title": {
     "message": "Canais e histórico"

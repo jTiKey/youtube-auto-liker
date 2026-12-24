@@ -175,7 +175,7 @@
     "message": "Turn on auto-like for channels with the bell on \"All\""
   },
   "settings_bell_hint": {
-    "message": "When you've set a channel's notification bell to <b>All</b>, auto-like turns on for it and its videos are liked when you open them. If you turn a channel off, the bell won't turn it back on unless you set the bell to All again. Works with YouTube in English."
+    "message": "When you've set a channel's notification bell to <b>All</b>, auto-like turns on for it and its videos are liked when you open them. If you turn a channel off, the bell won't turn it back on unless you set the bell to All again."
   },
   "settings_language_label": {
     "message": "Language"
@@ -212,6 +212,9 @@
   },
   "settings_kofi_alt": {
     "message": "Buy me a coffee on Ko-fi"
+  },
+  "bell_reason": {
+    "message": "Auto-like is on because this channel's bell is set to All"
   },
   "this_channel": {
     "message": "this channel"
@@ -274,7 +277,7 @@
     "message": "Auto-like with the bell"
   },
   "tutorial_bell_body": {
-    "message": "Set a channel's bell to <b>All</b> and auto-like turns on for that channel too, so its videos are liked as you open them. Turning auto-like off keeps it off until you set the bell to All again. Works with YouTube in English."
+    "message": "Set a channel's bell to <b>All</b> and auto-like turns on for that channel too, so its videos are liked as you open them. Turning auto-like off keeps it off until you set the bell to All again."
   },
   "tutorial_4_title": {
     "message": "Channels and history"

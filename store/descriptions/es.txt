@@ -14,7 +14,7 @@ FUNCIONES
 • Auto-like por canal: tú eliges cuáles
 • Un pulgar dorado en los videos a los que la extensión dio me gusta por ti
 • Un historial de todos esos videos, que puedes abrir, eliminar o borrar por completo
-• Opción de la campana: los canales con la campana de notificaciones en «All» (Todas) se añaden automáticamente. Puedes desactivarlo en Ajustes. Solo funciona con YouTube en inglés; el corazón funciona en todos los idiomas
+• Opción de la campana: los canales con la campana de notificaciones en «Todas» se añaden automáticamente. Puedes desactivarlo en Ajustes
 • Exporta e importa tus canales, historial y ajustes
 • Tema claro y oscuro
 • Interfaz en español, inglés, portugués (Brasil), hindi, japonés y ucraniano

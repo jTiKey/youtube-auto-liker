@@ -20,13 +20,12 @@ const storeStrings = (() => {
   const strings = readJson(`/store/locales/${lang}.json`);
   document.documentElement.lang = locale; // fonts and line breaking
 
-  // Fills in the data-t attributes; elements whose text is empty are removed.
+  // Fills in the data-t attributes.
   function apply() {
     document.querySelectorAll('[data-t]').forEach((el) => {
       const text = strings[el.dataset.t];
       if (text === undefined) throw new Error(`Missing text: ${el.dataset.t}`);
-      if (text) el.innerHTML = text;
-      else el.remove();
+      el.innerHTML = text;
     });
   }
 

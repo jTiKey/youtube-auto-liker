@@ -175,7 +175,7 @@
     "message": "Activar el auto-like en canales con la campana en \"Todas\""
   },
   "settings_bell_hint": {
-    "message": "Cuando pones la campana de notificaciones de un canal en <b>Todas</b>, el auto-like se activa para él y sus videos reciben me gusta al abrirlos. Si desactivas un canal, la campana no lo volverá a activar salvo que vuelvas a poner la campana en Todas. Solo funciona con YouTube en inglés."
+    "message": "Cuando pones la campana de notificaciones de un canal en <b>Todas</b>, el auto-like se activa para él y sus videos reciben me gusta al abrirlos. Si desactivas un canal, la campana no lo volverá a activar salvo que vuelvas a poner la campana en Todas."
   },
   "settings_language_label": {
     "message": "Idioma"
@@ -212,6 +212,9 @@
   },
   "settings_kofi_alt": {
     "message": "Invítame a un café en Ko-fi"
+  },
+  "bell_reason": {
+    "message": "El auto-like está activado porque la campana de este canal está en Todas"
   },
   "this_channel": {
     "message": "este canal"
@@ -274,7 +277,7 @@
     "message": "Me gusta automático con la campana"
   },
   "tutorial_bell_body": {
-    "message": "Si pones la campana de un canal en <b>Todas</b>, el «Me gusta» automático también se activa para ese canal, así que sus videos reciben «Me gusta» al abrirlos. Si desactivas el «Me gusta» automático, seguirá desactivado hasta que vuelvas a poner la campana en Todas. Funciona con YouTube en inglés."
+    "message": "Si pones la campana de un canal en <b>Todas</b>, el «Me gusta» automático también se activa para ese canal, así que sus videos reciben «Me gusta» al abrirlos. Si desactivas el «Me gusta» automático, seguirá desactivado hasta que vuelvas a poner la campana en Todas."
   },
   "tutorial_4_title": {
     "message": "Canales e historial"

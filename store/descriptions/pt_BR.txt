@@ -14,7 +14,7 @@ RECURSOS
 • Curtida automática por canal: você escolhe quais
 • Um polegar dourado nos vídeos que a extensão curtiu por você
 • Um histórico de todos os vídeos curtidos, que você pode abrir, remover ou limpar
-• Opção do sino: canais com o sino de notificações em "All" (Todas) são adicionados automaticamente. Você pode desativar isso em Configurações. Funciona só com o YouTube em inglês; o coração funciona em todos os idiomas
+• Opção do sino: canais com o sino de notificações em "Todas" são adicionados automaticamente. Você pode desativar isso em Configurações
 • Exporte e importe seus canais, histórico e configurações
 • Tema claro e escuro
 • Interface em português (Brasil), inglês, espanhol, hindi, japonês e ucraniano

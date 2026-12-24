@@ -11,14 +11,14 @@
   const STYLE_ID = 'yt-auto-like-style';
 
   // Bell: on watch pages a separate button; on channel pages the Subscribed
-  // button itself carries the bell label.
+  // button itself is the bell. collaborators.js sets BELL_STATE_ATTR on it.
   const BELL_WRAPPER_SELECTOR = '#notification-preference-button';
-  const BELL_LABEL_SELECTOR = 'button[aria-label^="Current setting is "]';
-  const BELL_ALL_SELECTOR = 'button[aria-label^="Current setting is all notifications"]';
-  const ALL_NOTIFICATIONS_LABEL = 'Current setting is all notifications';
+  const READ_BELL_EVENT = 'yt-auto-like-read-bell';
+  const BELL_STATE_ATTR = 'data-yt-auto-like-bell-state';
+  const BELL_ALL_SELECTOR = `button[${BELL_STATE_ATTR}="all"]`;
   // Set on <html> while the bell is the reason auto-like is on (gold ring).
   const BELL_MARK_ATTR = 'data-yt-auto-like-bell';
-  const BELL_REASON = 'Auto-like is on because this channel\'s bell is set to All';
+  const bellReason = () => chrome.i18n.getMessage('bell_reason');
   const CHANNEL_HEADER_SELECTOR =
     'ytd-browse[page-subtype="channels"]:not([hidden]) yt-page-header-view-model';
 
@@ -209,13 +209,16 @@
   function findBellButton(scope) {
     if (!scope) return null;
     const wrapped = scope.querySelector(`${BELL_WRAPPER_SELECTOR} button`);
-    const candidates = wrapped ? [wrapped] : [...scope.querySelectorAll(BELL_LABEL_SELECTOR)];
+    const candidates = wrapped ? [wrapped] : [...scope.querySelectorAll(`button[${BELL_STATE_ATTR}]`)];
     return candidates.find(isShown) || null;
   }
 
-  function getBellLabel(scope) {
+  // "all", "other", or null while the bell isn't shown or can't be read.
+  function getBellState(scope) {
+    // Handled synchronously by collaborators.js, which sets the attribute.
+    document.dispatchEvent(new Event(READ_BELL_EVENT));
     const button = findBellButton(scope);
-    return (button && button.getAttribute('aria-label')) || null;
+    return (button && button.getAttribute(BELL_STATE_ATTR)) || null;
   }
 
   // Shows (gold ring + tooltip) or hides that the bell in `scope` is why
@@ -225,11 +228,11 @@
     document.documentElement.toggleAttribute(BELL_MARK_ATTR, on);
     const button = on ? findBellButton(scope) : null;
     if (titledBell && titledBell !== button) {
-      if (titledBell.title === BELL_REASON) titledBell.removeAttribute('title');
+      if (titledBell.title === bellReason()) titledBell.removeAttribute('title');
       titledBell = null;
     }
-    if (button && button.title !== BELL_REASON) {
-      button.title = BELL_REASON;
+    if (button && button.title !== bellReason()) {
+      button.title = bellReason();
       titledBell = button;
     }
   }
@@ -237,23 +240,19 @@
   // The bell is the reason: the setting is on, the bell turned the channel on,
   // and it's still set to "All".
   const bellIsReason = (run, enabled, source, scope) =>
-    !!run.bellAutoLike && enabled && source === 'bell' && isBellAll(getBellLabel(scope));
-
-  function isBellAll(label) {
-    return !!label && label.includes(ALL_NOTIFICATIONS_LABEL);
-  }
+    !!run.bellAutoLike && enabled && source === 'bell' && getBellState(scope) === 'all';
 
   // Returns a per-tick function that calls onAll(switched) on the first "All"
   // reading and on every switch to "All". switched is true when the user just
   // changed the bell to "All" on this page.
-  function createBellWatcher(getLabel, onAll) {
+  function createBellWatcher(getState, onAll) {
     let wasAll = null; // unknown until the bell is shown
     let busy = false; // onAll is async; don't run it twice at once
     return () => {
       if (busy) return;
-      const label = getLabel();
-      if (label === null) return;
-      const isAll = isBellAll(label);
+      const state = getState();
+      if (state === null) return;
+      const isAll = state === 'all';
       if (isAll && wasAll !== true) {
         const switched = wasAll === false;
         busy = true;
@@ -365,7 +364,7 @@
     const useBell = channels.length === 1;
     // Changed from the popup while on this video: see onSettingsChanged below.
     run.bellAutoLike = settings.bellAutoLike;
-    const watchBell = createBellWatcher(() => getBellLabel(getMetadata()), async (switched) => {
+    const watchBell = createBellWatcher(() => getBellState(getMetadata()), async (switched) => {
       if (run.cancelled) return;
       if (!enabled) {
         if (!(await bellMayEnable(channel.id, switched))) {
@@ -470,7 +469,7 @@
       return log('storage unavailable (extension reloaded?)', e);
     }
     run.bellAutoLike = settings.bellAutoLike;
-    const watchBell = createBellWatcher(() => getBellLabel(document.querySelector(CHANNEL_HEADER_SELECTOR)),
+    const watchBell = createBellWatcher(() => getBellState(document.querySelector(CHANNEL_HEADER_SELECTOR)),
       async (switched) => {
         if (run.cancelled || enabled) return;
         if (!(await bellMayEnable(channel.id, switched))) {

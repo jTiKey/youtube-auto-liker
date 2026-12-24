@@ -14,7 +14,7 @@ FEATURES
 • Auto-like per channel: you choose which ones
 • A gold thumb on videos the extension liked for you
 • A history of every video it liked, which you can open, remove or clear
-• Bell option: channels with the notification bell on "All" are added automatically. You can turn this off in Settings. It works only with YouTube in English; the heart works in every language
+• Bell option: channels with the notification bell on "All" are added automatically. You can turn this off in Settings
 • Export and import your channels, history and settings
 • Light and dark theme
 • Interface in English, Spanish, Portuguese (Brazil), Hindi, Japanese and Ukrainian
