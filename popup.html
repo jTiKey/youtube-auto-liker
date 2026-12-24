@@ -83,6 +83,8 @@
     .setting .hint b { color: var(--fg); font-weight: 500; }
     .setting select { flex: none; border: 0; border-radius: 16px; padding: 5px 8px; cursor: pointer;
       font: 13px Roboto, Arial, sans-serif; background: var(--hover); color: var(--fg); }
+    /* Solid, because Chrome draws the see-through colour above over white in the open list. */
+    .setting option { background: var(--bg); color: var(--fg); }
     .switch { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 2px 0 0;
       border-radius: 10px; background: var(--track); cursor: pointer; transition: background .2s; }
     .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
