@@ -6,6 +6,9 @@ const { createFakeChrome } = require('./helpers/fake-chrome');
 const { readFile, sleep } = require('./helpers/dom');
 
 const SOURCE = readFile('storage.js');
+const DEFAULTS = {
+  bellAutoLike: true, language: '', likeAfter: '0', likeShorts: true, skipLive: false, minLength: 0, pausedUntil: 0,
+};
 
 // Loads a fresh copy of storage.js with the given fake chrome and a clock the
 // test controls (clock.now = <ms>).
@@ -101,10 +104,10 @@ describe('settings', () => {
   it('defaults bellAutoLike to true and merges updates', async () => {
     const chrome = createFakeChrome();
     const { storage } = loadStorage(chrome);
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true, language: '' });
-    assert.deepEqual(await storage.updateSettings({ bellAutoLike: false }), { bellAutoLike: false, language: '' });
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: false, language: '' });
-    assert.deepEqual(chrome.storage.sync.dump(), { settings: { bellAutoLike: false, language: '' } });
+    assert.deepEqual(await storage.getSettings(), { ...DEFAULTS, bellAutoLike: true });
+    assert.deepEqual(await storage.updateSettings({ bellAutoLike: false }), { ...DEFAULTS, bellAutoLike: false });
+    assert.deepEqual(await storage.getSettings(), { ...DEFAULTS, bellAutoLike: false });
+    assert.deepEqual(chrome.storage.sync.dump(), { settings: { ...DEFAULTS, bellAutoLike: false } });
   });
 
   it('reports settings changes with defaults filled in', async () => {
@@ -116,13 +119,13 @@ describe('settings', () => {
     await new Promise((resolve) => chrome.storage.sync.set({ settings: {} }, resolve)); // older shape
     await storage.enableChannel('/@a', 'A'); // not a settings change
     await sleep(5);
-    assert.deepEqual(seen, [{ bellAutoLike: false, language: '' }, { bellAutoLike: true, language: '' }]);
+    assert.deepEqual(seen, [{ ...DEFAULTS, bellAutoLike: false }, { ...DEFAULTS, bellAutoLike: true }]);
   });
 
   it('keeps defaults for settings saved by an older version', async () => {
     const chrome = createFakeChrome({ sync: { settings: {} } });
     const { storage } = loadStorage(chrome);
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true, language: '' });
+    assert.deepEqual(await storage.getSettings(), { ...DEFAULTS, bellAutoLike: true });
   });
 });
 
@@ -215,7 +218,7 @@ describe('exportData', () => {
       exportedAt: new Date(1_000_000).toISOString(),
       extensionVersion: '2.3',
       installId: await storage.getInstallId(),
-      settings: { bellAutoLike: true, language: '' },
+      settings: { ...DEFAULTS, bellAutoLike: true },
       tutorialSeen: true,
       channels: [{ id: '/@alpha', name: 'Alpha', addedAt: 1_000_000 }],
       history: [{ id: 'abcdefghijk', title: 'T', channelId: '/@alpha', channelName: 'Alpha', reason: 'r', likedAt: 1_000_000 }],
@@ -229,7 +232,7 @@ describe('exportData', () => {
     const { storage } = loadStorage(createFakeChrome());
     const data = await storage.exportData();
     assert.deepEqual([data.channels, data.history, data.tutorialSeen], [[], [], false]);
-    assert.deepEqual(data.settings, { bellAutoLike: true, language: '' });
+    assert.deepEqual(data.settings, { ...DEFAULTS, bellAutoLike: true });
   });
 });
 
@@ -434,7 +437,7 @@ describe('importData', () => {
 
   it('applies settings and the tutorial flag', async () => {
     await storage.importData(file({ settings: { bellAutoLike: true }, tutorialSeen: true }));
-    assert.deepEqual(await storage.getSettings(), { bellAutoLike: true, language: '' });
+    assert.deepEqual(await storage.getSettings(), { ...DEFAULTS, bellAutoLike: true });
     assert.equal(chrome.storage.local.data.get('tutorialSeen'), true);
   });
 
@@ -457,6 +460,84 @@ describe('importData', () => {
     await fresh.importData(fresh.parseExport(exported));
     assert.deepEqual(await fresh.listChannels(), await storage.listChannels());
     assert.deepEqual(await fresh.listLikedVideos(), await storage.listLikedVideos());
-    assert.deepEqual(await fresh.getSettings(), { bellAutoLike: true, language: '' });
+    assert.deepEqual(await fresh.getSettings(), { ...DEFAULTS, bellAutoLike: true });
+  });
+});
+
+describe('permanent channel IDs', () => {
+  const CID = 'UCaaaaaaaaaaaaaaaaaaaaaa';
+  const OTHER = 'UCbbbbbbbbbbbbbbbbbbbbbb';
+  const setup = (sync) => {
+    const chrome = createFakeChrome({ sync });
+    return { chrome, ...loadStorage(chrome) };
+  };
+
+  it('adds the ID to a channel saved without one', async () => {
+    const { chrome, storage } = setup({ 'channel:/@a': { name: 'A', addedAt: 1 } });
+    assert.deepEqual(await storage.getChannel('/@a', CID), { name: 'A', addedAt: 1, cid: CID });
+    assert.deepEqual(chrome.storage.sync.dump(), { 'channel:/@a': { name: 'A', addedAt: 1, cid: CID } });
+  });
+
+  it('finds a renamed channel and moves it to the new handle', async () => {
+    const { chrome, storage } = setup({ 'channel:/@old': { name: 'A', addedAt: 1, source: 'bell', cid: CID } });
+    assert.equal((await storage.getChannel('/@new', CID)).source, 'bell');
+    assert.deepEqual(chrome.storage.sync.dump(), { 'channel:/@new': { name: 'A', addedAt: 1, source: 'bell', cid: CID } });
+  });
+
+  it('finds a channel saved by its /channel/ address', async () => {
+    const { chrome, storage } = setup({ [`channel:/channel/${CID}`]: { name: 'A', addedAt: 1 } });
+    assert.ok(await storage.getChannel('/@new', CID));
+    assert.deepEqual(Object.keys(chrome.storage.sync.dump()), ['channel:/@new']);
+  });
+
+  it('finds handles that older versions saved percent-encoded', async () => {
+    const { chrome, storage } = setup({ [`channel:${encodeURI('/@あ')}`]: { name: 'A' }, [`bellOff:${encodeURI('/@い')}`]: { at: 1 } });
+    assert.ok(await storage.getChannel('/@あ'));
+    assert.equal(await storage.isBellOptedOut('/@い'), true);
+    assert.ok(chrome.storage.sync.dump()['channel:/@あ']);
+    assert.equal(Object.keys(chrome.storage.sync.dump()).length, 2);
+  });
+
+  it('ignores a handle that now belongs to another channel', async () => {
+    const sync = { 'channel:/@a': { name: 'A', addedAt: 1, cid: CID } };
+    const { chrome, storage } = setup(sync);
+    assert.equal(await storage.getChannel('/@a', OTHER), null);
+    assert.deepEqual(chrome.storage.sync.dump(), sync);
+  });
+
+  it('changes nothing with learn: false', async () => {
+    const sync = { 'channel:/@a': { name: 'A', addedAt: 1 }, 'channel:/@old': { name: 'B', addedAt: 1, cid: OTHER } };
+    const { chrome, storage } = setup(sync);
+    assert.ok(await storage.getChannel('/@a', CID, { learn: false }));
+    assert.ok(await storage.getChannel('/@new', OTHER, { learn: false }));
+    assert.deepEqual(chrome.storage.sync.dump(), sync);
+  });
+
+  it('remembers an opt-out through a rename', async () => {
+    const { storage } = setup({});
+    await storage.disableChannel('/@old', { optOut: true, cid: CID });
+    assert.equal(await storage.isBellOptedOut('/@new', CID), true);
+    assert.equal(await storage.isBellOptedOut('/@new', OTHER), false);
+    assert.equal(await storage.isBellOptedOut('/@new'), false);
+  });
+
+  it('turns many channels on and off with few writes', async () => {
+    const { chrome, storage } = setup({ 'channel:/@x': { name: 'X' }, 'bellOff:/@a1': { at: 1 } });
+    const add = Array.from({ length: 200 }, (_, i) => ({ id: `/@a${i}`, name: `A${i}`, cid: CID }));
+    chrome.storage.sync.calls.length = 0;
+    await storage.updateChannels({ add, remove: [{ id: '/@x', cid: OTHER }] });
+    assert.ok(chrome.storage.sync.calls.length <= 3);
+    const dump = chrome.storage.sync.dump();
+    assert.equal(Object.keys(dump).filter((k) => k.startsWith('channel:')).length, 200);
+    assert.deepEqual(dump['channel:/@a1'], { name: 'A1', addedAt: 1_000_000, cid: CID });
+    assert.deepEqual(Object.keys(dump).filter((k) => k.startsWith('bellOff:')), ['bellOff:/@x']);
+  });
+
+  it('keeps valid IDs in an import and leaves out a pause', () => {
+    const { storage } = setup({});
+    const parsed = storage.parseExport({ app: 'youtube-auto-like', format: 1, settings: { pausedUntil: 5, likeAfter: '30' },
+      channels: [{ id: '/@a', name: 'A', addedAt: 1, cid: CID }, { id: '/@b', name: 'B', addedAt: 1, cid: 'x' }] });
+    assert.deepEqual(parsed.settings, { likeAfter: '30' });
+    assert.deepEqual(parsed.channels.map(({ cid }) => cid), [CID, undefined]);
   });
 });

@@ -177,6 +177,148 @@
   "copied": {
     "message": "Copiado"
   },
+  "settings_timer_label": {
+    "message": "Quando curtir"
+  },
+  "settings_timer_hint": {
+    "message": "Quanto do vídeo é preciso assistir antes da curtida. Anúncios, pausas e partes puladas não contam. Ao ativar um canal pelo coração, o vídeo ainda é curtido na hora."
+  },
+  "timer_now": {
+    "message": "Na hora"
+  },
+  "timer_30s": {
+    "message": "Após 30 segundos"
+  },
+  "timer_1m": {
+    "message": "Após 1 minuto"
+  },
+  "timer_5m": {
+    "message": "Após 5 minutos"
+  },
+  "timer_half": {
+    "message": "Após metade do vídeo"
+  },
+  "timer_most": {
+    "message": "Perto do fim"
+  },
+  "settings_shorts_label": {
+    "message": "Curtir Shorts também"
+  },
+  "settings_shorts_hint": {
+    "message": "Os Shorts dos seus canais também são curtidos quando você os abre ou chega a eles rolando."
+  },
+  "settings_live_label": {
+    "message": "Pular transmissões ao vivo"
+  },
+  "settings_live_hint": {
+    "message": "Transmissões e estreias não são curtidas enquanto estão ao vivo."
+  },
+  "settings_length_label": {
+    "message": "Pular vídeos curtos"
+  },
+  "settings_length_hint": {
+    "message": "Não afeta os Shorts, que têm um botão próprio."
+  },
+  "length_any": {
+    "message": "Não pular"
+  },
+  "length_1m": {
+    "message": "Menos de 1 minuto"
+  },
+  "length_3m": {
+    "message": "Menos de 3 minutos"
+  },
+  "length_10m": {
+    "message": "Menos de 10 minutos"
+  },
+  "settings_pause_label": {
+    "message": "Pausar a curtida automática"
+  },
+  "settings_pause_hint": {
+    "message": "Nada é curtido automaticamente durante a pausa. Seus canais continuam na lista."
+  },
+  "pause_off": {
+    "message": "Sem pausa"
+  },
+  "pause_hour": {
+    "message": "Por 1 hora"
+  },
+  "pause_day": {
+    "message": "Por 24 horas"
+  },
+  "pause_forever": {
+    "message": "Até eu retomar"
+  },
+  "paused": {
+    "message": "A curtida automática está pausada."
+  },
+  "paused_until": {
+    "message": "A curtida automática está pausada até: $TIME$.",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "resume": {
+    "message": "Retomar"
+  },
+  "search_channels": {
+    "message": "Pesquisar canais"
+  },
+  "search_history": {
+    "message": "Pesquisar no histórico"
+  },
+  "no_matches": {
+    "message": "Nada encontrado."
+  },
+  "add_subscriptions": {
+    "message": "Adicionar das minhas inscrições"
+  },
+  "bulk_open": {
+    "message": "Escolher canais para curtir automaticamente"
+  },
+  "bulk_title": {
+    "message": "Curtida automática nas suas inscrições"
+  },
+  "bulk_hint": {
+    "message": "Marque os canais cujos vídeos você quer que sejam curtidos ao abrir e salve."
+  },
+  "bulk_bell": {
+    "message": "Marcar os com sino em Todas ($N$)",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_all": {
+    "message": "Marcar todos"
+  },
+  "bulk_none": {
+    "message": "Desmarcar todos"
+  },
+  "bulk_selected": {
+    "message": "Selecionados: $N$",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_save": {
+    "message": "Salvar"
+  },
+  "bulk_close": {
+    "message": "Fechar"
+  },
+  "bulk_saved": {
+    "message": "Salvo: $ADDED$ adicionados, $REMOVED$ removidos.",
+    "placeholders": {
+      "added": { "content": "$1" },
+      "removed": { "content": "$2" }
+    }
+  },
+  "bulk_failed": {
+    "message": "Não foi possível salvar: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "settings_bell_label": {
     "message": "Ativar a curtida automática em canais com o sino em \"Todas\""
   },

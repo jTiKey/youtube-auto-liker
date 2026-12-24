@@ -12,6 +12,11 @@ La extensión no se ejecuta en segundo plano, no vigila si hay videos nuevos y n
 
 FUNCIONES
 • Auto-like por canal: tú eliges cuáles
+• Cuándo dar me gusta: al momento, tras un tiempo, a la mitad o cerca del final. No cuentan los anuncios ni las partes que saltas
+• Los Shorts de tus canales también reciben me gusta. Puedes desactivarlo
+• Añade muchos canales a la vez desde tus suscripciones
+• Omite transmisiones en vivo o videos cortos, y haz una pausa cuando quieras
+• Busca en tus canales y en el historial
 • Un pulgar dorado en los videos a los que la extensión dio me gusta por ti
 • Un historial de todos esos videos, que puedes abrir, eliminar o borrar por completo
 • Opción de la campana: los canales con la campana de notificaciones en «Todas» se añaden automáticamente. Puedes desactivarlo en Ajustes

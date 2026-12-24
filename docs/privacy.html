@@ -31,7 +31,7 @@
 <body>
 <main>
 <header><img src="icon-128.png" alt=""><h1>Privacy Policy</h1></header>
-<p><strong>Effective Date:</strong> December 20, 2026</p>
+<p><strong>Effective Date:</strong> December 24, 2026</p>
 <h2>Overview</h2>
 <p>This policy explains what information the YouTube Auto-Like extension (&quot;the Extension&quot;) handles, where it is kept, and what it is used for.</p>
 <p>In short: the Extension keeps a list of the channels you chose and a history of the videos it liked for you. That data stays in your browser. Nothing is ever sent to the developer or to anyone else.</p>
@@ -51,7 +51,7 @@
 </ul>
 <p>The history covers only videos the Extension liked. It does not record other videos you watch, pages you visit, or what you search for. It is kept in the browser's local extension storage on this device only. You can remove single entries or clear the whole history from the popup.</p>
 <h3>Your auto-liked channels</h3>
-<p>For each channel you turn auto-like on for, the Extension saves the channel's address (for example <code>/@channelname</code>) and name, when you added it, and whether it was turned on by the notification-bell setting. For channels you turn off yourself, it saves the channel's address and the time, so the bell setting doesn't turn them back on. This list uses Chrome sync storage. If Chrome sync is on, Google syncs the list between your signed-in browsers, the same way it syncs other extension settings. You can remove channels from the popup.</p>
+<p>For each channel you turn auto-like on for, the Extension saves the channel's address (for example <code>/@channelname</code>), name and permanent YouTube channel ID (so it still works when the channel changes its address), when you added it, and whether it was turned on by the notification-bell setting. For channels you turn off yourself, it saves the channel's address, ID and the time, so the bell setting doesn't turn them back on. This list uses Chrome sync storage. If Chrome sync is on, Google syncs the list between your signed-in browsers, the same way it syncs other extension settings. You can remove channels from the popup.</p>
 <h3>Settings, tutorial and install ID</h3>
 <p>The Extension also saves:</p>
 <ul>
@@ -61,13 +61,15 @@
 </ul>
 <p>The install ID is not linked to you, your Google account or your device. It is stored only in this browser. Its only use is to be written into backup files, so you can tell which browser a backup came from.</p>
 <h3>What the Extension reads on YouTube pages</h3>
-<p>To work, the Extension reads parts of the YouTube video or channel page you have open:</p>
+<p>To work, the Extension reads parts of the YouTube video, Short or channel page you have open:</p>
 <ul>
-  <li>the video ID, title and channel</li>
+  <li>the video ID, title, channel, length and whether it is live</li>
+  <li>how much of the video has been played, if you chose to like videos only after watching some of them; this is counted while the page is open and is not saved</li>
   <li>whether the like button is already pressed</li>
   <li>the state of the channel's notification bell, when the bell setting is on (it is by default; you can turn it off in the popup's Settings tab)</li>
 </ul>
-<p>It uses this only to decide whether to like the video and to show its buttons. Nothing is kept except the history and channel list described above.</p>
+<p>If you open the Extension's checklist on YouTube's page of your subscriptions, it also reads the channels listed there (name, address, channel ID and bell state) to show them. Only the channels you turn on or off are saved.</p>
+<p>It uses this only to decide whether to like the video, and to show its buttons and that checklist. Nothing is kept except the history and channel list described above.</p>
 <h3>What the Extension does not handle</h3>
 <ul>
   <li>Your name, email address, Google or YouTube account details, or passwords</li>

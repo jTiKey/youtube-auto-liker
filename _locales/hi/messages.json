@@ -177,6 +177,148 @@
   "copied": {
     "message": "कॉपी हो गया"
   },
+  "settings_timer_label": {
+    "message": "कब लाइक करें"
+  },
+  "settings_timer_hint": {
+    "message": "लाइक होने से पहले वीडियो कितना देखा जाए। विज्ञापन, पॉज़ और छोड़े गए हिस्से नहीं गिने जाते। दिल से चैनल चालू करने पर वीडियो अब भी तुरंत लाइक होता है।"
+  },
+  "timer_now": {
+    "message": "तुरंत"
+  },
+  "timer_30s": {
+    "message": "30 सेकंड बाद"
+  },
+  "timer_1m": {
+    "message": "1 मिनट बाद"
+  },
+  "timer_5m": {
+    "message": "5 मिनट बाद"
+  },
+  "timer_half": {
+    "message": "आधा वीडियो देखने पर"
+  },
+  "timer_most": {
+    "message": "अंत के करीब"
+  },
+  "settings_shorts_label": {
+    "message": "Shorts भी लाइक करें"
+  },
+  "settings_shorts_hint": {
+    "message": "आपके चैनलों के Shorts भी खोलने पर या स्क्रोल करके उन तक पहुँचने पर लाइक होते हैं।"
+  },
+  "settings_live_label": {
+    "message": "लाइव स्ट्रीम छोड़ें"
+  },
+  "settings_live_hint": {
+    "message": "स्ट्रीम और प्रीमियर लाइव रहने के दौरान लाइक नहीं होते।"
+  },
+  "settings_length_label": {
+    "message": "छोटे वीडियो छोड़ें"
+  },
+  "settings_length_hint": {
+    "message": "इसका Shorts पर असर नहीं पड़ता, उनका अलग स्विच है।"
+  },
+  "length_any": {
+    "message": "न छोड़ें"
+  },
+  "length_1m": {
+    "message": "1 मिनट से छोटे"
+  },
+  "length_3m": {
+    "message": "3 मिनट से छोटे"
+  },
+  "length_10m": {
+    "message": "10 मिनट से छोटे"
+  },
+  "settings_pause_label": {
+    "message": "अपने-आप लाइक रोकें"
+  },
+  "settings_pause_hint": {
+    "message": "रोके जाने के दौरान कुछ भी अपने-आप लाइक नहीं होता। आपके चैनल सूची में बने रहते हैं।"
+  },
+  "pause_off": {
+    "message": "रोका नहीं गया"
+  },
+  "pause_hour": {
+    "message": "1 घंटे के लिए"
+  },
+  "pause_day": {
+    "message": "24 घंटे के लिए"
+  },
+  "pause_forever": {
+    "message": "जब तक मैं फिर शुरू न करूँ"
+  },
+  "paused": {
+    "message": "अपने-आप लाइक रुका हुआ है।"
+  },
+  "paused_until": {
+    "message": "अपने-आप लाइक इस समय तक रुका है: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "resume": {
+    "message": "फिर शुरू करें"
+  },
+  "search_channels": {
+    "message": "चैनल खोजें"
+  },
+  "search_history": {
+    "message": "इतिहास में खोजें"
+  },
+  "no_matches": {
+    "message": "कुछ नहीं मिला।"
+  },
+  "add_subscriptions": {
+    "message": "मेरे सब्सक्रिप्शन से जोड़ें"
+  },
+  "bulk_open": {
+    "message": "अपने-आप लाइक के लिए चैनल चुनें"
+  },
+  "bulk_title": {
+    "message": "अपने सब्सक्रिप्शन के लिए अपने-आप लाइक"
+  },
+  "bulk_hint": {
+    "message": "उन चैनलों पर निशान लगाएँ जिनके वीडियो खोलने पर लाइक होने चाहिए, फिर सेव करें।"
+  },
+  "bulk_bell": {
+    "message": "\"सभी\" पर घंटी वाले चुनें ($N$)",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_all": {
+    "message": "सभी चुनें"
+  },
+  "bulk_none": {
+    "message": "सभी से निशान हटाएँ"
+  },
+  "bulk_selected": {
+    "message": "$N$ चुने गए",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_save": {
+    "message": "सेव करें"
+  },
+  "bulk_close": {
+    "message": "बंद करें"
+  },
+  "bulk_saved": {
+    "message": "सेव हो गया: $ADDED$ जोड़े गए, $REMOVED$ हटाए गए।",
+    "placeholders": {
+      "added": { "content": "$1" },
+      "removed": { "content": "$2" }
+    }
+  },
+  "bulk_failed": {
+    "message": "सेव नहीं हो सका: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "settings_bell_label": {
     "message": "\"सभी\" पर घंटी वाले चैनलों के लिए अपने-आप लाइक चालू करें"
   },

@@ -366,3 +366,103 @@ describe('popup: backup tab', () => {
     });
   }
 });
+
+describe('popup: search', () => {
+  const type = (document, id, value) => {
+    $(document, id).value = value;
+    $(document, id).dispatchEvent(new page.window.Event('input'));
+  };
+  const many = channels(...Array.from({ length: 12 }, (_, i) => [`/@c${i}`, `Channel ${i}`, i + 1]));
+
+  it('is only shown for long lists', async () => {
+    const { document } = open({ sync: channels(['/@a', 'A', 1]), local: videos(11) });
+    await waitUntil(() => rows(document, 'channels').length === 1 && rows(document, 'history').length, { message: 'rows' });
+    assert.equal($(document, 'channels-search').hidden, true);
+    assert.equal($(document, 'history-search').hidden, false);
+  });
+
+  it('finds channels by name or handle and says when there are none', async () => {
+    const { document } = open({ sync: many });
+    await waitUntil(() => rows(document, 'channels').length === 12, { message: 'rows' });
+    type(document, 'channels-search', ' CHANNEL 11');
+    await waitUntil(() => rows(document, 'channels').length === 1, { message: 'one' });
+    type(document, 'channels-search', '@c3');
+    await waitUntil(() => rowText(rows(document, 'channels')[0]) === 'Channel 3', { message: 'by handle' });
+    assert.equal($(document, 'channels-count').textContent, ' 12');
+    type(document, 'channels-search', 'zzz');
+    await waitUntil(() => !$(document, 'channels-none').hidden, { message: 'nothing found' });
+    assert.equal($(document, 'channels-empty').hidden, true);
+    assert.equal($(document, 'channels-search').hidden, false);
+  });
+
+  it('searches the whole history, not only the page shown', async () => {
+    const { document } = open({ local: videos(300) });
+    await waitUntil(() => rows(document, 'history').length, { message: 'rows' });
+    type(document, 'history-search', 'video 7');
+    await waitUntil(() => rowText(rows(document, 'history')[0]) === 'Video 79', { message: 'found' });
+    assert.equal($(document, 'show-more').textContent, 'Show 1 more'); // Video 7
+    $(document, 'show-more').click();
+    await waitUntil(() => rows(document, 'history').length === 11, { message: 'all found' });
+    assert.equal($(document, 'show-more').hidden, true);
+  });
+
+  it('opens the subscriptions page to add channels', async () => {
+    const { document, chrome } = open();
+    $(document, 'add-subscriptions').click();
+    assert.deepEqual(chrome.tabs.created.map(({ url }) => url), ['https://www.youtube.com/feed/channels#yt-auto-like']);
+  });
+});
+
+describe('popup: when to like and pausing', () => {
+  const change = (document, id, value) => {
+    const el = $(document, id);
+    if (el.type === 'checkbox') el.checked = value;
+    else el.value = value;
+    el.dispatchEvent(new page.window.Event('change'));
+  };
+  const saved = (chrome) => chrome.storage.sync.data.get('settings') || {};
+
+  it('shows and saves the settings', async () => {
+    const { document, chrome } = open({ sync: { settings: { likeAfter: '50%', likeShorts: false, minLength: 180, skipLive: true } } });
+    await waitUntil(() => $(document, 'setting-like-after').value === '50%', { message: 'shown' });
+    assert.equal($(document, 'setting-shorts').checked, false);
+    assert.equal($(document, 'setting-live').checked, true);
+    assert.equal($(document, 'setting-min-length').value, '180');
+
+    change(document, 'setting-like-after', '30');
+    await waitUntil(() => saved(chrome).likeAfter === '30', { message: 'timer' });
+    change(document, 'setting-min-length', '60');
+    await waitUntil(() => saved(chrome).minLength === 60, { message: 'length' });
+    change(document, 'setting-shorts', true);
+    await waitUntil(() => saved(chrome).likeShorts === true, { message: 'Shorts' });
+    change(document, 'setting-live', false);
+    await waitUntil(() => saved(chrome).skipLive === false, { message: 'live' });
+  });
+
+  it('pauses, says until when, and resumes', async () => {
+    const { document, chrome } = open();
+    await waitUntil(() => $(document, 'setting-like-after').value === '0', { message: 'shown' });
+    assert.equal($(document, 'paused').hidden, true);
+
+    change(document, 'setting-pause', '1');
+    await waitUntil(() => !$(document, 'paused').hidden, { message: 'banner' });
+    const left = saved(chrome).pausedUntil - Date.now();
+    assert.ok(left > 59 * 60000 && left <= 60 * 60000);
+    assert.match($(document, 'paused-text').textContent, /^Auto-like is paused until .+\.$/);
+    assert.equal($(document, 'setting-pause').value, '1');
+
+    change(document, 'setting-pause', 'forever');
+    await waitUntil(() => $(document, 'paused-text').textContent === 'Auto-like is paused.', { message: 'forever' });
+
+    $(document, 'resume').click();
+    await waitUntil(() => $(document, 'paused').hidden, { message: 'resumed' });
+    assert.equal(saved(chrome).pausedUntil, 0);
+    assert.equal($(document, 'setting-pause').value, '');
+  });
+
+  it('shows no banner for a pause that is over', async () => {
+    const { document } = open({ sync: { settings: { pausedUntil: 5, likeAfter: '30' } } });
+    await waitUntil(() => $(document, 'setting-like-after').value === '30', { message: 'shown' });
+    assert.equal($(document, 'paused').hidden, true);
+  });
+});

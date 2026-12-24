@@ -9,6 +9,12 @@ This extension likes YouTube videos for you from the channels you choose. Click 
 - **Heart segment:** a heart with a play triangle, joined to the left of YouTube's like/dislike pill, toggles auto-like for the channel. It's an outline when off and a solid gold heart when on. Turning it on also likes the current video.
 - **Channel pages:** an "Auto-like" button next to Subscribe does the same for the channel you're viewing (it reads "Auto-liking" with a gold ring when on).
 - A gold ring around the like pill shows the channel is auto-liked.
+- **When to like:** right away (the default), after 30 seconds, 1 minute or 5 minutes, after half the video, or near the end. Only playing time counts, not ads, pauses or skipped parts. Turning a channel on with the heart, or setting its bell to "All", still likes the video right away.
+- **Shorts** from your channels are liked too. There is no heart on Shorts; turn channels on from a video, the channel page or your subscriptions. Can be turned off in **Settings**.
+- **Add from subscriptions:** the button in the popup's **Channels** tab opens YouTube's list of your subscriptions with a checklist, to turn many channels on or off at once, including all with the bell on "All".
+- **Skip** live streams, or videos under 1, 3 or 10 minutes.
+- **Pause** for an hour, 24 hours or until you resume.
+- **Search** in the Channels and History tabs, shown once there are more than 10 entries.
 - **History:** every video the extension likes is recorded (title, channel, time). The like button is gold for any video in the history, including when you come back to it later. Videos you liked yourself keep YouTube's normal look.
 - If you unlike an auto-liked video, the extension remembers and won't like it again.
 - The toolbar popup has four tabs: **Channels** (remove channels), **History** (open, remove or clear liked videos), **Backup** and **Settings**.
@@ -25,7 +31,8 @@ This extension likes YouTube videos for you from the channels you choose. Click 
 The content scripts run only on `https://www.youtube.com/*` pages.
 
 ## Limitations
-- Channels are identified by their URL (usually the `@handle`). If a channel changes its handle, turn auto-like on again.
+- Channels are saved by their URL (usually the `@handle`) together with YouTube's permanent channel ID, so auto-like stays on when a handle changes. Channels saved by an older version get their ID the next time you open one of their videos or their page; if the handle changes before that, turn auto-like on again.
+- For live streams, "half the video" and "near the end" mean one minute of watching, as they have no length.
 - On videos with several channels (collaborations), the video is liked if any of them is on. The heart controls the channel that's on, or the video's own channel if none is; hover it to see which. The bell is ignored on these videos.
 - The bell's state is read by comparing its label with the labels in YouTube's own page data, so it works in every language. If YouTube changes that data, the bell only works with YouTube in English until `collaborators.js` is updated. The heart doesn't depend on it.
 - YouTube changes its markup from time to time; if auto-liking stops working, the selectors in `content.js` and `toggle.js` may need updating. The joined-pill look relies on YouTube's current pill shape; if YouTube restyles it, the seam may look off while everything keeps working.
@@ -59,8 +66,9 @@ The extension is free and has no ads. If it's useful to you, you can support it 
 - `storage.js`: Saved channels and settings (`chrome.storage.sync`), history and install ID (`chrome.storage.local`), and export/import, shared by the content scripts and the popup.
 - `toggle.js`: The heart segment joined to YouTube's like pill (with the gold ring shown while a channel is on), and the "Auto-like" button next to Subscribe on channel pages.
 - `tutorial.js`: The first-run tutorial overlay.
-- `collaborators.js`: Runs in the page's own JS world and reads the list of channels on videos with several collaborators, which YouTube doesn't put in links, and the state of the notification bell in any language.
+- `collaborators.js`: Runs in the page's own JS world and reads the list of channels on videos with several collaborators, which YouTube doesn't put in links, the state of the notification bell in any language, the player's video details (length, live), permanent channel IDs, and the list on the subscriptions page.
 - `content.js`: Main content script. Listens for YouTube's `yt-navigate-finish` event, identifies the current video's channel, adds the toggle, likes the video if the channel is on (or, with the bell setting on, if the bell is set to "All"), and colors the like button.
+- `bulk.js`: The checklist on YouTube's subscriptions page (`/feed/channels`).
 - `popup.html` / `popup.js`: Toolbar popup with the channel list, history and backup. Importing opens the same page in a tab (`popup.html?full=1&tab=backup`), because the file picker would close the popup.
 
 ### Tests
@@ -70,7 +78,8 @@ npm install
 npm test
 ```
 - `test/storage.test.js`: channels, settings, history, install ID, and export/import (validation, merge, replace, round trip).
-- `test/content.test.js`: the liking logic on a fake watch page: which videos get liked, the history and gold state, turning channels on/off, SPA navigation, the bell option and the channel page.
+- `test/content.test.js`: the liking logic on a fake watch page: which videos get liked, the history and gold state, turning channels on/off, the timer, Shorts, skipping and pausing, SPA navigation, the bell option and the channel page.
+- `test/bulk.test.js`: the checklist on the subscriptions page.
 - `test/toggle.test.js`, `test/tutorial.test.js`, `test/popup.test.js`: the heart and channel-page buttons, the first-run tutorial, and the popup's tabs, paging and backup.
 - `test/helpers/`: an in-memory fake of `chrome.storage`, and a loader that runs the extension's files in jsdom the way Chrome runs content scripts.
 

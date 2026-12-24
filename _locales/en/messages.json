@@ -177,6 +177,148 @@
   "copied": {
     "message": "Copied"
   },
+  "settings_timer_label": {
+    "message": "When to like"
+  },
+  "settings_timer_hint": {
+    "message": "How much of a video to watch before it's liked. Ads, pauses and skipped parts don't count. Turning a channel on with the heart still likes the video right away."
+  },
+  "timer_now": {
+    "message": "Right away"
+  },
+  "timer_30s": {
+    "message": "After 30 seconds"
+  },
+  "timer_1m": {
+    "message": "After 1 minute"
+  },
+  "timer_5m": {
+    "message": "After 5 minutes"
+  },
+  "timer_half": {
+    "message": "After half the video"
+  },
+  "timer_most": {
+    "message": "Near the end"
+  },
+  "settings_shorts_label": {
+    "message": "Like Shorts too"
+  },
+  "settings_shorts_hint": {
+    "message": "Shorts from your channels are liked as well when you open them or scroll to them."
+  },
+  "settings_live_label": {
+    "message": "Skip live streams"
+  },
+  "settings_live_hint": {
+    "message": "Streams and premieres aren't liked while they're live."
+  },
+  "settings_length_label": {
+    "message": "Skip short videos"
+  },
+  "settings_length_hint": {
+    "message": "Doesn't affect Shorts, which have their own switch."
+  },
+  "length_any": {
+    "message": "Don't skip"
+  },
+  "length_1m": {
+    "message": "Under 1 minute"
+  },
+  "length_3m": {
+    "message": "Under 3 minutes"
+  },
+  "length_10m": {
+    "message": "Under 10 minutes"
+  },
+  "settings_pause_label": {
+    "message": "Pause auto-like"
+  },
+  "settings_pause_hint": {
+    "message": "Nothing is liked automatically while it's paused. Your channels stay in the list."
+  },
+  "pause_off": {
+    "message": "Not paused"
+  },
+  "pause_hour": {
+    "message": "For 1 hour"
+  },
+  "pause_day": {
+    "message": "For 24 hours"
+  },
+  "pause_forever": {
+    "message": "Until I resume"
+  },
+  "paused": {
+    "message": "Auto-like is paused."
+  },
+  "paused_until": {
+    "message": "Auto-like is paused until $TIME$.",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "resume": {
+    "message": "Resume"
+  },
+  "search_channels": {
+    "message": "Search channels"
+  },
+  "search_history": {
+    "message": "Search history"
+  },
+  "no_matches": {
+    "message": "Nothing found."
+  },
+  "add_subscriptions": {
+    "message": "Add from my subscriptions"
+  },
+  "bulk_open": {
+    "message": "Choose channels to auto-like"
+  },
+  "bulk_title": {
+    "message": "Auto-like your subscriptions"
+  },
+  "bulk_hint": {
+    "message": "Tick the channels whose videos you want liked when you open them, then save."
+  },
+  "bulk_bell": {
+    "message": "Tick bell on All ($N$)",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_all": {
+    "message": "Tick all"
+  },
+  "bulk_none": {
+    "message": "Untick all"
+  },
+  "bulk_selected": {
+    "message": "$N$ selected",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_save": {
+    "message": "Save"
+  },
+  "bulk_close": {
+    "message": "Close"
+  },
+  "bulk_saved": {
+    "message": "Saved: $ADDED$ added, $REMOVED$ removed.",
+    "placeholders": {
+      "added": { "content": "$1" },
+      "removed": { "content": "$2" }
+    }
+  },
+  "bulk_failed": {
+    "message": "Couldn't save: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "settings_bell_label": {
     "message": "Turn on auto-like for channels with the bell on \"All\""
   },

@@ -177,6 +177,148 @@
   "copied": {
     "message": "コピーしました"
   },
+  "settings_timer_label": {
+    "message": "高評価するタイミング"
+  },
+  "settings_timer_hint": {
+    "message": "動画をどのくらい見てから高評価するかを選べます。広告、一時停止、スキップした部分は数えません。ハートでチャンネルをオンにしたときは、これまでどおりすぐに高評価します。"
+  },
+  "timer_now": {
+    "message": "すぐに"
+  },
+  "timer_30s": {
+    "message": "30秒後"
+  },
+  "timer_1m": {
+    "message": "1分後"
+  },
+  "timer_5m": {
+    "message": "5分後"
+  },
+  "timer_half": {
+    "message": "動画の半分を見た後"
+  },
+  "timer_most": {
+    "message": "終わり近く"
+  },
+  "settings_shorts_label": {
+    "message": "ショートも高評価する"
+  },
+  "settings_shorts_hint": {
+    "message": "登録したチャンネルのショートも、開いたときやスクロールで表示したときに高評価します。"
+  },
+  "settings_live_label": {
+    "message": "ライブ配信をスキップ"
+  },
+  "settings_live_hint": {
+    "message": "配信中のライブやプレミア公開は高評価しません。"
+  },
+  "settings_length_label": {
+    "message": "短い動画をスキップ"
+  },
+  "settings_length_hint": {
+    "message": "ショートには影響しません。ショートには専用のスイッチがあります。"
+  },
+  "length_any": {
+    "message": "スキップしない"
+  },
+  "length_1m": {
+    "message": "1分未満"
+  },
+  "length_3m": {
+    "message": "3分未満"
+  },
+  "length_10m": {
+    "message": "10分未満"
+  },
+  "settings_pause_label": {
+    "message": "自動高評価を一時停止"
+  },
+  "settings_pause_hint": {
+    "message": "一時停止中は自動で高評価しません。チャンネルはリストに残ります。"
+  },
+  "pause_off": {
+    "message": "一時停止しない"
+  },
+  "pause_hour": {
+    "message": "1時間"
+  },
+  "pause_day": {
+    "message": "24時間"
+  },
+  "pause_forever": {
+    "message": "再開するまで"
+  },
+  "paused": {
+    "message": "自動高評価は一時停止中です。"
+  },
+  "paused_until": {
+    "message": "自動高評価は$TIME$まで一時停止中です。",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "resume": {
+    "message": "再開"
+  },
+  "search_channels": {
+    "message": "チャンネルを検索"
+  },
+  "search_history": {
+    "message": "履歴を検索"
+  },
+  "no_matches": {
+    "message": "見つかりませんでした。"
+  },
+  "add_subscriptions": {
+    "message": "登録チャンネルから追加"
+  },
+  "bulk_open": {
+    "message": "自動高評価するチャンネルを選ぶ"
+  },
+  "bulk_title": {
+    "message": "登録チャンネルの自動高評価"
+  },
+  "bulk_hint": {
+    "message": "開いたときに動画を高評価したいチャンネルにチェックを入れて保存してください。"
+  },
+  "bulk_bell": {
+    "message": "ベルが「すべて」のチャンネルを選択($N$)",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_all": {
+    "message": "すべて選択"
+  },
+  "bulk_none": {
+    "message": "すべて解除"
+  },
+  "bulk_selected": {
+    "message": "$N$件を選択中",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_save": {
+    "message": "保存"
+  },
+  "bulk_close": {
+    "message": "閉じる"
+  },
+  "bulk_saved": {
+    "message": "保存しました:$ADDED$件を追加、$REMOVED$件を削除。",
+    "placeholders": {
+      "added": { "content": "$1" },
+      "removed": { "content": "$2" }
+    }
+  },
+  "bulk_failed": {
+    "message": "保存できませんでした:$ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "settings_bell_label": {
     "message": "通知ベルが\"すべて\"のチャンネルで自動高評価をオンにする"
   },

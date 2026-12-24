@@ -177,6 +177,148 @@
   "copied": {
     "message": "Copiat"
   },
+  "settings_timer_label": {
+    "message": "Când se dă like"
+  },
+  "settings_timer_hint": {
+    "message": "Cât trebuie să vezi dintr-un videoclip înainte să primească like. Reclamele, pauzele și părțile sărite nu se numără. Când activezi un canal cu inima, videoclipul primește în continuare like imediat."
+  },
+  "timer_now": {
+    "message": "Imediat"
+  },
+  "timer_30s": {
+    "message": "După 30 de secunde"
+  },
+  "timer_1m": {
+    "message": "După 1 minut"
+  },
+  "timer_5m": {
+    "message": "După 5 minute"
+  },
+  "timer_half": {
+    "message": "După jumătate din videoclip"
+  },
+  "timer_most": {
+    "message": "Aproape de final"
+  },
+  "settings_shorts_label": {
+    "message": "Dă like și la Shorts"
+  },
+  "settings_shorts_hint": {
+    "message": "Și Shorts-urile de pe canalele tale primesc like când le deschizi sau ajungi la ele derulând."
+  },
+  "settings_live_label": {
+    "message": "Omite transmisiunile live"
+  },
+  "settings_live_hint": {
+    "message": "Transmisiunile și premierele nu primesc like cât timp sunt live."
+  },
+  "settings_length_label": {
+    "message": "Omite videoclipurile scurte"
+  },
+  "settings_length_hint": {
+    "message": "Nu afectează Shorts, care au propriul comutator."
+  },
+  "length_any": {
+    "message": "Nu omite"
+  },
+  "length_1m": {
+    "message": "Sub 1 minut"
+  },
+  "length_3m": {
+    "message": "Sub 3 minute"
+  },
+  "length_10m": {
+    "message": "Sub 10 minute"
+  },
+  "settings_pause_label": {
+    "message": "Pune auto-like pe pauză"
+  },
+  "settings_pause_hint": {
+    "message": "Nu se dă niciun like automat în timpul pauzei. Canalele tale rămân în listă."
+  },
+  "pause_off": {
+    "message": "Fără pauză"
+  },
+  "pause_hour": {
+    "message": "Timp de 1 oră"
+  },
+  "pause_day": {
+    "message": "Timp de 24 de ore"
+  },
+  "pause_forever": {
+    "message": "Până îl reiau eu"
+  },
+  "paused": {
+    "message": "Auto-like este pe pauză."
+  },
+  "paused_until": {
+    "message": "Auto-like este pe pauză până la: $TIME$.",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "resume": {
+    "message": "Reia"
+  },
+  "search_channels": {
+    "message": "Caută canale"
+  },
+  "search_history": {
+    "message": "Caută în istoric"
+  },
+  "no_matches": {
+    "message": "Nu s-a găsit nimic."
+  },
+  "add_subscriptions": {
+    "message": "Adaugă din abonamentele mele"
+  },
+  "bulk_open": {
+    "message": "Alege canale pentru auto-like"
+  },
+  "bulk_title": {
+    "message": "Auto-like pentru abonamentele tale"
+  },
+  "bulk_hint": {
+    "message": "Bifează canalele ale căror videoclipuri vrei să primească like când le deschizi, apoi salvează."
+  },
+  "bulk_bell": {
+    "message": "Bifează-le pe cele cu clopoțelul pe Toate ($N$)",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_all": {
+    "message": "Bifează tot"
+  },
+  "bulk_none": {
+    "message": "Debifează tot"
+  },
+  "bulk_selected": {
+    "message": "Selectate: $N$",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_save": {
+    "message": "Salvează"
+  },
+  "bulk_close": {
+    "message": "Închide"
+  },
+  "bulk_saved": {
+    "message": "Salvat: $ADDED$ adăugate, $REMOVED$ eliminate.",
+    "placeholders": {
+      "added": { "content": "$1" },
+      "removed": { "content": "$2" }
+    }
+  },
+  "bulk_failed": {
+    "message": "Nu s-a putut salva: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "settings_bell_label": {
     "message": "Activează auto-like pentru canalele cu clopoțelul pe „Toate”"
   },

@@ -15,6 +15,10 @@
     document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
       el.setAttribute('aria-label', chrome.i18n.getMessage(el.dataset.i18nAriaLabel));
     });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.placeholder = chrome.i18n.getMessage(el.dataset.i18nPlaceholder);
+      el.setAttribute('aria-label', el.placeholder);
+    });
     document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
       el.alt = chrome.i18n.getMessage(el.dataset.i18nAlt);
     });
@@ -92,10 +96,23 @@
     return chrome.i18n.getMessage('just_now');
   }
 
-  function showList(listId, emptyId, items) {
-    $(listId).replaceChildren(...items);
-    $(listId).hidden = items.length === 0;
-    $(emptyId).hidden = items.length !== 0;
+  // total: how many there are without the search.
+  function showList(name, items, total) {
+    $(name).replaceChildren(...items);
+    $(name).hidden = items.length === 0;
+    $(`${name}-empty`).hidden = total !== 0;
+    $(`${name}-none`).hidden = total === 0 || items.length !== 0;
+    // Short lists don't need a search, but never hide one that's in use.
+    $(`${name}-search`).hidden = total <= SEARCH_FROM && !$(`${name}-search`).value;
+  }
+
+  const SEARCH_FROM = 10; // entries
+
+  // Entries where any of the texts contains what's in the search box.
+  function search(name, entries, texts) {
+    const query = $(`${name}-search`).value.trim().toLowerCase();
+    if (!query) return entries;
+    return entries.filter((entry) => texts(entry).some((text) => (text || '').toLowerCase().includes(query)));
   }
 
   const countText = (n) => (n ? ` ${n}` : '');
@@ -104,7 +121,7 @@
 
   async function renderChannels() {
     const channels = await ytAutoLikeStorage.listChannels();
-    showList('channels', 'channels-empty', channels.map((channel) => {
+    showList('channels', search('channels', channels, ({ name, id }) => [name, id]).map((channel) => {
       const name = channel.name || channel.id;
       const handle = channel.id.startsWith('/@') ? channel.id.slice(1) : '';
       const sub = [
@@ -117,11 +134,17 @@
         sub,
         chrome.i18n.getMessage('stop_auto_liking', name),
         // The user's choice: the bell won't turn it back on.
-        () => ytAutoLikeStorage.disableChannel(channel.id, { optOut: true })
+        () => ytAutoLikeStorage.disableChannel(channel.id, { optOut: true, cid: channel.cid })
       );
-    }));
+    }), channels.length);
     $('channels-count').textContent = countText(channels.length);
   }
+
+  $('channels-search').addEventListener('input', renderChannels);
+
+  $('add-subscriptions').addEventListener('click', () => {
+    chrome.tabs.create({ url: 'https://www.youtube.com/feed/channels#yt-auto-like' }); // see bulk.js
+  });
 
   // ---- History --------------------------------------------------------------
 
@@ -133,24 +156,30 @@
 
   async function renderHistory() {
     const videos = await ytAutoLikeStorage.listLikedVideos();
-    const visible = videos.slice(0, historyShown);
-    showList('history', 'history-empty', visible.map((video) => item(
+    const found = search('history', videos, ({ title, channelName }) => [title, channelName]);
+    const visible = found.slice(0, historyShown);
+    showList('history', visible.map((video) => item(
       video.title || video.id,
       `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`,
       `${video.channelName || video.channelId || ''} · ${ago(video.likedAt)}`,
       chrome.i18n.getMessage('remove_from_history'),
       () => ytAutoLikeStorage.removeLikedVideo(video.id)
-    )));
+    )), videos.length);
     $('history-count').textContent = countText(videos.length);
     $('history-footer').hidden = videos.length === 0;
 
-    const remaining = videos.length - visible.length;
+    const remaining = found.length - visible.length;
     $('show-more').hidden = remaining <= 0;
     $('show-more').textContent = chrome.i18n.getMessage('show_more', String(Math.min(PAGE_SIZE, remaining)));
 
     delete $('clear-history').dataset.confirm;
     $('clear-history').textContent = chrome.i18n.getMessage('clear_history');
   }
+
+  $('history-search').addEventListener('input', () => {
+    historyShown = PAGE_SIZE;
+    renderHistory();
+  });
 
   $('show-more').addEventListener('click', () => {
     historyShown += PAGE_SIZE;
@@ -168,20 +197,61 @@
 
   // ---- Settings -------------------------------------------------------------
 
+  const SWITCHES = {
+    'setting-bell': 'bellAutoLike', 'setting-shorts': 'likeShorts', 'setting-live': 'skipLive',
+  };
+
   async function renderSettings() {
     const settings = await ytAutoLikeStorage.getSettings();
-    $('setting-bell').checked = settings.bellAutoLike;
+    Object.entries(SWITCHES).forEach(([id, key]) => { $(id).checked = settings[key]; });
+    $('setting-like-after').value = settings.likeAfter;
+    $('setting-min-length').value = String(settings.minLength);
+    renderPause(settings.pausedUntil);
     $('setting-language').value = settings.language || '';
   }
 
-  $('setting-bell').addEventListener('change', async () => {
-    const input = $('setting-bell');
+  // Saves a setting; if that fails, shows the real state again.
+  async function saveSettings(patch) {
     try {
-      await ytAutoLikeStorage.updateSettings({ bellAutoLike: input.checked });
+      await ytAutoLikeStorage.updateSettings(patch);
     } catch (e) {
-      input.checked = !input.checked; // not saved: show the real state
+      await renderSettings();
     }
+  }
+
+  Object.entries(SWITCHES).forEach(([id, key]) => {
+    $(id).addEventListener('change', () => saveSettings({ [key]: $(id).checked }));
   });
+  $('setting-like-after').addEventListener('change', () => saveSettings({ likeAfter: $('setting-like-after').value }));
+  $('setting-min-length').addEventListener('change', () => saveSettings({ minLength: Number($('setting-min-length').value) }));
+
+  // Paused until a time, or until resumed (FOREVER: the latest date there is).
+  const FOREVER = 8.64e15;
+  const HOUR = 60 * 60 * 1000;
+
+  function renderPause(until) {
+    const paused = until > Date.now();
+    $('paused').hidden = !paused;
+    if (!paused) {
+      $('setting-pause').value = '';
+      return;
+    }
+    // How long was chosen isn't saved, only when it ends.
+    $('setting-pause').value = until >= FOREVER ? 'forever' : until - Date.now() > HOUR ? '24' : '1';
+    const time = new Date(Math.min(until, FOREVER)).toLocaleString(ytAutoLikeI18n.locale(), {
+      weekday: 'short', hour: 'numeric', minute: '2-digit',
+    });
+    $('paused-text').textContent = until >= FOREVER
+      ? chrome.i18n.getMessage('paused')
+      : chrome.i18n.getMessage('paused_until', time);
+  }
+
+  $('setting-pause').addEventListener('change', () => {
+    const { value } = $('setting-pause');
+    const until = value === 'forever' ? FOREVER : value ? Date.now() + Number(value) * HOUR : 0;
+    saveSettings({ pausedUntil: until });
+  });
+  $('resume').addEventListener('click', () => saveSettings({ pausedUntil: 0 }));
 
   $('setting-language').addEventListener('change', async () => {
     try {

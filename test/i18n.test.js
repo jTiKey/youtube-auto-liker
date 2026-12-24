@@ -102,7 +102,7 @@ describe('i18n: popup', () => {
     select.value = 'ja';
     select.dispatchEvent(new page.window.Event('change'));
     await waitUntil(() => chrome.storage.sync.dump().settings.language === 'ja', { message: 'saved language' });
-    assert.deepEqual(chrome.storage.sync.dump().settings, { bellAutoLike: false, language: 'ja' });
+    assert.equal(chrome.storage.sync.dump().settings.bellAutoLike, false);
   });
 });
 

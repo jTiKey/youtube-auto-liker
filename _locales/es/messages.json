@@ -177,6 +177,148 @@
   "copied": {
     "message": "Copiado"
   },
+  "settings_timer_label": {
+    "message": "Cuándo dar me gusta"
+  },
+  "settings_timer_hint": {
+    "message": "Cuánto hay que ver de un video antes de que reciba me gusta. No cuentan los anuncios, las pausas ni las partes que saltas. Al activar un canal con el corazón, el video recibe me gusta al momento."
+  },
+  "timer_now": {
+    "message": "Al momento"
+  },
+  "timer_30s": {
+    "message": "Tras 30 segundos"
+  },
+  "timer_1m": {
+    "message": "Tras 1 minuto"
+  },
+  "timer_5m": {
+    "message": "Tras 5 minutos"
+  },
+  "timer_half": {
+    "message": "Tras la mitad del video"
+  },
+  "timer_most": {
+    "message": "Cerca del final"
+  },
+  "settings_shorts_label": {
+    "message": "Dar me gusta también a los Shorts"
+  },
+  "settings_shorts_hint": {
+    "message": "Los Shorts de tus canales también reciben me gusta cuando los abres o llegas a ellos al deslizar."
+  },
+  "settings_live_label": {
+    "message": "Omitir transmisiones en vivo"
+  },
+  "settings_live_hint": {
+    "message": "Las transmisiones y los estrenos no reciben me gusta mientras están en vivo."
+  },
+  "settings_length_label": {
+    "message": "Omitir videos cortos"
+  },
+  "settings_length_hint": {
+    "message": "No afecta a los Shorts, que tienen su propio interruptor."
+  },
+  "length_any": {
+    "message": "No omitir"
+  },
+  "length_1m": {
+    "message": "De menos de 1 minuto"
+  },
+  "length_3m": {
+    "message": "De menos de 3 minutos"
+  },
+  "length_10m": {
+    "message": "De menos de 10 minutos"
+  },
+  "settings_pause_label": {
+    "message": "Pausar el auto-like"
+  },
+  "settings_pause_hint": {
+    "message": "No se da ningún me gusta automático durante la pausa. Tus canales siguen en la lista."
+  },
+  "pause_off": {
+    "message": "Sin pausa"
+  },
+  "pause_hour": {
+    "message": "Durante 1 hora"
+  },
+  "pause_day": {
+    "message": "Durante 24 horas"
+  },
+  "pause_forever": {
+    "message": "Hasta que lo reanude"
+  },
+  "paused": {
+    "message": "El auto-like está en pausa."
+  },
+  "paused_until": {
+    "message": "El auto-like está en pausa hasta: $TIME$.",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "resume": {
+    "message": "Reanudar"
+  },
+  "search_channels": {
+    "message": "Buscar canales"
+  },
+  "search_history": {
+    "message": "Buscar en el historial"
+  },
+  "no_matches": {
+    "message": "No se encontró nada."
+  },
+  "add_subscriptions": {
+    "message": "Añadir desde mis suscripciones"
+  },
+  "bulk_open": {
+    "message": "Elegir canales para el auto-like"
+  },
+  "bulk_title": {
+    "message": "Auto-like para tus suscripciones"
+  },
+  "bulk_hint": {
+    "message": "Marca los canales cuyos videos quieres que reciban me gusta al abrirlos y guarda."
+  },
+  "bulk_bell": {
+    "message": "Marcar los de campana en Todas ($N$)",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_all": {
+    "message": "Marcar todos"
+  },
+  "bulk_none": {
+    "message": "Desmarcar todos"
+  },
+  "bulk_selected": {
+    "message": "Seleccionados: $N$",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_save": {
+    "message": "Guardar"
+  },
+  "bulk_close": {
+    "message": "Cerrar"
+  },
+  "bulk_saved": {
+    "message": "Guardado: $ADDED$ añadidos, $REMOVED$ eliminados.",
+    "placeholders": {
+      "added": { "content": "$1" },
+      "removed": { "content": "$2" }
+    }
+  },
+  "bulk_failed": {
+    "message": "No se pudo guardar: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "settings_bell_label": {
     "message": "Activar el auto-like en canales con la campana en \"Todas\""
   },

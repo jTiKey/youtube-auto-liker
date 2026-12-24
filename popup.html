@@ -46,6 +46,15 @@
       width: 32px; height: 32px; border-radius: 50%; font-size: 18px; line-height: 1; }
     li button:hover { background: var(--hover); color: var(--fg); }
 
+    .search { box-sizing: border-box; display: block; width: calc(100% - 32px); height: 32px; margin: 10px 16px 2px;
+      padding: 0 12px; border: 1px solid var(--line); border-radius: 16px; background: transparent; color: var(--fg);
+      font: 13px Roboto, Arial, sans-serif; }
+    .search[hidden] { display: none; }
+    .search:focus-visible { outline: 2px solid var(--gold); outline-offset: -1px; }
+    .paused { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--hover); font-size: 13px; }
+    .paused[hidden] { display: none; }
+    .paused span { flex: 1; }
+
     .empty { padding: 16px; color: var(--muted); }
     .empty b { color: var(--fg); font-weight: 500; }
     footer { display: flex; justify-content: space-between; padding: 4px 12px 10px;
@@ -81,7 +90,7 @@
     .setting .label { display: block; font-weight: 500; }
     .setting .hint { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
     .setting .hint b { color: var(--fg); font-weight: 500; }
-    .setting select { flex: none; border: 0; border-radius: 16px; padding: 5px 8px; cursor: pointer;
+    .setting select { flex: none; max-width: 140px; border: 0; border-radius: 16px; padding: 5px 8px; cursor: pointer;
       font: 13px Roboto, Arial, sans-serif; background: var(--hover); color: var(--fg); }
     /* Solid, because Chrome draws the see-through colour above over white in the open list. */
     .setting option { background: var(--bg); color: var(--fg); }
@@ -119,21 +128,35 @@
     <button role="tab" id="tab-settings" aria-selected="false" data-i18n="tab_settings">Settings</button>
   </nav>
 
+  <div class="paused" id="paused" hidden>
+    <span id="paused-text"></span>
+    <button type="button" class="action small" id="resume" data-i18n="resume">Resume</button>
+  </div>
+
   <section id="panel-channels" role="tabpanel">
+    <input type="search" class="search" id="channels-search" placeholder="Search channels"
+      data-i18n-placeholder="search_channels" hidden>
     <ul id="channels" hidden></ul>
     <div class="empty" id="channels-empty" data-i18n="channels_empty" hidden>
       No channels yet. Open a YouTube video and click the <b>heart</b> on the
       left of the like button. That channel's videos will be liked whenever you
       open them.
     </div>
+    <div class="empty" id="channels-none" data-i18n="no_matches" hidden>Nothing found.</div>
+    <footer>
+      <button type="button" id="add-subscriptions" data-i18n="add_subscriptions">Add from my subscriptions</button>
+    </footer>
   </section>
 
   <section id="panel-history" role="tabpanel" hidden>
+    <input type="search" class="search" id="history-search" placeholder="Search history"
+      data-i18n-placeholder="search_history" hidden>
     <ul id="history" hidden></ul>
     <div class="empty" id="history-empty" data-i18n="history_empty" hidden>
       Videos the extension likes for you will show up here. A video is only
       liked when you open it on YouTube.
     </div>
+    <div class="empty" id="history-none" data-i18n="no_matches" hidden>Nothing found.</div>
     <footer id="history-footer" hidden>
       <button type="button" id="show-more" hidden></button>
       <button type="button" id="clear-history" data-i18n="clear_history">Clear history</button>
@@ -165,6 +188,27 @@
 
   <section id="panel-settings" role="tabpanel" hidden>
     <div class="settings">
+      <div class="setting">
+        <span class="text">
+          <span class="label" data-i18n="settings_timer_label">When to like</span>
+          <span class="hint" data-i18n="settings_timer_hint">How much of a video to watch before it's liked. Ads, pauses and skipped parts don't count. Turning a channel on with the heart still likes the video right away.</span>
+        </span>
+        <select id="setting-like-after" aria-label="When to like" data-i18n-aria-label="settings_timer_label">
+          <option value="0" data-i18n="timer_now">Right away</option>
+          <option value="30" data-i18n="timer_30s">After 30 seconds</option>
+          <option value="60" data-i18n="timer_1m">After 1 minute</option>
+          <option value="300" data-i18n="timer_5m">After 5 minutes</option>
+          <option value="50%" data-i18n="timer_half">After half the video</option>
+          <option value="90%" data-i18n="timer_most">Near the end</option>
+        </select>
+      </div>
+      <label class="setting">
+        <span class="text">
+          <span class="label" data-i18n="settings_shorts_label">Like Shorts too</span>
+          <span class="hint" data-i18n="settings_shorts_hint">Shorts from your channels are liked as well when you open them or scroll to them.</span>
+        </span>
+        <input type="checkbox" id="setting-shorts" class="switch" role="switch">
+      </label>
       <label class="setting">
         <span class="text">
           <span class="label" data-i18n="settings_bell_label">Turn on auto-like for channels with the bell on "All"</span>
@@ -175,6 +219,37 @@
         </span>
         <input type="checkbox" id="setting-bell" class="switch" role="switch">
       </label>
+      <label class="setting">
+        <span class="text">
+          <span class="label" data-i18n="settings_live_label">Skip live streams</span>
+          <span class="hint" data-i18n="settings_live_hint">Streams and premieres aren't liked while they're live.</span>
+        </span>
+        <input type="checkbox" id="setting-live" class="switch" role="switch">
+      </label>
+      <div class="setting">
+        <span class="text">
+          <span class="label" data-i18n="settings_length_label">Skip short videos</span>
+          <span class="hint" data-i18n="settings_length_hint">Doesn't affect Shorts, which have their own switch.</span>
+        </span>
+        <select id="setting-min-length" aria-label="Skip short videos" data-i18n-aria-label="settings_length_label">
+          <option value="0" data-i18n="length_any">Don't skip</option>
+          <option value="60" data-i18n="length_1m">Under 1 minute</option>
+          <option value="180" data-i18n="length_3m">Under 3 minutes</option>
+          <option value="600" data-i18n="length_10m">Under 10 minutes</option>
+        </select>
+      </div>
+      <div class="setting">
+        <span class="text">
+          <span class="label" data-i18n="settings_pause_label">Pause auto-like</span>
+          <span class="hint" data-i18n="settings_pause_hint">Nothing is liked automatically while it's paused. Your channels stay in the list.</span>
+        </span>
+        <select id="setting-pause" aria-label="Pause auto-like" data-i18n-aria-label="settings_pause_label">
+          <option value="" data-i18n="pause_off">Not paused</option>
+          <option value="1" data-i18n="pause_hour">For 1 hour</option>
+          <option value="24" data-i18n="pause_day">For 24 hours</option>
+          <option value="forever" data-i18n="pause_forever">Until I resume</option>
+        </select>
+      </div>
       <div class="setting">
         <span class="text">
           <span class="label" data-i18n="settings_language_label">Language</span>

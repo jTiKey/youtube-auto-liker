@@ -1,11 +1,13 @@
 // Shared storage helpers (content scripts and popup).
 //
 // chrome.storage.sync, so the list follows the user's Chrome profile:
-//   "channel:<channel path>" -> { name, addedAt, source? }   one key per channel;
-//                               source "bell" if the bell setting turned it on
-//   "bellOff:<channel path>" -> { at }   the user turned auto-like off for this
-//                               channel, so the bell won't turn it back on
-//   "settings"               -> { bellAutoLike, language }
+//   "channel:<channel path>" -> { name, addedAt, source?, cid? }   one key per
+//                               channel; source "bell" if the bell setting
+//                               turned it on; cid is YouTube's permanent
+//                               "UC…" ID, to recognise a renamed channel
+//   "bellOff:<channel path>" -> { at, cid? }   the user turned auto-like off for
+//                               this channel, so the bell won't turn it back on
+//   "settings"               -> see DEFAULT_SETTINGS
 // One key per channel keeps each item small (sync allows 8 KB per item,
 // 512 items in total).
 //
@@ -24,6 +26,15 @@ const ytAutoLikeStorage = (() => {
     bellAutoLike: true,
     // Interface language, a _locales folder name; '' follows the browser.
     language: '',
+    // How much of a video to watch before it's liked: seconds ("30") or a part
+    // of it ("50%"); "0" likes it right away.
+    likeAfter: '0',
+    likeShorts: true,
+    skipLive: false,
+    // Videos shorter than this many seconds aren't liked (Shorts excepted).
+    minLength: 0,
+    // Nothing is liked automatically until this time (ms); 0 when not paused.
+    pausedUntil: 0,
   };
 
   const VIDEO_PREFIX = 'video:';
@@ -49,30 +60,82 @@ const ytAutoLikeStorage = (() => {
     return !!(await getChannel(channelId));
   }
 
-  // { name, addedAt, source? } if auto-like is on for the channel, else null.
-  async function getChannel(channelId) {
+  // The permanent ID of a stored entry: saved with it, or part of its path.
+  const cidOf = (id, entry) => (entry && entry.cid) || (id.match(/^\/channel\/(UC[\w-]+)$/) || [])[1] || '';
+
+  // { name, addedAt, source?, cid? } if auto-like is on for the channel, else
+  // null. With cid (the channel's permanent ID), a channel saved under an
+  // earlier handle is found and moved to channelId, and a handle that now
+  // belongs to another channel doesn't count. learn: false only looks.
+  async function getChannel(channelId, cid, { learn = true } = {}) {
     const key = keyFor(channelId);
-    return (await get(key))[key] || null;
+    // Older versions saved letters like é or あ percent-encoded.
+    const oldKey = keyFor(encodeURI(channelId));
+    const stored = await get([key, oldKey]);
+    const entry = stored[key] || stored[oldKey] || null;
+    if (entry && !stored[key] && learn) {
+      try {
+        await set({ [key]: entry });
+        await remove(oldKey);
+      } catch (e) { /* still on under the old spelling */ }
+    }
+    if (!cid) return entry;
+    if (entry) {
+      const known = cidOf(channelId, entry);
+      if (known === cid) return entry;
+      if (!known) {
+        if (!learn) return entry;
+        const updated = { ...entry, cid };
+        await set({ [key]: updated }).catch(() => {}); // only a nicety: try again next time
+        return updated;
+      }
+    }
+    const renamed = (await listChannels()).find((c) => c.id !== channelId && cidOf(c.id, c) === cid);
+    if (!renamed) return null;
+    const { id: oldId, ...moved } = { ...renamed, cid };
+    if (!learn) return moved;
+    try {
+      await set({ [key]: moved });
+      await remove(keyFor(oldId));
+    } catch (e) { /* still on under the old handle */ }
+    return moved;
   }
 
   // source: "bell" when the bell setting turned the channel on. Turning a
   // channel on also clears any earlier "turned off by the user" mark.
-  async function enableChannel(channelId, name, { source } = {}) {
+  async function enableChannel(channelId, name, { source, cid } = {}) {
     const entry = { name, addedAt: Date.now() };
     if (source) entry.source = source;
+    if (cid) entry.cid = cid;
     await set({ [keyFor(channelId)]: entry });
     await remove(bellOffKey(channelId));
   }
 
   // optOut: the user turned it off, so the bell must not turn it back on.
-  async function disableChannel(channelId, { optOut = false } = {}) {
+  async function disableChannel(channelId, { optOut = false, cid } = {}) {
     await remove(keyFor(channelId));
-    if (optOut) await set({ [bellOffKey(channelId)]: { at: Date.now() } });
+    if (optOut) await set({ [bellOffKey(channelId)]: { at: Date.now(), ...(cid ? { cid } : {}) } });
   }
 
-  async function isBellOptedOut(channelId) {
-    const key = bellOffKey(channelId);
-    return !!(await get(key))[key];
+  // Turns many channels on and off at once: sync storage limits the number of
+  // writes, so they're saved together. add: [{ id, name, cid? }], remove:
+  // [{ id, cid? }] (the user's choice, so the bell won't turn them back on).
+  async function updateChannels({ add = [], remove: off = [] }) {
+    const now = Date.now();
+    if (off.length) await remove(off.map(({ id }) => keyFor(id)));
+    const items = {};
+    add.forEach(({ id, name, cid }) => { items[keyFor(id)] = { name, addedAt: now, ...(cid ? { cid } : {}) }; });
+    off.forEach(({ id, cid }) => { items[bellOffKey(id)] = { at: now, ...(cid ? { cid } : {}) }; });
+    if (Object.keys(items).length) await set(items);
+    if (add.length) await remove(add.map(({ id }) => bellOffKey(id)));
+  }
+
+  async function isBellOptedOut(channelId, cid) {
+    const keys = [bellOffKey(channelId), bellOffKey(encodeURI(channelId))]; // see getChannel
+    if (Object.keys(await get(keys)).length) return true;
+    if (!cid) return false;
+    return Object.entries(await get(null))
+      .some(([k, value]) => k.startsWith(BELL_OFF_PREFIX) && value && value.cid === cid);
   }
 
   async function listBellOptOuts() {
@@ -184,6 +247,7 @@ const ytAutoLikeStorage = (() => {
   const EXPORT_FORMAT = 1;
   const TUTORIAL_KEY = 'tutorialSeen'; // owned by tutorial.js
   const CHANNEL_ID_RE = /^\/(@[^/\s]{1,100}|(channel|c|user)\/[^/\s]{1,100})$/;
+  const CID_RE = /^UC[\w-]{10,40}$/;
   const VIDEO_ID_RE = /^[\w-]{6,20}$/;
 
   const text = (value, max = 300) => (typeof value === 'string' ? value.slice(0, max) : '');
@@ -228,6 +292,7 @@ const ytAutoLikeStorage = (() => {
         name: text(c.name) || c.id,
         addedAt: time(c.addedAt),
         ...(c.source === 'bell' ? { source: 'bell' } : {}),
+        ...(typeof c.cid === 'string' && CID_RE.test(c.cid) ? { cid: c.cid } : {}),
       }));
     const bellOptOuts = [...new Set((Array.isArray(data.bellOptOuts) ? data.bellOptOuts : [])
       .filter((id) => typeof id === 'string' && CHANNEL_ID_RE.test(id)))];
@@ -246,6 +311,7 @@ const ytAutoLikeStorage = (() => {
       Object.keys(DEFAULT_SETTINGS).forEach((key) => {
         if (typeof data.settings[key] === typeof DEFAULT_SETTINGS[key]) settings[key] = data.settings[key];
       });
+      delete settings.pausedUntil; // about the moment, not something to restore
     }
     return {
       installId: text(data.installId, 60),
@@ -315,6 +381,7 @@ const ytAutoLikeStorage = (() => {
     getChannel,
     enableChannel,
     disableChannel,
+    updateChannels,
     isBellOptedOut,
     listChannels,
     getSettings,

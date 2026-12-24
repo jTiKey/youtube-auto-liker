@@ -708,3 +708,288 @@ describe('bell with YouTube in another language', () => {
     }
   });
 });
+
+// ---- When to like, Shorts, skipping and pausing ----------------------------------
+
+// Gives the page's player a video. play(seconds) moves it on as if watched
+// (fast, thanks to the playback rate); jump(seconds) as if skipped.
+function addPlayer(document, id, details) {
+  const player = document.getElementById(id) || document.body.appendChild(document.createElement('div'));
+  player.id = id;
+  const video = player.appendChild(document.createElement('video'));
+  let position = 0;
+  Object.defineProperty(video, 'currentTime', { get: () => position });
+  Object.defineProperty(video, 'playbackRate', { value: 100 });
+  const info = { videoId: 'VIDEO000001', channelId: 'UCaaaaaaaaaaaaaaaaaaaaaa', author: 'Chan Name',
+    title: 'My video', lengthSeconds: '600', ...details };
+  player.getPlayerResponse = () => ({ videoDetails: info });
+  return {
+    player,
+    info,
+    async play(seconds) {
+      for (let left = seconds; left > 0; left -= 10) {
+        position += Math.min(10, left);
+        await sleep(300);
+      }
+    },
+    async jump(seconds) { position += seconds; await sleep(300); },
+  };
+}
+
+function openWithPlayer(settings, details, options = {}) {
+  let player;
+  const opened = open({
+    sync: { ...ENABLED, settings }, ...options,
+    setup: (document) => { player = addPlayer(document, 'movie_player', details); },
+  });
+  return { ...opened, player };
+}
+
+const PAUSE = 60 * 60 * 1000;
+const changeSettings = (chrome, settings) => chrome.storage.sync.set({ settings });
+
+describe('like timer', { concurrency: false }, () => {
+  it('likes only after the time has been watched', async () => {
+    const { toggle, clicks, player } = openWithPlayer({ likeAfter: '30' });
+    await toggleReady(toggle);
+    await sleep(300);
+    await player.play(20);
+    assert.equal(clicks.length, 0);
+    await player.play(10);
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it("doesn't count skipped parts or ads", async () => {
+    const { toggle, clicks, player } = openWithPlayer({ likeAfter: '30' });
+    await toggleReady(toggle);
+    await sleep(300);
+    await player.jump(300);
+    player.player.classList.add('ad-showing');
+    await player.play(40);
+    player.player.classList.remove('ad-showing');
+    await sleep(300);
+    assert.equal(clicks.length, 0);
+    await player.play(30);
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it('takes a part of the length, and less than the time for short videos', async () => {
+    const { toggle, clicks, player } = openWithPlayer({ likeAfter: '50%' }, { lengthSeconds: '40' });
+    await toggleReady(toggle);
+    await sleep(300);
+    await player.play(10);
+    assert.equal(clicks.length, 0);
+    await player.play(10);
+    await waitUntil(() => clicks.length === 1, { message: 'like at half' });
+    page.close();
+
+    const short = openWithPlayer({ likeAfter: '300' }, { lengthSeconds: '20' });
+    await toggleReady(short.toggle);
+    await sleep(300);
+    await short.player.play(18);
+    await waitUntil(() => short.clicks.length === 1, { message: 'like near the end' });
+  });
+
+  it('waits a minute for a part of a live stream', async () => {
+    const { toggle, clicks, player } = openWithPlayer({ likeAfter: '50%' }, { lengthSeconds: '0', isLive: true });
+    await toggleReady(toggle);
+    await sleep(300);
+    await player.play(50);
+    assert.equal(clicks.length, 0);
+    await player.play(10);
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it('waits while the player still has another video', async () => {
+    const { toggle, clicks, player } = openWithPlayer({ likeAfter: '30' }, { videoId: 'OTHER000001' });
+    await toggleReady(toggle);
+    await player.play(40);
+    assert.equal(clicks.length, 0);
+  });
+
+  it('likes right away when the heart is turned on', async () => {
+    const { toggle, clicks } = openWithPlayer({ likeAfter: '90%' }, {}, { sync: { settings: { likeAfter: '90%' } } });
+    await toggleReady(toggle);
+    toggle.toggles[0].onToggle();
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it('leaves a video alone that the user likes and unlikes while it waits', async () => {
+    const { chrome, toggle, clicks, player, document } = openWithPlayer({ likeAfter: '30' });
+    await toggleReady(toggle);
+    likeButton(document).setAttribute('aria-pressed', 'true');
+    await sleep(300);
+    likeButton(document).setAttribute('aria-pressed', 'false');
+    await player.play(40);
+    assert.equal(clicks.length, 0);
+    assert.deepEqual(chrome.storage.local.dump(), {});
+  });
+});
+
+describe('skipping and pausing', () => {
+  const stays = async (settings, details) => {
+    const { toggle, clicks } = openWithPlayer(settings, details);
+    await toggleReady(toggle);
+    await sleep(600);
+    return clicks.length === 0;
+  };
+
+  it('skips live streams only when set', async () => {
+    assert.equal(await stays({ skipLive: true }, { isLive: true, lengthSeconds: '0' }), true);
+    page.close();
+    assert.equal(await stays({ skipLive: true }, {}), false);
+    page.close();
+    assert.equal(await stays({}, { isLive: true, lengthSeconds: '0' }), false);
+  });
+
+  it('skips videos under the minimum length, but not live streams', async () => {
+    assert.equal(await stays({ minLength: 60 }, { lengthSeconds: '59' }), true);
+    page.close();
+    assert.equal(await stays({ minLength: 60 }, { lengthSeconds: '60' }), false);
+    page.close();
+    assert.equal(await stays({ minLength: 60 }, { lengthSeconds: '0', isLive: true }), false);
+  });
+
+  it('likes nothing while paused, and goes on when resumed', async () => {
+    const { chrome, toggle, clicks } = openWithPlayer({ pausedUntil: Date.now() + PAUSE });
+    await toggleReady(toggle);
+    await sleep(600);
+    assert.equal(clicks.length, 0);
+    changeSettings(chrome, { pausedUntil: 0 });
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it('goes on by itself when the pause is over', async () => {
+    const { clicks } = openWithPlayer({ pausedUntil: Date.now() + 700 });
+    await sleep(400);
+    assert.equal(clicks.length, 0);
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it("the bell doesn't turn channels on while paused", async () => {
+    const { chrome, toggle } = open({
+      sync: { settings: { pausedUntil: Date.now() + PAUSE } },
+      html: watchPage({ bell: 'Current setting is all notifications.' }),
+    });
+    await toggleReady(toggle);
+    await sleep(600);
+    assert.equal(toggle.toggles[0].state.enabled, false);
+    changeSettings(chrome, { pausedUntil: 0 });
+    await waitUntil(() => toggle.toggles[0].state.enabled, { message: 'on after the pause' });
+  });
+});
+
+describe('renamed channels', () => {
+  it('knows a handle with non-Latin letters from the link and from the channel page', async () => {
+    const { clicks, toggle } = open({ html: watchPage({ channel: encodeURI('/@あ') }), sync: { 'channel:/@あ': { name: 'A' } } });
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+    assert.equal(toggle.toggles[0].state.enabled, true);
+  });
+
+  it('keeps liking a channel whose handle changed', async () => {
+    const cid = 'UCaaaaaaaaaaaaaaaaaaaaaa';
+    const html = watchPage().replace(/<ytd-channel-name>[\s\S]*<\/ytd-channel-name>/, '<ytd-video-owner-renderer>$&</ytd-video-owner-renderer>');
+    const { chrome, clicks } = open({
+      html,
+      sync: { 'channel:/@before': { name: 'Chan Name', addedAt: 1, cid } },
+      setup: (document) => {
+        document.querySelector('ytd-video-owner-renderer').data =
+          { navigationEndpoint: { browseEndpoint: { browseId: cid, canonicalBaseUrl: '/@chan' } } };
+      },
+    });
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+    assert.deepEqual(Object.keys(chrome.storage.sync.dump()), ['channel:/@chan']);
+  });
+});
+
+describe('Shorts', () => {
+  // YouTube uses the same elements for every Short.
+  const shortPage = (channel = '/@chan') => `
+    <ytd-shorts-carousel><ytd-reel-video-renderer-cow>
+      <div id="shorts-player"></div>
+      <h2>With <a href="/@guest">@guest</a></h2>
+      <yt-reel-channel-bar-view-model><a href="${channel}/shorts">${channel}</a></yt-reel-channel-bar-view-model>
+      <reel-action-bar-view-model><like-button-view-model><button aria-pressed="false">Like</button></like-button-view-model></reel-action-bar-view-model>
+    </ytd-reel-video-renderer-cow></ytd-shorts-carousel>`;
+  function openShort({ settings = {}, sync = ENABLED, details = {}, channel, local } = {}) {
+    let player;
+    const opened = open({
+      url: 'https://www.youtube.com/shorts/SHORT000001', html: shortPage(channel), local, sync: { ...sync, settings },
+      setup: (document) => {
+        player = addPlayer(document, 'shorts-player', { videoId: 'SHORT000001', title: 'My short', lengthSeconds: '30', ...details });
+      },
+    });
+    return { ...opened, player };
+  }
+  const shortState = (document) => document.querySelector('ytd-reel-video-renderer-cow').getAttribute('data-yt-auto-like');
+
+  it('likes a Short from an auto-liked channel and records it', async () => {
+    const { chrome, clicks, document } = openShort({ settings: { minLength: 600 } });
+    await waitUntil(() => chrome.storage.local.data.get('video:SHORT000001'), { message: 'history entry' });
+    assert.equal(clicks.length, 1);
+    assert.equal(shortState(document), 'liked');
+    const { likedAt, ...entry } = chrome.storage.local.data.get('video:SHORT000001');
+    assert.deepEqual(entry, { title: 'My short', channelId: '/@chan', channelName: 'Chan Name', reason: 'channel is on' });
+  });
+
+  it('ignores other channels, also when they mention an auto-liked one', async () => {
+    const { clicks } = openShort({ sync: { 'channel:/@guest': { name: 'Guest' } } });
+    await sleep(900);
+    assert.equal(clicks.length, 0);
+  });
+
+  it('can be turned off, and on again while watching', async () => {
+    const { chrome, clicks } = openShort({ settings: { likeShorts: false } });
+    await sleep(900);
+    assert.equal(clicks.length, 0);
+    changeSettings(chrome, { likeShorts: true });
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it('follows the timer', async () => {
+    const { clicks, player } = openShort({ settings: { likeAfter: '50%' } });
+    await sleep(900);
+    await player.play(10);
+    assert.equal(clicks.length, 0);
+    await player.play(5);
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it('handles the next Short in the same elements, once its data is there', async () => {
+    const { clicks, player, document } = openShort();
+    await waitUntil(() => clicks.length === 1, { message: 'first like' });
+    page.navigate('/shorts/SHORT000002');
+    await sleep(600);
+    assert.equal(shortState(document), null);
+    assert.equal(clicks.length, 1);
+    document.querySelector('yt-reel-channel-bar-view-model a').setAttribute('href', '/@stranger/shorts');
+    likeButton(document).setAttribute('aria-pressed', 'false');
+    player.info.videoId = 'SHORT000002';
+    await sleep(900);
+    assert.equal(clicks.length, 1);
+
+    page.navigate('/shorts/SHORT000003');
+    document.querySelector('yt-reel-channel-bar-view-model a').setAttribute('href', '/@chan/shorts');
+    player.info.videoId = 'SHORT000003';
+    await waitUntil(() => clicks.length === 2, { message: 'like of the third' });
+  });
+
+  it("doesn't press the previous Short's button while it's still on screen", async () => {
+    const { clicks, player, document } = openShort({ details: { videoId: 'OTHER000001' } });
+    const bar = document.querySelector('reel-action-bar-view-model');
+    const belongsTo = (videoId) => { bar.data = { buttonViewModels: [{ likeButtonViewModel: { target: { videoId } } }] }; };
+    belongsTo('SHORT000000');
+    player.info.videoId = 'SHORT000001';
+    await sleep(900);
+    assert.equal(clicks.length, 0);
+    belongsTo('SHORT000001');
+    await waitUntil(() => clicks.length === 1, { message: 'like' });
+  });
+
+  it('leaves a Short alone that was liked before and unliked since', async () => {
+    const { clicks, document } = openShort({ local: { 'video:SHORT000001': { title: 'x', likedAt: 1 } } });
+    await waitUntil(() => shortState(document) === 'liked', { message: 'gold' });
+    await sleep(400);
+    assert.equal(clicks.length, 0);
+  });
+});

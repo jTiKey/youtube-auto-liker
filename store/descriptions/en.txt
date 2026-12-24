@@ -12,6 +12,11 @@ The extension doesn't run in the background, doesn't watch for new uploads and n
 
 FEATURES
 • Auto-like per channel: you choose which ones
+• When to like: right away, after some time, halfway through or near the end. Ads and skipped parts don't count
+• Shorts from your channels are liked too. You can turn this off
+• Add many channels at once from your subscriptions
+• Skip live streams or short videos, and pause whenever you like
+• Search your channels and history
 • A gold thumb on videos the extension liked for you
 • A history of every video it liked, which you can open, remove or clear
 • Bell option: channels with the notification bell on "All" are added automatically. You can turn this off in Settings

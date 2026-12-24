@@ -15,6 +15,7 @@ it('packs exactly the files the extension uses, and nothing for development', ()
     '_locales/pt_BR/messages.json',
     '_locales/ro/messages.json',
     '_locales/uk/messages.json',
+    'bulk.js',
     'collaborators.js',
     'content.js',
     'i18n.js',

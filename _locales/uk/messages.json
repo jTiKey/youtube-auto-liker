@@ -177,6 +177,148 @@
   "copied": {
     "message": "Скопійовано"
   },
+  "settings_timer_label": {
+    "message": "Коли ставити «Подобається»"
+  },
+  "settings_timer_hint": {
+    "message": "Скільки відео потрібно переглянути, перш ніж воно отримає «Подобається». Реклама, паузи та пропущені частини не враховуються. Якщо ввімкнути канал серцем, відео, як і раніше, отримає «Подобається» одразу."
+  },
+  "timer_now": {
+    "message": "Одразу"
+  },
+  "timer_30s": {
+    "message": "Через 30 секунд"
+  },
+  "timer_1m": {
+    "message": "Через 1 хвилину"
+  },
+  "timer_5m": {
+    "message": "Через 5 хвилин"
+  },
+  "timer_half": {
+    "message": "Після половини відео"
+  },
+  "timer_most": {
+    "message": "Ближче до кінця"
+  },
+  "settings_shorts_label": {
+    "message": "«Подобається» і для Shorts"
+  },
+  "settings_shorts_hint": {
+    "message": "Shorts ваших каналів також отримують «Подобається», коли ви їх відкриваєте або догортуєте до них."
+  },
+  "settings_live_label": {
+    "message": "Пропускати прямі трансляції"
+  },
+  "settings_live_hint": {
+    "message": "Трансляції та прем'єри не отримують «Подобається», поки вони в ефірі."
+  },
+  "settings_length_label": {
+    "message": "Пропускати короткі відео"
+  },
+  "settings_length_hint": {
+    "message": "Не впливає на Shorts: для них є окремий перемикач."
+  },
+  "length_any": {
+    "message": "Не пропускати"
+  },
+  "length_1m": {
+    "message": "Коротші за 1 хвилину"
+  },
+  "length_3m": {
+    "message": "Коротші за 3 хвилини"
+  },
+  "length_10m": {
+    "message": "Коротші за 10 хвилин"
+  },
+  "settings_pause_label": {
+    "message": "Призупинити автоматичні «Подобається»"
+  },
+  "settings_pause_hint": {
+    "message": "Під час паузи нічого не отримує «Подобається» автоматично. Ваші канали залишаються у списку."
+  },
+  "pause_off": {
+    "message": "Без паузи"
+  },
+  "pause_hour": {
+    "message": "На 1 годину"
+  },
+  "pause_day": {
+    "message": "На 24 години"
+  },
+  "pause_forever": {
+    "message": "Доки я не відновлю"
+  },
+  "paused": {
+    "message": "Автоматичні «Подобається» призупинено."
+  },
+  "paused_until": {
+    "message": "Автоматичні «Подобається» призупинено до: $TIME$.",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "resume": {
+    "message": "Відновити"
+  },
+  "search_channels": {
+    "message": "Пошук каналів"
+  },
+  "search_history": {
+    "message": "Пошук в історії"
+  },
+  "no_matches": {
+    "message": "Нічого не знайдено."
+  },
+  "add_subscriptions": {
+    "message": "Додати з моїх підписок"
+  },
+  "bulk_open": {
+    "message": "Вибрати канали для автоматичних «Подобається»"
+  },
+  "bulk_title": {
+    "message": "Автоматичні «Подобається» для ваших підписок"
+  },
+  "bulk_hint": {
+    "message": "Позначте канали, відео яких мають отримувати «Подобається», коли ви їх відкриваєте, і збережіть."
+  },
+  "bulk_bell": {
+    "message": "Позначити з дзвіночком на «Усі» ($N$)",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_all": {
+    "message": "Позначити всі"
+  },
+  "bulk_none": {
+    "message": "Зняти всі позначки"
+  },
+  "bulk_selected": {
+    "message": "Вибрано: $N$",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "bulk_save": {
+    "message": "Зберегти"
+  },
+  "bulk_close": {
+    "message": "Закрити"
+  },
+  "bulk_saved": {
+    "message": "Збережено: додано $ADDED$, вилучено $REMOVED$.",
+    "placeholders": {
+      "added": { "content": "$1" },
+      "removed": { "content": "$2" }
+    }
+  },
+  "bulk_failed": {
+    "message": "Не вдалося зберегти: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "settings_bell_label": {
     "message": "Вмикати автоматичні «Подобається» для каналів із дзвіночком на «Усі»"
   },

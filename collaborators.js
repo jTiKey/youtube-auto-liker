@@ -6,11 +6,15 @@
 // The bell: its label is in YouTube's language, but the data has the label of
 // every bell state, so the state can be told in any language.
 //
+// The player: which video is loaded, its length and whether it's live; and
+// the permanent ID ("UC…") of the channel, which stays when a handle changes.
+//
 // content.js dispatches READ_EVENT on document; this script synchronously
 // writes [{ url, name }, …] as JSON to OWNERS_ATTR on the owner element, or
 // removes the attribute if the video has a single channel. On READ_BELL_EVENT
 // it sets BELL_ATTR on the bell buttons to "all" or "other", or removes it if
-// the state is unknown. It uses no chrome.* APIs and changes nothing else.
+// the state is unknown. The other events write JSON to an attribute the same
+// way, and remove it when there is nothing to tell. It uses no chrome.* APIs and changes nothing else.
 (() => {
   'use strict';
 
@@ -44,7 +48,8 @@
       const urls = findAll(row, 'canonicalBaseUrl').filter((url) => typeof url === 'string');
       // Prefer "/@handle", which regular videos link to, over "/channel/UC…".
       const url = urls.find((u) => u.startsWith('/@')) || urls.find((u) => u.startsWith('/channel/'));
-      return url && { url, name: String(row.title?.content || '') };
+      const cid = (urls.find((u) => u.startsWith('/channel/UC')) || '').slice('/channel/'.length);
+      return url && { url, name: String(row.title?.content || ''), ...(cid ? { cid } : {}) };
     }).filter(Boolean);
   }
 
@@ -60,6 +65,88 @@
   });
 
   const dataOf = (el) => el?.data || el?.polymerController?.data;
+
+  // Writes read()'s result as JSON to an attribute of `el`.
+  function writeJson(el, attribute, read) {
+    if (!el) return;
+    let value = null;
+    try {
+      value = read();
+    } catch (e) { /* unexpected data: nothing to tell */ }
+    const json = value && JSON.stringify(value);
+    if (!json) el.removeAttribute(attribute);
+    else if (el.getAttribute(attribute) !== json) el.setAttribute(attribute, json);
+  }
+
+  // { url, cid } of the channel of a regular video, from the same data as its
+  // link, and of the channel page that's open.
+  const READ_CHANNEL_EVENT = 'yt-auto-like-read-channel';
+  const CHANNEL_ATTR = 'data-yt-auto-like-channel';
+  document.addEventListener(READ_CHANNEL_EVENT, () => {
+    const owner = document.querySelector(OWNER_SELECTOR);
+    writeJson(owner, CHANNEL_ATTR, () => {
+      const endpoint = dataOf(owner)?.navigationEndpoint?.browseEndpoint;
+      return endpoint?.browseId && endpoint.canonicalBaseUrl
+        && { url: endpoint.canonicalBaseUrl, cid: endpoint.browseId };
+    });
+    const page = document.querySelector(CHANNEL_SELECTOR);
+    writeJson(page, CHANNEL_ATTR, () => {
+      const about = dataOf(page)?.metadata?.channelMetadataRenderer;
+      const url = (about?.vanityChannelUrl || '').replace(/^https?:\/\/(www\.)?youtube\.com/, '');
+      return about?.externalId && url && { url: decodeURIComponent(url), cid: about.externalId };
+    });
+  });
+
+  // { id, title, author, cid, length, isLive } of the video in the player. On
+  // Shorts also buttonId: the video the like button on screen belongs to, which
+  // is the previous Short's for a moment after scrolling. Written to <html>. Live streams report a made-up length, so it's 0 for them.
+  function shortButtonId(player) {
+    const bar = player.closest(SHORT_SELECTOR)?.querySelector('reel-action-bar-view-model');
+    return findAll(dataOf(bar)?.buttonViewModels, 'videoId').find((id) => typeof id === 'string');
+  }
+
+  const SHORT_SELECTOR = 'ytd-reel-video-renderer-cow, ytd-reel-video-renderer';
+  const READ_PLAYER_EVENT = 'yt-auto-like-read-player';
+  const PLAYER_ATTR = 'data-yt-auto-like-player';
+  document.addEventListener(READ_PLAYER_EVENT, () => {
+    writeJson(document.documentElement, PLAYER_ATTR, () => {
+      const isShort = window.location.pathname.startsWith('/shorts/');
+      const player = document.getElementById(isShort ? 'shorts-player' : 'movie_player');
+      const video = player?.getPlayerResponse?.()?.videoDetails;
+      if (!video?.videoId) return null;
+      const isLive = !!video.isLive;
+      return {
+        id: video.videoId,
+        title: String(video.title || ''),
+        author: String(video.author || ''),
+        cid: String(video.channelId || ''),
+        length: isLive ? 0 : Number(video.lengthSeconds) || 0,
+        isLive,
+        ...(isShort ? { buttonId: shortButtonId(player) } : {}),
+      };
+    });
+  });
+
+  // [{ url, cid, name, bell }] of the subscriptions page, for bulk.js.
+  const READ_SUBSCRIPTIONS_EVENT = 'yt-auto-like-read-subscriptions';
+  const SUBSCRIPTIONS_ATTR = 'data-yt-auto-like-subscriptions';
+  const SUBSCRIPTIONS_SELECTOR = 'ytd-browse[page-subtype="subscriptions-channels"]:not([hidden])';
+  document.addEventListener(READ_SUBSCRIPTIONS_EVENT, () => {
+    const page = document.querySelector(SUBSCRIPTIONS_SELECTOR);
+    writeJson(page, SUBSCRIPTIONS_ATTR, () => [...page.querySelectorAll('ytd-channel-renderer')].map((el) => {
+      const data = dataOf(el);
+      if (!data?.channelId) return null;
+      const button = data.subscribeButton?.subscribeButtonRenderer;
+      const bell = button?.notificationPreferenceButton?.subscriptionNotificationToggleButtonRenderer;
+      const state = (bell?.states || []).find(({ stateId }) => stateId === bell.currentStateId);
+      return {
+        url: data.navigationEndpoint?.browseEndpoint?.canonicalBaseUrl || `/channel/${data.channelId}`,
+        cid: data.channelId,
+        name: String(data.title?.simpleText || ''),
+        bell: state?.state?.buttonRenderer?.icon?.iconType === 'NOTIFICATIONS_ACTIVE',
+      };
+    }).filter(Boolean));
+  });
 
   // { all, others } with YouTube's labels for the bell states, or null.
   function watchBellLabels(bell) {

@@ -12,6 +12,11 @@ Extensia nu rulează în fundal, nu urmărește apariția videoclipurilor noi ș
 
 FUNCȚII
 • Auto-like pentru fiecare canal în parte: tu alegi care
+• Când se dă like: imediat, după un timp, la jumătate sau aproape de final. Reclamele și părțile sărite nu se numără
+• Și Shorts-urile de pe canalele tale primesc like. Poți dezactiva opțiunea
+• Adaugă mai multe canale deodată din abonamentele tale
+• Omite transmisiunile live sau videoclipurile scurte și pune pauză oricând vrei
+• Caută în canale și în istoric
 • Un deget mare auriu la videoclipurile cărora extensia le-a dat like în locul tău
 • Un istoric al tuturor acestor videoclipuri, pe care le poți deschide sau elimina; poți șterge și tot istoricul
 • Opțiunea clopoțel: canalele cu clopoțelul de notificări pe „Toate” sunt adăugate automat. O poți dezactiva din Setări

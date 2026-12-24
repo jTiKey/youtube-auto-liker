@@ -12,6 +12,11 @@ A extensão não roda em segundo plano, não monitora novos vídeos e nunca curt
 
 RECURSOS
 • Curtida automática por canal: você escolhe quais
+• Quando curtir: na hora, após algum tempo, na metade ou perto do fim. Anúncios e partes puladas não contam
+• Os Shorts dos seus canais também são curtidos. Você pode desativar isso
+• Adicione vários canais de uma vez a partir das suas inscrições
+• Pule transmissões ao vivo ou vídeos curtos e pause quando quiser
+• Pesquise nos seus canais e no histórico
 • Um polegar dourado nos vídeos que a extensão curtiu por você
 • Um histórico de todos os vídeos curtidos, que você pode abrir, remover ou limpar
 • Opção do sino: canais com o sino de notificações em "Todas" são adicionados automaticamente. Você pode desativar isso em Configurações
