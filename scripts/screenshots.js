@@ -2,11 +2,14 @@
 'use strict';
 
 // Generates the store images: renders store/shots.html and store/promo.html in
-// headless Chrome (or Edge) and writes store/screenshots/*.png. The landing
-// page's copies in docs/img/ are updated too.
+// headless Chrome (or Edge) in every language and writes
+// store/screenshots/<lang>/*.png (not in git). The landing page's copies of the
+// English ones in docs/img/ are updated too.
 //
-// Usage: npm run screenshots              all images
-//        npm run screenshots -- 2 promo   only those whose name contains "2" or "promo"
+// Usage: npm run screenshots                  all images in all languages
+//        npm run screenshots -- ja uk         only these languages
+//        npm run screenshots -- 2- promo      only those whose name contains "2-" or "promo"
+//        npm run screenshots -- ja 4-history  both
 // Set CHROME_PATH if the browser isn't found.
 
 const fs = require('node:fs');
@@ -18,7 +21,10 @@ const { createServer } = require('../store/serve');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'store', 'screenshots');
 const DOCS = path.join(ROOT, 'docs', 'img');
+// Folder names in _locales/, like the languages of the store listing.
+const LANGUAGES = fs.readdirSync(path.join(ROOT, '_locales')).sort();
 const TIMEOUT = 30000; // ms, for one image
+const PARALLEL = 4; // images rendered at the same time
 
 const IMAGES = [
   { name: '1-auto-like-channels', page: 'shots.html?n=1', width: 1280, height: 800, docs: true },
@@ -108,21 +114,21 @@ function launch() {
   };
 }
 
-async function capture(browser, origin, { name, page, width, height }) {
+async function capture(browser, origin, { name, lang, page, width, height }) {
   const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
   const send = (method, params) => browser.send(method, params, sessionId);
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   // The popup follows the system theme; the images use the dark one.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-  await send('Page.navigate', { url: `${origin}/store/${page}` });
+  await send('Page.navigate', { url: `${origin}/store/${page};lang=${lang}` });
 
   // The pages set data-ready once everything is drawn.
   const started = Date.now();
   for (;;) {
     const { result } = await send('Runtime.evaluate', { expression: 'document.documentElement.dataset.ready === "1"' });
     if (result.value === true) break;
-    if (Date.now() - started > TIMEOUT) throw new Error(`${name}: ${page} did not finish loading`);
+    if (Date.now() - started > TIMEOUT) throw new Error(`${lang}/${name}: ${page} did not finish loading`);
     await sleep(100);
   }
   await sleep(300); // last layout changes and transitions
@@ -132,14 +138,18 @@ async function capture(browser, origin, { name, page, width, height }) {
   return Buffer.from(data, 'base64');
 }
 
-function select(filters) {
+// Language codes pick languages, anything else picks images by name.
+function select(args) {
+  const languages = args.filter((arg) => LANGUAGES.includes(arg));
+  const filters = args.filter((arg) => !LANGUAGES.includes(arg));
   const images = filters.length ? IMAGES.filter(({ name }) => filters.some((f) => name.includes(f))) : IMAGES;
-  if (!images.length) throw new Error(`No image matches. Available: ${IMAGES.map(({ name }) => name).join(', ')}`);
-  return images;
+  if (!images.length) throw new Error(`No image matches. Available: ${IMAGES.map(({ name }) => name).join(', ')}. Languages: ${LANGUAGES.join(', ')}`);
+  return (languages.length ? languages : LANGUAGES)
+    .flatMap((lang) => images.map((image) => ({ ...image, lang, docs: !!image.docs && lang === 'en' })));
 }
 
-async function main(filters) {
-  const images = select(filters);
+async function main(args) {
+  const images = select(args);
   const server = createServer();
   await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
   let browser;
@@ -148,11 +158,18 @@ async function main(filters) {
     const origin = `http://127.0.0.1:${server.address().port}`;
     // Capture everything before writing, so a failure leaves the old set intact.
     const results = [];
-    for (const image of images) results.push({ ...image, png: await capture(browser, origin, image) });
-    results.forEach(({ name, docs, width, height, png }) => {
-      const files = [path.join(OUT, `${name}.png`), ...(docs ? [path.join(DOCS, `${name}.png`)] : [])];
+    const queue = [...images.entries()];
+    await Promise.all(Array.from({ length: PARALLEL }, async () => {
+      while (queue.length) {
+        const [index, image] = queue.shift();
+        results[index] = { ...image, png: await capture(browser, origin, image) };
+      }
+    }));
+    results.forEach(({ name, lang, docs, width, height, png }) => {
+      const files = [path.join(OUT, lang, `${name}.png`), ...(docs ? [path.join(DOCS, `${name}.png`)] : [])];
+      fs.mkdirSync(path.join(OUT, lang), { recursive: true });
       files.forEach((file) => fs.writeFileSync(file, png));
-      console.log(`  ${name}.png  ${width}x${height}${docs ? '  (+ docs/img)' : ''}`);
+      console.log(`  ${lang}/${name}.png  ${width}x${height}${docs ? '  (+ docs/img)' : ''}`);
     });
     console.log(`\n${results.length} images -> ${path.relative(ROOT, OUT)}`);
   } finally {
@@ -169,4 +186,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { IMAGES, select };
+module.exports = { IMAGES, LANGUAGES, select };

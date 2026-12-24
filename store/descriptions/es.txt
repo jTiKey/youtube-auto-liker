@@ -1,0 +1,25 @@
+Da me gusta a los videos de tus canales favoritos sin tener que acordarte. Toca una vez el corazón junto al botón de me gusta, y cada video que abras de ese canal recibirá me gusta por ti.
+
+CÓMO FUNCIONA
+1. Abre un video de YouTube de un canal que te guste.
+2. Haz clic en el corazón a la izquierda del botón de me gusta. Se vuelve dorado y el video recibe me gusta.
+3. A partir de ahí, los videos de ese canal reciben me gusta cuando los abres.
+
+Las páginas de los canales tienen el mismo interruptor junto al botón de suscribirse.
+
+SOLO LOS VIDEOS QUE ABRES
+La extensión no se ejecuta en segundo plano, no vigila si hay videos nuevos y nunca da me gusta a videos que no hayas abierto. Si le quitas el me gusta a un video, no volverá a recibirlo.
+
+FUNCIONES
+• Auto-like por canal: tú eliges cuáles
+• Un pulgar dorado en los videos a los que la extensión dio me gusta por ti
+• Un historial de todos esos videos, que puedes abrir, eliminar o borrar por completo
+• Opción de la campana: los canales con la campana de notificaciones en «All» (Todas) se añaden automáticamente. Puedes desactivarlo en Ajustes. Solo funciona con YouTube en inglés; el corazón funciona en todos los idiomas
+• Exporta e importa tus canales, historial y ajustes
+• Tema claro y oscuro
+• Interfaz en español, inglés, portugués (Brasil), hindi, japonés y ucraniano
+
+PRIVACIDAD
+Sin anuncios, sin rastreo y sin cuenta. Tus canales y tu historial se guardan en tu navegador y nunca se envían al desarrollador. Si la sincronización del navegador está activada, tu lista de canales te acompaña en tu perfil.
+
+La extensión es gratuita. Es un proyecto independiente, sin afiliación con YouTube ni Google.

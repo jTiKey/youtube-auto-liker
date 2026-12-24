@@ -6,7 +6,7 @@
   "permissions": [
     "storage"
   ],
-  "description": "Likes videos from channels you pick, when you open them on YouTube. Nothing runs in the background: unopened videos aren't liked.",
+  "description": "__MSG_ext_description__",
   "action": {
     "default_title": "Auto-liked channels",
     "default_popup": "popup.html",

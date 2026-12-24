@@ -1,4 +1,7 @@
 {
+  "ext_description": {
+    "message": "Likes videos from channels you pick, when you open them on YouTube. Nothing runs in the background: unopened videos aren't liked."
+  },
   "support_title": {
     "message": "Support on Ko-fi"
   },

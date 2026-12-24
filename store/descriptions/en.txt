@@ -1,0 +1,25 @@
+Like videos from the channels you love without having to remember to. Tap the heart next to the like button once, and every video you open from that channel is liked for you.
+
+HOW IT WORKS
+1. Open a YouTube video from a channel you love.
+2. Click the heart to the left of the like button. It turns gold and the video is liked.
+3. From then on, videos from that channel are liked when you open them.
+
+Channel pages have the same switch next to the Subscribe button.
+
+ONLY VIDEOS YOU OPEN
+The extension doesn't run in the background, doesn't watch for new uploads and never likes videos you haven't opened. If you unlike a video, it won't be liked again.
+
+FEATURES
+• Auto-like per channel: you choose which ones
+• A gold thumb on videos the extension liked for you
+• A history of every video it liked, which you can open, remove or clear
+• Bell option: channels with the notification bell on "All" are added automatically. You can turn this off in Settings. It works only with YouTube in English; the heart works in every language
+• Export and import your channels, history and settings
+• Light and dark theme
+• Interface in English, Spanish, Portuguese (Brazil), Hindi, Japanese and Ukrainian
+
+PRIVACY
+No ads, no tracking and no account. Your channels and history are kept in your browser and are never sent to the developer. If browser sync is on, your channel list follows your browser profile.
+
+The extension is free. This is an independent project, not affiliated with YouTube or Google.

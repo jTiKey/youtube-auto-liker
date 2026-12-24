@@ -7,7 +7,8 @@
        on=1                 auto-like is on for the channel
        liked=1              the video was liked by the extension (gold thumb)
        art=0..4             artwork palette
-       w=<px>               page width -->
+       w=<px>               page width
+       lang=<lang>          language, a folder name in _locales/ -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -29,7 +30,7 @@
   ytd-watch-metadata { display: block; margin-top: 12px; }
   .title { font-size: 20px; font-weight: 700; margin: 0 0 12px; line-height: 1.35; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .owner { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .owner { display: flex; align-items: center; gap: 12px; flex: none; }
   .avatar { flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; }
   .owner .avatar { width: 40px; height: 40px; font-size: 18px; }
   .name { font-size: 16px; font-weight: 600; white-space: nowrap; }
@@ -37,12 +38,12 @@
   .pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 0;
     border-radius: 20px; background: var(--chip); color: var(--fg); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; white-space: nowrap; }
   .subscribe { background: var(--sub-bg); color: var(--sub-fg); margin-left: 12px; }
-  #top-level-buttons-computed { display: flex; align-items: center; position: relative; }
+  #top-level-buttons-computed { flex: none; display: flex; align-items: center; position: relative; }
   #top-level-buttons-computed > * + * { margin-left: 8px; }
   /* As on YouTube: the heart segment sits flush against the like pill. */
   #top-level-buttons-computed > yt-auto-like-toggle + * { margin-left: 0; }
   segmented-like-dislike-button-view-model { display: inline-flex; height: 40px; border-radius: 20px; background: var(--chip); }
-  like-button-view-model button, .dislike { display: inline-flex; align-items: center; gap: 6px; height: 40px; border: 0;
+  like-button-view-model button, .dislike { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 40px; border: 0;
     background: none; color: var(--fg); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; }
   like-button-view-model button { padding: 0 14px 0 12px; border-radius: 20px 0 0 20px; position: relative; }
   like-button-view-model button::after { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px; background: var(--divider); }
@@ -81,6 +82,7 @@
   .grid .t { font-weight: 600; margin-top: 8px; font-size: 14px; line-height: 1.3; }
   .grid .m { color: var(--muted); font-size: 12px; }
 </style>
+<script src="strings.js"></script>
 <script src="fake-chrome.js"></script>
 <script src="../toggle.js"></script>
 </head>
@@ -98,6 +100,7 @@
     if ((params.get('theme') || 'dark') === 'dark') document.documentElement.setAttribute('dark', '');
     document.getElementById('main').style.width = `${params.get('w') || 760}px`;
 
+    const { strings } = storeStrings;
     const PALETTES = [
       ['#1d3b2a', '#f6c453', '#2f6b45', '#4f9a5f', '#87c56f', '#ffe9a8'], // garden
       ['#2a1840', '#ff8a5b', '#5a2a5e', '#8f3b6a', '#d1567a', '#ffd3a1'], // dusk
@@ -127,11 +130,13 @@
     const BELL = 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z';
     const icon = (d, style = '') => `<svg class="icon" viewBox="0 0 24 24" style="${style}"><path d="${d}"/></svg>`;
     const CHANNELS = [
-      ['Pixel Garden', '@pixelgarden', '1.2M', 'Building a tiny greenhouse from old windows', '#3f8f55'],
-      ['Night Owl Kitchen', '@nightowlkitchen', '486K', '15-minute midnight ramen, three ways', '#b24a6e'],
-      ['Field Notes', '@fieldnotes', '312K', 'Tracking a heron for a whole morning', '#2f7a92'],
+      ['Pixel Garden', '@pixelgarden', strings.videos[0], '#3f8f55'],
+      ['Night Owl Kitchen', '@nightowlkitchen', strings.videos[1], '#b24a6e'],
+      ['Field Notes', '@fieldnotes', strings.videos[3], '#2f7a92'],
     ];
-    const [name, handle, subs, title, color] = CHANNELS[Number(params.get('ch') || 0)];
+    const channel = Number(params.get('ch') || 0);
+    const [name, handle, title, color] = CHANNELS[channel];
+    const subs = strings.yt_subscribers[channel];
     const avatar = (cls = '') => `<div class="avatar ${cls}" style="background:${color}">${name[0]}</div>`;
     const main = document.getElementById('main');
     const width = parseInt(main.style.width, 10) - 0;
@@ -142,16 +147,16 @@
         <ytd-watch-metadata ${liked ? 'data-yt-auto-like="liked"' : ''}>
           <h1 class="title">${title}</h1>
           <div class="row">
-            <div class="owner">${avatar()}<div><div class="name">${name}</div><div class="subs">${subs} subscribers</div></div>
-              <button class="pill subscribe">Subscribed</button>
+            <div class="owner">${avatar()}<div><div class="name">${name}</div><div class="subs">${subs}</div></div>
+              <button class="pill subscribe">${strings.yt_subscribed}</button>
               ${bell ? `<span id="notification-preference-button"><button class="pill bell" aria-label="Current setting is all notifications">${icon(BELL)}</button></span>` : ''}</div>
             <div id="top-level-buttons-computed">
               <segmented-like-dislike-button-view-model>
-                <like-button-view-model><button aria-pressed="${liked}">${icon(liked ? THUMB_FILLED : THUMB)}18K</button></like-button-view-model>
+                <like-button-view-model><button aria-pressed="${liked}">${icon(liked ? THUMB_FILLED : THUMB)}${strings.yt_likes}</button></like-button-view-model>
                 <button class="dislike">${icon(THUMB, 'transform:rotate(180deg)')}</button>
                 <yt-light-shape></yt-light-shape>
               </segmented-like-dislike-button-view-model>
-              <button class="pill">Share</button>
+              <button class="pill share">${strings.yt_share}</button>
               <button class="pill more">&middot;&middot;&middot;</button>
             </div>
           </div>
@@ -162,9 +167,15 @@
       mount();
       document.fonts.ready.then(mount);
       setTimeout(mount, 300);
+      // Like YouTube, moves Share into the "..." menu when the row is too narrow.
+      window.fitRow = () => {
+        const row = main.querySelector('.row');
+        if (row.scrollWidth > row.clientWidth) row.querySelector('.share').style.display = 'none';
+      };
     } else {
-      const videos = ['Pruning tomatoes: what actually works', 'Seed swap haul and garden plan',
-        'Building a tiny greenhouse from old windows', 'A year of compost in 10 minutes'];
+      const videos = [6, 12, 0, 13].map((i) => strings.videos[i]);
+      const ago = new Intl.RelativeTimeFormat(storeStrings.locale);
+      const ages = [[-2, 'day'], [-1, 'week'], [-3, 'week'], [-1, 'month']];
       main.innerHTML = `
         <ytd-browse page-subtype="channels">
           ${art(artIndex, width, 170, 'art banner')}
@@ -172,17 +183,17 @@
             ${avatar()}
             <div>
               <h1 class="channel-name">${name}</h1>
-              <yt-content-metadata-view-model><span>${handle}</span> · ${subs} subscribers · 412 videos</yt-content-metadata-view-model>
-              <div class="about">Small-space gardening, one project at a time. New videos every Friday.</div>
+              <yt-content-metadata-view-model><span>${handle}</span> · ${subs} · ${strings.yt_video_count}</yt-content-metadata-view-model>
+              <div class="about">${strings.yt_about}</div>
               <yt-flexible-actions-view-model>
-                <div><button class="pill subscribe">Subscribed</button></div>
-                <div><button class="pill">Join</button></div>
+                <div><button class="pill subscribe">${strings.yt_subscribed}</button></div>
+                <div><button class="pill">${strings.yt_join}</button></div>
               </yt-flexible-actions-view-model>
             </div>
           </yt-page-header-view-model>
-          <div class="tabs"><span>Home</span><span class="on">Videos</span><span>Shorts</span><span>Playlists</span><span>Community</span></div>
+          <div class="tabs">${strings.yt_tabs.map((tab, i) => `<span${i === 1 ? ' class="on"' : ''}>${tab}</span>`).join('')}</div>
           <div class="grid">${videos.map((t, i) => `<div>${art(i + 1, 320, 180)}<div class="t">${t}</div>
-            <div class="m">${['2 days', '1 week', '3 weeks', '1 month'][i]} ago</div></div>`).join('')}</div>
+            <div class="m">${ago.format(...ages[i])}</div></div>`).join('')}</div>
         </ytd-browse>`;
       const button = ytAutoLikeToggle.createChannelButton({ onToggle() {} });
       button.update({ enabled: on, channelName: name });

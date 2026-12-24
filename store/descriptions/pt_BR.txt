@@ -1,0 +1,25 @@
+Curta os vídeos dos seus canais favoritos sem precisar se lembrar disso. Toque uma vez no coração ao lado do botão de curtir, e cada vídeo que você abrir desse canal será curtido por você.
+
+COMO FUNCIONA
+1. Abra um vídeo do YouTube de um canal de que você gosta.
+2. Clique no coração à esquerda do botão de curtir. Ele fica dourado e o vídeo é curtido.
+3. A partir daí, os vídeos desse canal são curtidos quando você os abre.
+
+As páginas de canal têm o mesmo botão ao lado de Inscrever-se.
+
+SÓ OS VÍDEOS QUE VOCÊ ABRE
+A extensão não roda em segundo plano, não monitora novos vídeos e nunca curte vídeos que você não abriu. Se você descurtir um vídeo, ele não será curtido de novo.
+
+RECURSOS
+• Curtida automática por canal: você escolhe quais
+• Um polegar dourado nos vídeos que a extensão curtiu por você
+• Um histórico de todos os vídeos curtidos, que você pode abrir, remover ou limpar
+• Opção do sino: canais com o sino de notificações em "All" (Todas) são adicionados automaticamente. Você pode desativar isso em Configurações. Funciona só com o YouTube em inglês; o coração funciona em todos os idiomas
+• Exporte e importe seus canais, histórico e configurações
+• Tema claro e escuro
+• Interface em português (Brasil), inglês, espanhol, hindi, japonês e ucraniano
+
+PRIVACIDADE
+Sem anúncios, sem rastreamento e sem conta. Seus canais e seu histórico ficam no seu navegador e nunca são enviados ao desenvolvedor. Se a sincronização do navegador estiver ativada, sua lista de canais acompanha o seu perfil.
+
+A extensão é gratuita. Este é um projeto independente, sem afiliação com o YouTube ou o Google.

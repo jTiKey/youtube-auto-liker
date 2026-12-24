@@ -1,4 +1,7 @@
 {
+  "ext_description": {
+    "message": "選んだチャンネルの動画を、YouTubeで開いたときに自動で高評価します。バックグラウンドでは動作せず、開いていない動画は高評価されません。"
+  },
   "support_title": {
     "message": "Ko-fiで応援する"
   },

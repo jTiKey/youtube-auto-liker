@@ -86,7 +86,10 @@ This writes `dist/youtube-auto-like-<version>.zip` with only the files the exten
 ```bash
 npm run screenshots
 ```
-This renders `store/shots.html` and `store/promo.html` in headless Chrome or Edge and writes the images to `store/screenshots/`, plus the landing page's copies in `docs/img/`. Run it after changing how the buttons or the popup look. To make only some of them, add part of their names: `npm run screenshots -- 4-history promo`. Set `CHROME_PATH` if the browser isn't found. To preview the pages, run `node store/serve.js`.
+This renders `store/shots.html` and `store/promo.html` in headless Chrome or Edge and writes the images for every language to `store/screenshots/<language>/` (not in git), plus the landing page's copies of the English ones in `docs/img/`. Run it after changing how the buttons or the popup look. To make only some of them, add languages or part of the names: `npm run screenshots -- ja uk 4-history promo`. The texts are in `store/locales/`. Set `CHROME_PATH` if the browser isn't found. To preview the pages, run `node store/serve.js`.
+
+### Store descriptions
+The detailed description for each language is in `store/descriptions/`; paste it into that language's listing in the Chrome Web Store dashboard. The short summary comes from `ext_description` in `_locales/` (132 characters at most), so it changes when a new package is uploaded.
 
 ### Privacy policy page
 `docs/privacy.html` is the hosted version of `PRIVACY.md`, published with GitHub Pages (Settings → Pages → Deploy from a branch → `main`, folder `/docs`) at https://jtikey.github.io/youtube-auto-liker/privacy.html. It is generated, so edit `PRIVACY.md` and then run:
