@@ -132,6 +132,37 @@ describe('heart segment (watch page)', () => {
     assert.equal(document.querySelector('ytd-watch-metadata').style.getPropertyValue('--yt-auto-like-width'), '200px');
   });
 
+  it('replaces YouTube\'s rim light with one around segment + pill', () => {
+    const metadata = document.querySelector('ytd-watch-metadata');
+    const pill = document.getElementById('pill');
+    const toggle = Toggle.create({ onToggle() {} });
+    toggle.element.getBoundingClientRect = () => ({ left: 100, right: 144 });
+    pill.getBoundingClientRect = () => ({ left: 144, right: 300.4 });
+    const light = toggle.element.shadowRoot.querySelector('.light');
+
+    toggle.mount();
+    assert.equal(light.hidden, true, 'a layout without the rim light');
+    assert.equal(metadata.hasAttribute('data-yt-auto-like-light'), false);
+
+    pill.innerHTML = '<yt-light-shape><div></div></yt-light-shape>';
+    toggle.mount();
+    assert.equal(light.hidden, false);
+    assert.equal(light.style.width, '200px');
+    assert.equal(page.window.getComputedStyle(pill.firstChild).visibility, 'hidden');
+
+    toggle.remove();
+    assert.equal(metadata.hasAttribute('data-yt-auto-like-light'), false);
+    assert.notEqual(page.window.getComputedStyle(pill.firstChild).visibility, 'hidden');
+  });
+
+  it('never hides a rim light element that holds the buttons', () => {
+    document.getElementById('pill').innerHTML = '<yt-light-shape><button>Like</button></yt-light-shape>';
+    const toggle = Toggle.create({ onToggle() {} });
+    toggle.mount();
+    assert.equal(toggle.element.shadowRoot.querySelector('.light').hidden, true);
+    assert.equal(document.querySelector('ytd-watch-metadata').hasAttribute('data-yt-auto-like-light'), false);
+  });
+
   it('injects the page-level style once, including the RYD bar fix', () => {
     Toggle.create({ onToggle() {} });
     Toggle.create({ onToggle() {} });
