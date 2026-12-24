@@ -1,0 +1,294 @@
+{
+  "ext_name": {
+    "message": "YouTube Auto-Like: like automat la videoclipuri"
+  },
+  "action_title": {
+    "message": "Canale cu auto-like"
+  },
+  "ext_description": {
+    "message": "Dă like videoclipurilor de pe canalele alese de tine, când le deschizi pe YouTube. Nimic în fundal: doar ce deschizi tu."
+  },
+  "support_title": {
+    "message": "Susține pe Ko-fi"
+  },
+  "tab_channels": {
+    "message": "Canale"
+  },
+  "tab_history": {
+    "message": "Istoric"
+  },
+  "tab_backup": {
+    "message": "Backup"
+  },
+  "tab_settings": {
+    "message": "Setări"
+  },
+  "channels_empty": {
+    "message": "Încă nu ai canale. Deschide un videoclip pe YouTube și dă clic pe <b>inima</b> din stânga butonului de like. Videoclipurile de pe acel canal vor primi like de fiecare dată când le deschizi."
+  },
+  "history_empty": {
+    "message": "Aici vor apărea videoclipurile cărora extensia le dă like în locul tău. Un videoclip primește like doar când îl deschizi pe YouTube."
+  },
+  "clear_history": {
+    "message": "Șterge istoricul"
+  },
+  "clear_history_confirm": {
+    "message": "Dă clic din nou pentru a șterge"
+  },
+  "show_more": {
+    "message": "Arată încă $COUNT$",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "remove_from_history": {
+    "message": "Elimină din istoric"
+  },
+  "stop_auto_liking": {
+    "message": "Oprește auto-like pentru $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "added_ago": {
+    "message": "Adăugat $AGO$",
+    "placeholders": {
+      "ago": { "content": "$1" }
+    }
+  },
+  "via_bell": {
+    "message": "prin clopoțel"
+  },
+  "just_now": {
+    "message": "chiar acum"
+  },
+  "channel_one": {
+    "message": "$N$ canal",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "channel_other": {
+    "message": "$N$ canale",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_one": {
+    "message": "$N$ videoclip",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "video_other": {
+    "message": "$N$ videoclipuri",
+    "placeholders": {
+      "n": { "content": "$1" }
+    }
+  },
+  "backup_export_title": {
+    "message": "Export"
+  },
+  "backup_export_text": {
+    "message": "Salvează canalele, istoricul și setările într-un fișier."
+  },
+  "backup_export_button": {
+    "message": "Exportă în fișier"
+  },
+  "export_done": {
+    "message": "S-au exportat $CHANNELS$ și $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "export_failed": {
+    "message": "Exportul nu a reușit: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "backup_import_title": {
+    "message": "Import"
+  },
+  "backup_import_text": {
+    "message": "Încarcă un fișier exportat de tine. În mod implicit, este combinat cu ce ai deja: canalele și videoclipurile lipsă sunt adăugate și nu se elimină nimic."
+  },
+  "backup_replace": {
+    "message": "Înlocuiește canalele și istoricul meu actual"
+  },
+  "backup_import_button": {
+    "message": "Importă din fișier…"
+  },
+  "backup_import_confirm": {
+    "message": "Dă clic din nou: datele tale vor fi înlocuite"
+  },
+  "importing": {
+    "message": "Se importă…"
+  },
+  "import_invalid_json": {
+    "message": "Acest fișier nu este un JSON valid."
+  },
+  "import_done": {
+    "message": "S-au importat $CHANNELS$ și $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "import_done_skipped": {
+    "message": "S-au importat $CHANNELS$ și $VIDEOS$ ($SKIPPED$ existau deja și au rămas neschimbate).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "replace_done": {
+    "message": "Datele au fost înlocuite cu $CHANNELS$ și $VIDEOS$.",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" }
+    }
+  },
+  "replace_done_skipped": {
+    "message": "Datele au fost înlocuite cu $CHANNELS$ și $VIDEOS$ ($SKIPPED$ existau deja și au rămas neschimbate).",
+    "placeholders": {
+      "channels": { "content": "$1" },
+      "videos": { "content": "$2" },
+      "skipped": { "content": "$3" }
+    }
+  },
+  "from_install": {
+    "message": "Din instalarea $ID$…",
+    "placeholders": {
+      "id": { "content": "$1" }
+    }
+  },
+  "backup_id_title": {
+    "message": "ID-ul instalării"
+  },
+  "backup_id_text": {
+    "message": "Un ID aleatoriu pentru extensia din acest browser. Este inclus în exporturi ca să știi de unde provine un backup și nu este trimis nicăieri."
+  },
+  "copy": {
+    "message": "Copiază"
+  },
+  "copied": {
+    "message": "Copiat"
+  },
+  "settings_bell_label": {
+    "message": "Activează auto-like pentru canalele cu clopoțelul pe „Toate”"
+  },
+  "settings_bell_hint": {
+    "message": "Când setezi clopoțelul de notificări al unui canal pe <b>Toate</b>, auto-like se activează pentru el, iar videoclipurile lui primesc like când le deschizi. Dacă dezactivezi un canal, clopoțelul nu îl va reactiva decât dacă îl setezi din nou pe Toate."
+  },
+  "settings_language_label": {
+    "message": "Limbă"
+  },
+  "settings_language_hint": {
+    "message": "Schimbă limba ferestrei extensiei, a tutorialului și a butoanelor de pe YouTube. Reîncarcă filele YouTube deschise ca să vezi schimbarea."
+  },
+  "settings_language_browser": {
+    "message": "Limba browserului"
+  },
+  "settings_tutorial_label": {
+    "message": "Tutorial"
+  },
+  "settings_tutorial_hint": {
+    "message": "Arată din nou pe YouTube tutorialul de la prima utilizare."
+  },
+  "settings_tutorial_button": {
+    "message": "Arată din nou"
+  },
+  "settings_tutorial_done": {
+    "message": "Gata. Dă clic pe „i”-ul luminos de pe butonul cu inimă al oricărui videoclip YouTube deschis sau al următorului pe care îl deschizi."
+  },
+  "settings_tutorial_error": {
+    "message": "Tutorialul nu a putut fi resetat: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
+  "settings_support_label": {
+    "message": "Susține extensia"
+  },
+  "settings_support_hint": {
+    "message": "Este gratuită și nu are reclame. Dacă ți-e de folos, îmi poți oferi o cafea pe Ko-fi."
+  },
+  "settings_kofi_alt": {
+    "message": "Oferă-mi o cafea pe Ko-fi"
+  },
+  "bell_reason": {
+    "message": "Auto-like este activat deoarece clopoțelul acestui canal este setat pe Toate"
+  },
+  "this_channel": {
+    "message": "acest canal"
+  },
+  "toggle_on": {
+    "message": "Auto-like este activat pentru $NAME$. Dă clic pentru a-l dezactiva.",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_off": {
+    "message": "Dă automat like videoclipurilor de la $NAME$",
+    "placeholders": {
+      "name": { "content": "$1" }
+    }
+  },
+  "toggle_auto_liking": {
+    "message": "Auto-like activ"
+  },
+  "toggle_auto_like": {
+    "message": "Auto-like"
+  },
+  "tutorial_dialog_label": {
+    "message": "Tutorial YouTube Auto-Like"
+  },
+  "tutorial_open": {
+    "message": "Cum funcționează YouTube Auto-Like"
+  },
+  "tutorial_close": {
+    "message": "Închide tutorialul"
+  },
+  "tutorial_back": {
+    "message": "Înapoi"
+  },
+  "tutorial_next": {
+    "message": "Înainte"
+  },
+  "tutorial_done": {
+    "message": "Am înțeles"
+  },
+  "tutorial_1_title": {
+    "message": "YouTube Auto-Like este instalat"
+  },
+  "tutorial_1_body": {
+    "message": "Alege canalele preferate, iar videoclipurile lor vor primi like în locul tău când <b>le deschizi</b>. Nu se întâmplă nimic în fundal: videoclipurile pe care nu le deschizi nu primesc like."
+  },
+  "tutorial_2_title": {
+    "message": "Apasă pe inimă"
+  },
+  "tutorial_2_body": {
+    "message": "Dă clic pe <b>inima</b> de lângă butonul de like și fiecare videoclip de pe acest canal pe care îl deschizi va primi like. Videoclipul la care te uiți primește like imediat, iar un <b style=\"color:#ffd700\">inel auriu</b> arată că auto-like este activat pentru canal. Dă clic din nou pe inimă pentru a-l dezactiva. Paginile canalelor au același comutator lângă butonul de abonare. Se activează și dacă setezi clopoțelul de notificări al canalului pe <b>Toate</b>."
+  },
+  "tutorial_3_title": {
+    "message": "Vezi ce s-a întâmplat"
+  },
+  "tutorial_3_body": {
+    "message": "Un deget mare <b style=\"color:#ffd700\">auriu</b> înseamnă că extensia a dat like videoclipului în locul tău, chiar și când revii la el mai târziu. Videoclipurile cărora le-ai dat like chiar tu arată ca de obicei. Dacă retragi like-ul dat automat unui videoclip, acesta nu va mai primi like."
+  },
+  "tutorial_bell_title": {
+    "message": "Auto-like cu clopoțelul"
+  },
+  "tutorial_bell_body": {
+    "message": "Setează clopoțelul unui canal pe <b>Toate</b> și auto-like se activează și pentru acel canal, așa că videoclipurile lui primesc like când le deschizi. Dacă dezactivezi auto-like, rămâne dezactivat până când setezi din nou clopoțelul pe Toate."
+  },
+  "tutorial_4_title": {
+    "message": "Canale și istoric"
+  },
+  "tutorial_4_body": {
+    "message": "Dă clic pe pictograma extensiei din bara de instrumente Chrome pentru a gestiona canalele, a vedea toate videoclipurile cărora extensia le-a dat like și a schimba setări precum auto-like pentru canalele cu clopoțelul pe „Toate”."
+  }
+}

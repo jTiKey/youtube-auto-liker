@@ -1,4 +1,10 @@
 {
+  "ext_name": {
+    "message": "YouTube Auto-Like: 動画を自動で高評価"
+  },
+  "action_title": {
+    "message": "自動高評価のチャンネル"
+  },
   "ext_description": {
     "message": "選んだチャンネルの動画を、YouTubeで開いたときに自動で高評価します。バックグラウンドでは動作せず、開いていない動画は高評価されません。"
   },

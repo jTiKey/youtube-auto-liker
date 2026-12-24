@@ -13,6 +13,7 @@ it('packs exactly the files the extension uses, and nothing for development', ()
     '_locales/hi/messages.json',
     '_locales/ja/messages.json',
     '_locales/pt_BR/messages.json',
+    '_locales/ro/messages.json',
     '_locales/uk/messages.json',
     'collaborators.js',
     'content.js',

@@ -1,4 +1,10 @@
 {
+  "ext_name": {
+    "message": "YouTube Auto-Like: curtir vídeos automaticamente"
+  },
+  "action_title": {
+    "message": "Canais com curtida automática"
+  },
   "ext_description": {
     "message": "Curte vídeos dos canais que você escolher quando você os abre no YouTube. Nada roda em segundo plano: só os que você abre."
   },

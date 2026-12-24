@@ -17,7 +17,7 @@ FEATURES
 • Bell option: channels with the notification bell on "All" are added automatically. You can turn this off in Settings
 • Export and import your channels, history and settings
 • Light and dark theme
-• Interface in English, Spanish, Portuguese (Brazil), Hindi, Japanese and Ukrainian
+• Interface in English, Spanish, Portuguese (Brazil), Hindi, Japanese, Romanian and Ukrainian
 
 PRIVACY
 No ads, no tracking and no account. Your channels and history are kept in your browser and are never sent to the developer. If browser sync is on, your channel list follows your browser profile.

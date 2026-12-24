@@ -7,7 +7,7 @@
 const ytAutoLikeI18n = (() => {
   'use strict';
 
-  const SUPPORTED = ['en', 'es', 'pt_BR', 'hi', 'ja', 'uk'];
+  const SUPPORTED = ['en', 'es', 'pt_BR', 'hi', 'ja', 'ro', 'uk'];
   const SETTINGS_KEY = 'settings';
   const browserGetMessage = chrome.i18n.getMessage.bind(chrome.i18n);
   let messages = null; // { key: { message, placeholders? } } for the chosen language

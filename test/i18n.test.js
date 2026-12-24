@@ -108,6 +108,13 @@ describe('i18n: popup', () => {
 
 describe('_locales', () => {
   const english = messagesOf('en');
+
+  it('has every message the manifest uses', () => {
+    const keys = [...readFile('manifest.json').matchAll(/__MSG_(\w+)__/g)].map(([, key]) => key);
+    assert.deepEqual(keys.sort(), ['action_title', 'ext_description', 'ext_name']);
+    keys.forEach((key) => assert.ok(english[key], key));
+  });
+
   for (const lang of LANGUAGES) {
     it(`${lang} has the same messages and placeholders as English`, () => {
       const messages = messagesOf(lang);

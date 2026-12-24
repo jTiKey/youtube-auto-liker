@@ -42,7 +42,10 @@ describe('store texts', () => {
         .forEach((key) => assert.equal(texts[key].length, english[key].length, key));
       const description = readFile(`store/descriptions/${lang}.txt`).trim();
       assert.ok(description.length > 0 && description.length <= 16000);
-      const summary = JSON.parse(readFile(`_locales/${lang}/messages.json`)).ext_description.message;
+      const messages = JSON.parse(readFile(`_locales/${lang}/messages.json`));
+      const title = messages.ext_name.message;
+      assert.ok(title.startsWith('YouTube Auto-Like') && title.length <= 75, `title is ${title.length} characters`);
+      const summary = messages.ext_description.message;
       assert.ok(summary.length <= 132, `summary is ${summary.length} characters`);
     });
   }

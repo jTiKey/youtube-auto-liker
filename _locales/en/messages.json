@@ -1,4 +1,10 @@
 {
+  "ext_name": {
+    "message": "YouTube Auto-Like: like videos automatically"
+  },
+  "action_title": {
+    "message": "Auto-liked channels"
+  },
   "ext_description": {
     "message": "Likes videos from channels you pick, when you open them on YouTube. Nothing runs in the background: unopened videos aren't liked."
   },

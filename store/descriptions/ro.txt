@@ -1,0 +1,25 @@
+Dă like videoclipurilor de pe canalele tale preferate fără să mai fie nevoie să-ți amintești. Apasă o dată pe inima de lângă butonul de like și fiecare videoclip de pe acel canal pe care îl deschizi va primi like în locul tău.
+
+CUM FUNCȚIONEAZĂ
+1. Deschide pe YouTube un videoclip de pe un canal care îți place.
+2. Dă clic pe inima din stânga butonului de like. Devine aurie, iar videoclipul primește like.
+3. De atunci înainte, videoclipurile de pe acel canal primesc like când le deschizi.
+
+Paginile canalelor au același comutator lângă butonul de abonare.
+
+DOAR VIDEOCLIPURILE PE CARE LE DESCHIZI
+Extensia nu rulează în fundal, nu urmărește apariția videoclipurilor noi și nu dă niciodată like videoclipurilor pe care nu le-ai deschis. Dacă retragi like-ul unui videoclip, acesta nu va mai primi like.
+
+FUNCȚII
+• Auto-like pentru fiecare canal în parte: tu alegi care
+• Un deget mare auriu la videoclipurile cărora extensia le-a dat like în locul tău
+• Un istoric al tuturor acestor videoclipuri, pe care le poți deschide sau elimina; poți șterge și tot istoricul
+• Opțiunea clopoțel: canalele cu clopoțelul de notificări pe „Toate” sunt adăugate automat. O poți dezactiva din Setări
+• Exportă și importă canalele, istoricul și setările
+• Temă deschisă și întunecată
+• Interfață în română, engleză, spaniolă, portugheză (Brazilia), hindi, japoneză și ucraineană
+
+CONFIDENȚIALITATE
+Fără reclame, fără urmărire și fără cont. Canalele și istoricul se păstrează în browserul tău și nu sunt trimise niciodată dezvoltatorului. Dacă sincronizarea browserului este activată, lista de canale se sincronizează cu profilul tău de browser.
+
+Extensia este gratuită. Este un proiect independent, neafiliat cu YouTube sau Google.

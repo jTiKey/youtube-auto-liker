@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "default_locale": "en",
-  "name": "YouTube Auto-Like",
-  "version": "2.4",
+  "name": "__MSG_ext_name__",
+  "short_name": "YouTube Auto-Like",
+  "version": "2.5",
   "permissions": [
     "storage"
   ],
   "description": "__MSG_ext_description__",
   "action": {
-    "default_title": "Auto-liked channels",
+    "default_title": "__MSG_action_title__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -48,6 +49,7 @@
         "_locales/hi/messages.json",
         "_locales/ja/messages.json",
         "_locales/pt_BR/messages.json",
+        "_locales/ro/messages.json",
         "_locales/uk/messages.json"
       ],
       "matches": [

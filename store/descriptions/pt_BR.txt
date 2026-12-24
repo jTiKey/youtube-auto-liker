@@ -17,7 +17,7 @@ RECURSOS
 • Opção do sino: canais com o sino de notificações em "Todas" são adicionados automaticamente. Você pode desativar isso em Configurações
 • Exporte e importe seus canais, histórico e configurações
 • Tema claro e escuro
-• Interface em português (Brasil), inglês, espanhol, hindi, japonês e ucraniano
+• Interface em português (Brasil), inglês, espanhol, hindi, japonês, romeno e ucraniano
 
 PRIVACIDADE
 Sem anúncios, sem rastreamento e sem conta. Seus canais e seu histórico ficam no seu navegador e nunca são enviados ao desenvolvedor. Se a sincronização do navegador estiver ativada, sua lista de canais acompanha o seu perfil.

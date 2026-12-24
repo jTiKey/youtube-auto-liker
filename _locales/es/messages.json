@@ -1,4 +1,10 @@
 {
+  "ext_name": {
+    "message": "YouTube Auto-Like: me gusta automático"
+  },
+  "action_title": {
+    "message": "Canales con auto-like"
+  },
   "ext_description": {
     "message": "Da me gusta a los videos de los canales que elijas cuando los abres en YouTube. Nada en segundo plano: solo los que abres."
   },

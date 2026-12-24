@@ -17,7 +17,7 @@ FUNCIONES
 • Opción de la campana: los canales con la campana de notificaciones en «Todas» se añaden automáticamente. Puedes desactivarlo en Ajustes
 • Exporta e importa tus canales, historial y ajustes
 • Tema claro y oscuro
-• Interfaz en español, inglés, portugués (Brasil), hindi, japonés y ucraniano
+• Interfaz en español, inglés, portugués (Brasil), hindi, japonés, rumano y ucraniano
 
 PRIVACIDAD
 Sin anuncios, sin rastreo y sin cuenta. Tus canales y tu historial se guardan en tu navegador y nunca se envían al desarrollador. Si la sincronización del navegador está activada, tu lista de canales te acompaña en tu perfil.
