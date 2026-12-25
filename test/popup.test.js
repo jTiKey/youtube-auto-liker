@@ -211,6 +211,36 @@ describe('popup: settings tab', () => {
     assert.equal(chrome.storage.sync.data.has('settings'), false);
   });
 
+  it('hides each explanation behind an "i" that shows it', async () => {
+    const { document } = open({ query: '?tab=settings' });
+    await waitUntil(() => $(document, 'setting-bell').checked, { message: 'settings shown' });
+    const settings = [...document.querySelectorAll('.setting, .backup .heading')];
+    assert.equal(settings.length, 12, '9 settings and 3 backup sections');
+    const display = (el) => document.defaultView.getComputedStyle(el).display;
+    settings.forEach((setting) => {
+      $(document, setting.closest('section').id.replace('panel', 'tab')).click(); // hidden tabs can't be focused
+      const hint = setting.querySelector('.hint');
+      const info = setting.querySelector('.info');
+      assert.equal(display(hint), 'none');
+      info.focus();
+      assert.equal(display(hint), 'block');
+      info.blur();
+      assert.equal(display(hint), 'none');
+      assert.equal(info.getAttribute('aria-labelledby'), hint.id);
+    });
+  });
+
+  it('clicking the "i" does not flip the switch, clicking the label does', async () => {
+    const { document } = open({ query: '?tab=settings' });
+    const input = $(document, 'setting-bell');
+    await waitUntil(() => input.checked, { message: 'switch on' });
+    const setting = input.closest('.setting');
+    setting.querySelector('.info').click();
+    assert.equal(input.checked, true);
+    setting.querySelector('.label').click();
+    assert.equal(input.checked, false);
+  });
+
   it('"Show again" resets the tutorial', async () => {
     const { document, chrome } = open({ local: { tutorialSeen: true, installId: 'x' }, query: '?tab=settings' });
     $(document, 'show-tutorial').click();

@@ -66,7 +66,8 @@
     footer button:hover { background: var(--hover); color: var(--fg); }
 
     .backup { padding: 4px 16px 14px; }
-    .backup h2 { font-size: 13px; font-weight: 500; margin: 12px 0 2px; }
+    .heading { position: relative; margin: 14px 0 8px; }
+    .heading h2 { display: inline; font-size: 13px; font-weight: 500; }
     .backup p { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
     .action { border: 0; border-radius: 16px; padding: 7px 14px; cursor: pointer;
       font: 500 13px Roboto, Arial, sans-serif; background: var(--gold); color: #0f0f0f; }
@@ -82,19 +83,32 @@
       font-size: 11px; color: var(--muted); }
 
     .settings { padding: 8px 0; }
-    .setting { display: flex; gap: 16px; align-items: flex-start; padding: 8px 16px; }
+    .setting { display: flex; gap: 16px; align-items: center; position: relative; padding: 8px 16px; }
     label.setting { cursor: pointer; }
     label.setting:hover { background: var(--hover); }
     .setting .action { flex: none; }
     .setting .text { flex: 1; }
-    .setting .label { display: block; font-weight: 500; }
-    .setting .hint { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-    .setting .hint b { color: var(--fg); font-weight: 500; }
+    .setting .label { font-weight: 500; }
+    /* The explanation: a bubble shown by the "i" that popup.js puts before it. */
+    .hint { display: none; position: absolute; z-index: 1; left: 16px; right: 16px; top: calc(100% - 2px);
+      padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .3); font-size: 12px; pointer-events: none; }
+    .hint.above { top: auto; bottom: calc(100% - 2px); }
+    .heading .hint { left: 0; right: 0; top: calc(100% + 4px); }
+    .heading .hint.above { top: auto; bottom: calc(100% + 4px); }
+    .info:hover + .hint, .info:focus + .hint { display: block; }
+    .info { width: 16px; height: 16px; margin-left: 6px; padding: 0; border: 1px solid currentColor; border-radius: 50%;
+      background: none; color: var(--muted); font: 600 10px/1 Roboto, Arial, sans-serif; vertical-align: 1px; cursor: help; }
+    .info:hover, .info:focus { color: var(--fg); }
+    .info:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .setting .result { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .setting .result:empty { display: none; }
+    .hint b { color: var(--fg); font-weight: 500; }
     .setting select { flex: none; max-width: 140px; border: 0; border-radius: 16px; padding: 5px 8px; cursor: pointer;
       font: 13px Roboto, Arial, sans-serif; background: var(--hover); color: var(--fg); }
     /* Solid, because Chrome draws the see-through colour above over white in the open list. */
     .setting option { background: var(--bg); color: var(--fg); }
-    .switch { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 2px 0 0;
+    .switch { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0;
       border-radius: 10px; background: var(--track); cursor: pointer; transition: background .2s; }
     .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
       border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .2s; }
@@ -165,22 +179,28 @@
 
   <section id="panel-backup" role="tabpanel" hidden>
     <div class="backup">
-      <h2 data-i18n="backup_export_title">Export</h2>
-      <p data-i18n="backup_export_text">Save your channels, history and settings to a file.</p>
+      <div class="heading">
+        <h2 data-i18n="backup_export_title">Export</h2>
+        <span class="hint" data-i18n="backup_export_text">Save your channels, history and settings to a file.</span>
+      </div>
       <button type="button" class="action" id="export" data-i18n="backup_export_button">Export to file</button>
 
-      <h2 data-i18n="backup_import_title">Import</h2>
-      <p data-i18n="backup_import_text">Load a file you exported. By default it's merged with what you have:
-        missing channels and videos are added, nothing is removed.</p>
+      <div class="heading">
+        <h2 data-i18n="backup_import_title">Import</h2>
+        <span class="hint" data-i18n="backup_import_text">Load a file you exported. By default it's merged with what you have:
+        missing channels and videos are added, nothing is removed.</span>
+      </div>
       <label class="check"><input type="checkbox" id="replace"> <span data-i18n="backup_replace">Replace my current
         channels and history instead</span></label>
       <button type="button" class="action" id="import" data-i18n="backup_import_button">Import from file…</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
       <p class="status" id="backup-status" role="status"></p>
 
-      <h2 data-i18n="backup_id_title">Install ID</h2>
-      <p data-i18n="backup_id_text">A random ID for this browser's copy of the extension. It's included in
-        exports so you can tell where a backup came from, and is never sent anywhere.</p>
+      <div class="heading">
+        <h2 data-i18n="backup_id_title">Install ID</h2>
+        <span class="hint" data-i18n="backup_id_text">A random ID for this browser's copy of the extension. It's included in
+        exports so you can tell where a backup came from, and is never sent anywhere.</span>
+      </div>
       <div class="id-row"><code id="install-id">…</code>
         <button type="button" class="action small" id="copy-id" data-i18n="copy">Copy</button></div>
     </div>
@@ -202,14 +222,14 @@
           <option value="90%" data-i18n="timer_most">Near the end</option>
         </select>
       </div>
-      <label class="setting">
+      <label class="setting" for="setting-shorts">
         <span class="text">
           <span class="label" data-i18n="settings_shorts_label">Like Shorts too</span>
           <span class="hint" data-i18n="settings_shorts_hint">Shorts from your channels are liked as well when you open them or scroll to them.</span>
         </span>
         <input type="checkbox" id="setting-shorts" class="switch" role="switch">
       </label>
-      <label class="setting">
+      <label class="setting" for="setting-bell">
         <span class="text">
           <span class="label" data-i18n="settings_bell_label">Turn on auto-like for channels with the bell on "All"</span>
           <span class="hint" data-i18n="settings_bell_hint">When you've set a channel's notification bell to <b>All</b>,
@@ -219,7 +239,7 @@
         </span>
         <input type="checkbox" id="setting-bell" class="switch" role="switch">
       </label>
-      <label class="setting">
+      <label class="setting" for="setting-live">
         <span class="text">
           <span class="label" data-i18n="settings_live_label">Skip live streams</span>
           <span class="hint" data-i18n="settings_live_hint">Streams and premieres aren't liked while they're live.</span>
@@ -269,7 +289,8 @@
       <div class="setting">
         <span class="text">
           <span class="label" data-i18n="settings_tutorial_label">Tutorial</span>
-          <span class="hint" id="tutorial-status" data-i18n="settings_tutorial_hint">Show the first-run tutorial again on YouTube.</span>
+          <span class="hint" data-i18n="settings_tutorial_hint">Show the first-run tutorial again on YouTube.</span>
+          <span class="result" id="tutorial-status" role="status"></span>
         </span>
         <button type="button" class="action small" id="show-tutorial" data-i18n="settings_tutorial_button">Show again</button>
       </div>

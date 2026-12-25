@@ -90,7 +90,6 @@ const ytAutoLikeToggle = (() => {
       cursor: pointer; color: var(--fg); background: var(--bg); border: 0;
       transition: background-color .2s ease, color .2s ease, box-shadow .25s ease;
     }
-    button:hover { background: var(--bg-hover); }
     button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     svg { flex: none; fill: currentColor; transition: transform .15s ease; }
     button:active svg { transform: scale(.85); }
@@ -100,6 +99,16 @@ const ytAutoLikeToggle = (() => {
     button[aria-pressed="true"] svg { color: var(--gold); animation: pop .3s ease; }
     @keyframes pop { 50% { transform: scale(1.2); } }
     button[disabled] { opacity: .5; cursor: default; }
+    /* Looks like YouTube's own tooltips, which are the same in both themes. */
+    .tooltip {
+      position: fixed; inset: auto; margin: 0; border: 0; padding: 8px;
+      box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px);
+      color: #fff; background: rgba(97, 97, 97, .9); border-radius: 4px;
+      font: 400 12px/18px "Roboto", "Arial", sans-serif; overflow-wrap: anywhere;
+      pointer-events: none; visibility: hidden;
+    }
+    .tooltip.shown { visibility: visible; animation: tooltip-in .15s ease; }
+    @keyframes tooltip-in { from { opacity: 0; } }
   `;
 
   // Heart segment on the watch page.
@@ -154,6 +163,58 @@ const ytAutoLikeToggle = (() => {
     (document.head || document.documentElement).appendChild(style);
   }
 
+  // YouTube-style tooltip centered below `button`, shown on hover and keyboard
+  // focus. It's a popover (where supported), so the page can't clip or cover it.
+  // Hidden from screen readers: the button's aria-label has the same text.
+  function createTooltip(root, button) {
+    const GAP = 16; // px below the button, like YouTube's
+    const EDGE = 8; // px, minimum distance from the window's sides
+    const tooltip = document.createElement('div');
+    tooltip.className = 'tooltip';
+    tooltip.setAttribute('popover', 'manual');
+    tooltip.setAttribute('aria-hidden', 'true');
+    root.append(tooltip);
+
+    function place() {
+      const anchor = button.getBoundingClientRect();
+      const { width } = tooltip.getBoundingClientRect();
+      const max = document.documentElement.clientWidth - width - EDGE;
+      const left = anchor.left + (anchor.width - width) / 2;
+      tooltip.style.left = `${Math.max(EDGE, Math.min(left, max))}px`;
+      tooltip.style.top = `${anchor.bottom + GAP}px`;
+    }
+
+    function hide() {
+      tooltip.classList.remove('shown');
+      tooltip.togglePopover?.(false);
+      window.removeEventListener('scroll', hide, true);
+    }
+
+    function show() {
+      if (!tooltip.textContent) return; // state not known yet
+      tooltip.togglePopover?.(true);
+      tooltip.classList.add('shown');
+      place();
+      window.addEventListener('scroll', hide, true);
+    }
+
+    // Touch has no hover: a tap would leave the tooltip on screen.
+    button.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') show(); });
+    button.addEventListener('pointerleave', hide);
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) show(); });
+    button.addEventListener('blur', hide);
+    button.addEventListener('click', hide);
+
+    return {
+      hide,
+      setText(text) {
+        if (tooltip.textContent === text) return;
+        tooltip.textContent = text;
+        if (tooltip.classList.contains('shown')) place();
+      },
+    };
+  }
+
   function getMetadata() {
     return document.querySelector('ytd-watch-metadata');
   }
@@ -173,6 +234,7 @@ const ytAutoLikeToggle = (() => {
     const button = root.querySelector('button');
     const ring = root.querySelector('.ring');
     const light = root.querySelector('.light');
+    const tooltip = createTooltip(root, button);
 
     button.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -223,11 +285,12 @@ const ytAutoLikeToggle = (() => {
         button.disabled = false;
         button.setAttribute('aria-pressed', String(enabled));
         button.setAttribute('aria-label', text);
-        button.title = text;
+        tooltip.setText(text);
         ring.classList.toggle('on', enabled);
       },
 
       remove() {
+        tooltip.hide();
         host.remove();
         const metadata = getMetadata();
         if (metadata && !document.querySelector(HOST_TAG)) {
@@ -255,6 +318,7 @@ const ytAutoLikeToggle = (() => {
   const CHANNEL_CSS = `
     ${SHARED_CSS}
     :host { margin-left: 8px; }
+    button:hover { background: var(--bg-hover); }
     button {
       display: inline-flex; align-items: center; gap: 6px;
       height: 40px; padding: 0 16px 0 12px; border-radius: 20px;
@@ -281,6 +345,7 @@ const ytAutoLikeToggle = (() => {
       <button type="button" aria-pressed="false" disabled>${HEART_ICON}<span>${chrome.i18n.getMessage('toggle_auto_like')}</span></button>`;
     const button = root.querySelector('button');
     const label = root.querySelector('span');
+    const tooltip = createTooltip(root, button);
 
     button.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -307,11 +372,12 @@ const ytAutoLikeToggle = (() => {
         button.disabled = false;
         button.setAttribute('aria-pressed', String(enabled));
         button.setAttribute('aria-label', text);
-        button.title = text;
+        tooltip.setText(text);
         label.textContent = chrome.i18n.getMessage(enabled ? 'toggle_auto_liking' : 'toggle_auto_like');
       },
 
       remove() {
+        tooltip.hide();
         host.remove();
       },
     };

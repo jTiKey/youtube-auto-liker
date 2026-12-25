@@ -98,7 +98,7 @@ describe('heart segment (watch page)', () => {
     toggle.update({ enabled: false, channelName: 'Chan' });
     assert.equal(button.getAttribute('aria-pressed'), 'false');
     assert.equal(button.getAttribute('aria-label'), 'Auto-like videos from Chan');
-    assert.equal(button.title, 'Auto-like videos from Chan');
+    assert.equal(button.title, '', 'no native tooltip next to ours');
     assert.equal(ring.classList.contains('on'), false);
 
     toggle.update({ enabled: true, channelName: 'Chan' });
@@ -108,6 +108,37 @@ describe('heart segment (watch page)', () => {
 
     toggle.update({ enabled: false });
     assert.equal(button.getAttribute('aria-label'), 'Auto-like videos from this channel');
+  });
+
+  it('shows a tooltip on hover, but not on touch', () => {
+    const toggle = Toggle.create({ onToggle() {} });
+    toggle.mount();
+    const button = shadowButton(toggle.element);
+    const tooltip = toggle.element.shadowRoot.querySelector('.tooltip');
+    const shown = () => tooltip.classList.contains('shown');
+    const point = (type, pointerType = 'mouse') =>
+      button.dispatchEvent(new page.window.PointerEvent(type, { pointerType }));
+
+    point('pointerenter');
+    assert.equal(shown(), false, 'state not known yet');
+
+    toggle.update({ enabled: false, channelName: 'Chan' });
+    point('pointerenter', 'touch');
+    assert.equal(shown(), false, 'touch');
+    point('pointerenter');
+    assert.equal(shown(), true);
+    assert.equal(tooltip.textContent, 'Auto-like videos from Chan');
+    point('pointerleave');
+    assert.equal(shown(), false);
+
+    point('pointerenter');
+    button.click();
+    assert.equal(shown(), false, 'clicked');
+  });
+
+  it('keeps its background on hover', () => {
+    const { shadowRoot } = Toggle.create({ onToggle() {} }).element;
+    assert.doesNotMatch(shadowRoot.querySelector('style').textContent, /button:hover/);
   });
 
   it('calls onToggle on click without the click reaching YouTube', () => {

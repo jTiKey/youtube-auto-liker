@@ -263,6 +263,40 @@
     location.href = `popup.html?${isFullTab ? 'full=1&' : ''}tab=settings`;
   });
 
+  // Puts an "i" button before each explanation (Settings and Backup tabs); the CSS shows the
+  // explanation while the button is hovered or focused.
+  document.querySelectorAll('.hint').forEach((hint, i) => {
+    hint.id = `hint-${i}`;
+
+    const info = document.createElement('button');
+    info.type = 'button';
+    info.className = 'info';
+    info.textContent = 'i';
+    info.setAttribute('aria-labelledby', hint.id);
+    hint.before(info);
+    // Otherwise the switch's name would include the button's.
+    const input = hint.closest('.setting')?.querySelector('input');
+    if (input) {
+      const label = hint.parentNode.querySelector('.label');
+      label.id = `label-${i}`;
+      input.setAttribute('aria-labelledby', label.id);
+    }
+
+    // Opens upwards when there's no room below.
+    const place = () => {
+      hint.classList.remove('above');
+      hint.classList.toggle('above', hint.getBoundingClientRect().bottom > document.documentElement.clientHeight);
+    };
+    info.addEventListener('pointerenter', () => {
+      // A clicked "i" keeps focus: close its explanation, so only one is open.
+      const open = document.activeElement;
+      if (open !== info && open?.classList.contains('info')) open.blur();
+      place();
+    });
+    info.addEventListener('focus', place);
+    info.addEventListener('click', (e) => e.preventDefault()); // don't flip the switch
+  });
+
   $('show-tutorial').addEventListener('click', async () => {
     try {
       await ytAutoLikeStorage.resetTutorial();
