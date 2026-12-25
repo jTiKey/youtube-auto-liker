@@ -113,11 +113,13 @@
     }
   }
 
-  // The permanent ID of the channel with this path, or undefined. `el` is the
-  // element collaborators.js describes.
-  function getChannelCid(id, getElement) {
+  // { cid, picture } of the channel with this path (its permanent ID and the
+  // address of its picture), or {}. getElement() is the element
+  // collaborators.js describes.
+  function getChannelInfo(id, getElement) {
     const info = readJson(READ_CHANNEL_EVENT, CHANNEL_ATTR, getElement);
-    return info && pathOf(info.url).toLowerCase() === id.toLowerCase() ? info.cid : undefined;
+    return info && pathOf(info.url).toLowerCase() === id.toLowerCase()
+      ? { cid: info.cid, picture: info.picture } : {};
   }
 
   // After SPA navigation the previous video's DOM can linger briefly; make sure
@@ -156,9 +158,9 @@
     const owner = getMetadata()?.querySelector(`#owner [${OWNERS_ATTR}]`);
     if (!owner) return [];
     try {
-      return JSON.parse(owner.getAttribute(OWNERS_ATTR)).map(({ url, name, cid }) => {
+      return JSON.parse(owner.getAttribute(OWNERS_ATTR)).map(({ url, name, cid, picture }) => {
         const id = pathOf(url);
-        return { id, name: name.trim() || id, cid };
+        return { id, name: name.trim() || id, cid, picture };
       });
     } catch (e) {
       return [];
@@ -172,8 +174,8 @@
     const id = pathOf(link.href);
     if (!id || id === '/') return null;
     const name = (metadata.querySelector('#owner ytd-channel-name')?.innerText || link.innerText || '').trim();
-    const cid = getChannelCid(id, () => metadata.querySelector(`#owner [${CHANNEL_ATTR}]`));
-    return { id, name: name || id, cid };
+    const info = getChannelInfo(id, () => metadata.querySelector(`#owner [${CHANNEL_ATTR}]`));
+    return { id, name: name || id, ...info };
   }
 
   function setState(state, el = getMetadata()) {
@@ -462,6 +464,7 @@
         const { cid } = channel;
         if (next) await ytAutoLikeStorage.enableChannel(channel.id, channel.name, { ...options, cid });
         else await ytAutoLikeStorage.disableChannel(channel.id, { ...options, cid });
+        if (next) ytAutoLikeStorage.savePicture(channel.id, channel.picture); // for the popup
         return true;
       } catch (e) {
         enabled = previous;
@@ -491,6 +494,7 @@
 
     ytAutoLikeTutorial.maybeShow();
 
+    if (enabled) ytAutoLikeStorage.savePicture(channel.id, channel.picture); // new, or changed
     if (enabled) requestLike(run, 'channel is on');
     else log('auto-like is off for', channel.id);
 
@@ -616,8 +620,8 @@
       return null;
     }
     const name = (header.querySelector('h1, yt-dynamic-text-view-model')?.innerText || '').trim();
-    const cid = getChannelCid(`/${handle}`, () => header.closest(`[${CHANNEL_ATTR}]`));
-    return { id: `/${handle}`, name: name || handle, cid };
+    const info = getChannelInfo(`/${handle}`, () => header.closest(`[${CHANNEL_ATTR}]`));
+    return { id: `/${handle}`, name: name || handle, ...info };
   }
 
   async function handleChannel(channelPath, run) {
@@ -648,6 +652,7 @@
         const { cid } = channel;
         if (next) await ytAutoLikeStorage.enableChannel(channel.id, channel.name, { ...options, cid });
         else await ytAutoLikeStorage.disableChannel(channel.id, { ...options, cid });
+        if (next) ytAutoLikeStorage.savePicture(channel.id, channel.picture); // for the popup
         log(next ? 'auto-like on for' : 'auto-like off for', channel.id);
         return true;
       } catch (e) {
@@ -658,6 +663,8 @@
         return false;
       }
     }
+
+    if (enabled) ytAutoLikeStorage.savePicture(channel.id, channel.picture); // new, or changed
 
     const button = ytAutoLikeToggle.createChannelButton({
       onToggle: () => setChannelEnabled(!enabled, enabled ? { optOut: true } : {}),

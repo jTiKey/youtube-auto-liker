@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Effective Date:** December 24, 2026
+**Effective Date:** December 25, 2026
 
 ## Overview
 
@@ -26,6 +26,9 @@ The history covers only videos the Extension liked. It does not record other vid
 ### Your auto-liked channels
 For each channel you turn auto-like on for, the Extension saves the channel's address (for example `/@channelname`), name and permanent YouTube channel ID (so it still works when the channel changes its address), when you added it, and whether it was turned on by the notification-bell setting. For channels you turn off yourself, it saves the channel's address, ID and the time, so the bell setting doesn't turn them back on. This list uses Chrome sync storage. If Chrome sync is on, Google syncs the list between your signed-in browsers, the same way it syncs other extension settings. You can remove channels from the popup.
 
+### Channel pictures
+For channels that are on, the Extension keeps a small copy of the channel's public picture, so the popup can show it. It is copied from Google's image servers for YouTube (`yt3.ggpht.com` or `yt3.googleusercontent.com`) while you are on YouTube, when the channel is turned on, or when you visit it or open the Extension's checklist and there is no copy yet or the picture has changed. The copy is kept in the browser's local extension storage on this device only, is not part of backups, and is deleted after the channel is turned off. Opening the popup does not load anything from the internet.
+
 ### Settings, tutorial and install ID
 The Extension also saves:
 - its own settings
@@ -41,7 +44,7 @@ To work, the Extension reads parts of the YouTube video, Short or channel page y
 - whether the like button is already pressed
 - the state of the channel's notification bell, when the bell setting is on (it is by default; you can turn it off in the popup's Settings tab)
 
-If you open the Extension's checklist on YouTube's page of your subscriptions, it also reads the channels listed there (name, address, channel ID and bell state) to show them. Only the channels you turn on or off are saved.
+If you open the Extension's checklist on YouTube's page of your subscriptions, it also reads the channels listed there (name, address, channel ID, bell state and the address of the picture) to show them. Only the channels you turn on or off are saved.
 
 It uses this only to decide whether to like the video, and to show its buttons and that checklist. Nothing is kept except the history and channel list described above.
 
@@ -49,11 +52,11 @@ It uses this only to decide whether to like the video, and to show its buttons a
 - Your name, email address, Google or YouTube account details, or passwords
 - Your location or IP address
 - Your keystrokes, mouse movements or scrolling
-- Any website other than `https://www.youtube.com`
+- Any website other than `https://www.youtube.com` (channel pictures come from Google's image servers for YouTube, as described above)
 
 ## How Information Is Used and Shared
 
-- **Never sent anywhere.** The Extension has no server and makes no network requests of its own. The developer never receives any of your data.
+- **Never sent anywhere.** The Extension has no server, and the developer never receives any of your data. The only network requests the Extension makes are to download channel pictures from Google's image servers, which YouTube's own pages use too. They are sent without cookies or your account, but like any download they show Google your IP address and which picture is requested.
 - **Not sold or shared.** Your data is never sold or transferred to third parties.
 - **Only for the Extension's purpose.** Data is used only to auto-like videos from the channels you chose and to show you what was liked. It is not used for advertising, analytics, profiling, or to determine creditworthiness or for lending purposes.
 - **Google:** Chrome sync storage is run by Google. If Chrome sync is on, Google syncs your channel list under its own privacy policy, like any other extension's synced settings.

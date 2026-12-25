@@ -211,6 +211,40 @@ describe('popup: settings tab', () => {
     assert.equal(chrome.storage.sync.data.has('settings'), false);
   });
 
+  it('shows the saved picture of a channel, or its initial', async () => {
+    const data = 'data:image/png;base64,AAAA';
+    const { document, chrome } = open({
+      sync: channels(['/@a', 'Alpha', 2], ['/@b', '«бета»', 1]),
+      local: { 'picture:/@a': { url: 'x', data }, 'picture:/@gone': { url: 'x', data } },
+    });
+    await waitUntil(() => rows(document, 'channels').length === 2, { message: 'rows' });
+    const [a, b] = rows(document, 'channels').map((li) => li.querySelector('.avatar'));
+    assert.equal(a.src, data);
+    assert.equal(b.textContent, 'Б');
+    await waitUntil(() => !chrome.storage.local.data.has('picture:/@gone'), { message: 'old picture removed' });
+    chrome.storage.local.set({ 'picture:/@b': { url: 'x', data } });
+    await waitUntil(() => document.querySelectorAll('#channels img').length === 2, { message: 'new picture shown' });
+  });
+
+  it("shows the channel's picture or initial in the history", async () => {
+    const data = 'data:image/png;base64,AAAA';
+    const video = (channelId, channelName, likedAt) => ({ title: 'Video', channelId, channelName, reason: 'x', likedAt });
+    const { document } = open({
+      sync: channels(['/@a', 'Alpha', 1]),
+      local: {
+        'picture:/@a': { url: 'x', data },
+        'video:video000001': video('/@a', 'Alpha', 3),
+        'video:video000002': video('/@off', 'Off', 2),
+        'video:video000003': { title: 'Old entry', likedAt: 1 },
+      },
+    });
+    await waitUntil(() => rows(document, 'history').length === 3, { message: 'rows' });
+    const [a, off, old] = rows(document, 'history').map((li) => li.querySelector('.avatar'));
+    assert.equal(a.src, data);
+    assert.equal(off.textContent, 'O');
+    assert.equal(old.textContent, '#');
+  });
+
   it('hides each explanation behind an "i" that shows it', async () => {
     const { document } = open({ query: '?tab=settings' });
     await waitUntil(() => $(document, 'setting-bell').checked, { message: 'settings shown' });

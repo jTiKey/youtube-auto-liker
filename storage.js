@@ -15,6 +15,8 @@
 // big for sync's 512-item limit; local holds ~10 MB, tens of thousands of
 // entries):
 //   "video:<videoId>" -> { title, channelId, channelName, likedAt, reason }
+// and small copies of the pictures of the channels that are on, for the popup:
+//   "picture:<channel path>" -> { url, data }   data is a data: URL of ~2 KB
 const ytAutoLikeStorage = (() => {
   'use strict';
 
@@ -114,6 +116,7 @@ const ytAutoLikeStorage = (() => {
   // optOut: the user turned it off, so the bell must not turn it back on.
   async function disableChannel(channelId, { optOut = false, cid } = {}) {
     await remove(keyFor(channelId));
+    await removePictures([channelId]);
     if (optOut) await set({ [bellOffKey(channelId)]: { at: Date.now(), ...(cid ? { cid } : {}) } });
   }
 
@@ -122,7 +125,10 @@ const ytAutoLikeStorage = (() => {
   // [{ id, cid? }] (the user's choice, so the bell won't turn them back on).
   async function updateChannels({ add = [], remove: off = [] }) {
     const now = Date.now();
-    if (off.length) await remove(off.map(({ id }) => keyFor(id)));
+    if (off.length) {
+      await remove(off.map(({ id }) => keyFor(id)));
+      await removePictures(off.map(({ id }) => id));
+    }
     const items = {};
     add.forEach(({ id, name, cid }) => { items[keyFor(id)] = { name, addedAt: now, ...(cid ? { cid } : {}) }; });
     off.forEach(({ id, cid }) => { items[bellOffKey(id)] = { at: now, ...(cid ? { cid } : {}) }; });
@@ -223,6 +229,86 @@ const ytAutoLikeStorage = (() => {
       Object.keys(changes)
         .filter((key) => key.startsWith(CHANNEL_PREFIX))
         .forEach((key) => callback(key.slice(CHANNEL_PREFIX.length)));
+    });
+  }
+
+  // ---- Channel pictures (storage.local) --------------------------------------
+  // Copied while the user is on YouTube, so the popup itself never loads
+  // anything. Only a nicety: failures are ignored, the popup shows the initial.
+
+  const PICTURE_PREFIX = 'picture:';
+  const pictureKey = (channelId) => PICTURE_PREFIX + channelId;
+  const PICTURE_URL_RE = /^https:\/\/yt3\.(ggpht|googleusercontent)\.com\//;
+  const PICTURE_SIZE = 72; // px, about twice the size in the popup
+  const PICTURE_MAX_BYTES = 30000;
+
+  async function downloadPicture(url) {
+    const response = await fetch(url.replace(/=s\d+/, `=s${PICTURE_SIZE}`), { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    const type = (response.headers.get('content-type') || '').split(';')[0];
+    if (!response.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type)) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (!bytes.length || bytes.length > PICTURE_MAX_BYTES) return null;
+    let binary = '';
+    bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+    return `data:${type};base64,${btoa(binary)}`;
+  }
+
+  // Keeps a copy of the channel's picture, if auto-like is on for the channel.
+  // Downloads it only when there is none yet or the channel changed it.
+  async function savePicture(channelId, pictureUrl) {
+    try {
+      const url = String(pictureUrl || '').replace(/^\/\//, 'https://');
+      if (!PICTURE_URL_RE.test(url)) return;
+      const key = pictureKey(channelId);
+      // The same picture comes in different sizes on different pages.
+      const source = url.replace(/=.*$/, '');
+      if ((await call('local', 'get', key))[key]?.url === source) return;
+      if (!(await isChannelEnabled(channelId))) return;
+      const data = await downloadPicture(url);
+      // It may have been turned off in the meantime.
+      if (data && await isChannelEnabled(channelId)) await call('local', 'set', { [key]: { url: source, data } });
+    } catch (e) { /* offline, blocked, storage full or extension reloaded */ }
+  }
+
+  // Several, a few at a time: [{ id, picture }].
+  async function savePictures(channels) {
+    const queue = [...channels];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (queue.length) {
+        const { id, picture } = queue.shift();
+        await savePicture(id, picture);
+      }
+    }));
+  }
+
+  // { channelId: data URL } of those that have one.
+  async function getPictures(channelIds) {
+    const stored = await call('local', 'get', channelIds.map(pictureKey));
+    return Object.fromEntries(Object.entries(stored)
+      .filter(([, value]) => /^data:image\//.test(value?.data))
+      .map(([key, { data }]) => [key.slice(PICTURE_PREFIX.length), data]));
+  }
+
+  async function removePictures(channelIds) {
+    try {
+      await call('local', 'remove', channelIds.map(pictureKey));
+    } catch (e) { /* prunePictures gets it later */ }
+  }
+
+  // Removes pictures of channels that are no longer on: turned off in another
+  // browser, or saved under an earlier handle.
+  async function prunePictures() {
+    const [all, channels] = await Promise.all([call('local', 'get', null), listChannels()]);
+    const wanted = new Set(channels.map(({ id }) => id));
+    const old = Object.keys(all).filter((key) => key.startsWith(PICTURE_PREFIX))
+      .map((key) => key.slice(PICTURE_PREFIX.length)).filter((id) => !wanted.has(id));
+    if (old.length) await removePictures(old);
+  }
+
+  // callback() whenever a picture is saved or removed.
+  function onPicturesChanged(callback) {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === 'local' && Object.keys(changes).some((key) => key.startsWith(PICTURE_PREFIX))) callback();
     });
   }
 
@@ -338,6 +424,7 @@ const ytAutoLikeStorage = (() => {
       const optOuts = await listBellOptOuts();
       const keys = [...existing.map((c) => keyFor(c.id)), ...optOuts.map(bellOffKey)];
       if (keys.length) await remove(keys);
+      await removePictures(existing.map((c) => c.id));
       await clearLikedVideos();
     }
     const [currentChannels, currentHistory] = await Promise.all([
@@ -394,6 +481,11 @@ const ytAutoLikeStorage = (() => {
     listLikedVideos,
     clearLikedVideos,
     onHistoryChanged,
+    savePicture,
+    savePictures,
+    getPictures,
+    prunePictures,
+    onPicturesChanged,
     getInstallId,
     exportData,
     parseExport,

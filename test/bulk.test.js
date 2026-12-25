@@ -67,6 +67,20 @@ describe('adding channels from the subscriptions page', () => {
     assert.equal($('#panel').hidden, false);
   });
 
+  it('copies the pictures of the channels that are on, for the popup', async () => {
+    open({ sync: { 'channel:/@olddelta': { name: 'Delta', cid: cidOf('d') } } });
+    const requests = [];
+    page.window.fetch = async (url) => { requests.push(url); throw new Error('offline'); };
+    page.document.querySelectorAll('ytd-channel-renderer').forEach((el, i) => {
+      el.data.thumbnail = { thumbnails: [{ url: `//yt3.googleusercontent.com/p${i}=s88-c` }] };
+    });
+    await waitUntil(host, { message: 'button' });
+    $('#open').click();
+    await waitUntil(() => requests.length, { message: 'download' });
+    await sleep(30);
+    assert.deepEqual(requests, ['https://yt3.googleusercontent.com/p3=s72-c']);
+  });
+
   it('adds the channels with the bell on All', async () => {
     const { chrome } = open({ url: 'https://www.youtube.com/feed/channels#yt-auto-like' });
     await listed();

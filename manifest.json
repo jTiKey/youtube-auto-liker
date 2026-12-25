@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_ext_name__",
-  "short_name": "YouTube Auto-Like",
-  "version": "2.6",
+  "short_name": "YT Auto-Like",
+  "version": "2.7",
   "permissions": [
     "storage"
   ],

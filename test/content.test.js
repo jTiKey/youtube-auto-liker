@@ -657,6 +657,44 @@ describe('channel page', () => {
   });
 });
 
+// ---- Channel pictures ------------------------------------------------------------
+
+describe('pictures for the popup', () => {
+  const cid = 'UCaaaaaaaaaaaaaaaaaaaaaa';
+  const PICTURE = 'https://yt3.ggpht.com/abc=s48-c';
+  const thumbnails = [{ url: PICTURE }, { url: 'https://yt3.ggpht.com/abc=s88-c' }];
+  // Records what would be downloaded.
+  const recordFetch = (document, requests) => {
+    document.defaultView.fetch = async (url) => { requests.push(url); throw new Error('offline'); };
+  };
+
+  it('are copied on the watch page once the channel is on', async () => {
+    const requests = [];
+    const html = watchPage().replace(/<ytd-channel-name>[\s\S]*<\/ytd-channel-name>/, '<ytd-video-owner-renderer>$&</ytd-video-owner-renderer>');
+    const { toggle } = open({ html, setup: (document) => {
+      recordFetch(document, requests);
+      document.querySelector('ytd-video-owner-renderer').data =
+        { navigationEndpoint: { browseEndpoint: { browseId: cid, canonicalBaseUrl: '/@chan' } }, thumbnail: { thumbnails } };
+    } });
+    await toggleReady(toggle);
+    await sleep(50);
+    assert.equal(requests.length, 0, 'channel is off');
+    await toggle.toggles[0].onToggle();
+    await waitUntil(() => requests.length === 1, { message: 'download' });
+    assert.equal(requests[0], 'https://yt3.ggpht.com/abc=s72-c');
+  });
+
+  it('are copied on the page of a channel that is already on', async () => {
+    const requests = [];
+    open({ url: 'https://www.youtube.com/@chan', html: channelPage(), sync: ENABLED, setup: (document) => {
+      recordFetch(document, requests);
+      document.querySelector('ytd-browse').data = { metadata: { channelMetadataRenderer: {
+        externalId: cid, vanityChannelUrl: 'http://www.youtube.com/@chan', avatar: { thumbnails } } } };
+    } });
+    await waitUntil(() => requests.length === 1, { message: 'download' });
+  });
+});
+
 // ---- Bell in other languages ----------------------------------------------------
 
 describe('bell with YouTube in another language', () => {

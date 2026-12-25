@@ -1,6 +1,6 @@
 'use strict';
 
-const { describe, it, beforeEach } = require('node:test');
+const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { createFakeChrome } = require('./helpers/fake-chrome');
 const { readFile, sleep } = require('./helpers/dom');
@@ -177,6 +177,82 @@ describe('history', () => {
     await storage.enableChannel('/@alpha', 'Alpha');
     await sleep(5);
     assert.equal(count, 1);
+  });
+});
+
+describe('channel pictures', () => {
+  const URL_48 = 'https://yt3.ggpht.com/abc=s48-c-k-c0x00ffffff-no-rj';
+  let chrome;
+  let storage;
+  let requests;
+  let respond;
+  const realFetch = globalThis.fetch;
+  beforeEach(async () => {
+    chrome = createFakeChrome();
+    ({ storage } = loadStorage(chrome));
+    requests = [];
+    respond = () => new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } });
+    globalThis.fetch = async (url, options) => { requests.push({ url, options }); return respond(); };
+    await storage.enableChannel('/@alpha', 'Alpha');
+  });
+  afterEach(() => { globalThis.fetch = realFetch; });
+  const DATA = 'data:image/jpeg;base64,AQID';
+
+  it('keeps a small copy, downloaded once without cookies', async () => {
+    await storage.savePicture('/@alpha', URL_48);
+    assert.deepEqual(await storage.getPictures(['/@alpha', '/@beta']), { '/@alpha': DATA });
+    assert.equal(requests[0].url, 'https://yt3.ggpht.com/abc=s72-c-k-c0x00ffffff-no-rj');
+    assert.equal(requests[0].options.credentials, 'omit');
+    await storage.savePicture('/@alpha', URL_48.replace('s48', 's900'));
+    assert.equal(requests.length, 1, 'another size of the same picture');
+    await storage.savePicture('/@alpha', '//yt3.googleusercontent.com/new=s88-c');
+    assert.equal(requests.length, 2, 'the channel changed its picture');
+  });
+
+  it('skips channels that are off and other addresses', async () => {
+    await storage.savePicture('/@beta', URL_48);
+    for (const url of [undefined, '', 'https://example.com/a.jpg', 'https://yt3.ggpht.com.example.com/a']) {
+      await storage.savePicture('/@alpha', url);
+    }
+    assert.equal(requests.length, 0);
+  });
+
+  it('ignores failed downloads and anything that is not a small image', async () => {
+    const responses = [
+      () => { throw new TypeError('Failed to fetch'); },
+      () => new Response('no', { status: 404, headers: { 'content-type': 'image/jpeg' } }),
+      () => new Response('<svg/>', { headers: { 'content-type': 'image/svg+xml' } }),
+      () => new Response(new Uint8Array(50000), { headers: { 'content-type': 'image/png' } }),
+    ];
+    for (respond of responses) await storage.savePicture('/@alpha', URL_48);
+    assert.equal(requests.length, responses.length);
+    assert.deepEqual(await storage.getPictures(['/@alpha']), {});
+  });
+
+  it('is not saved if the channel is turned off during the download', async () => {
+    const { headers } = respond();
+    respond = () => ({ ok: true, headers, arrayBuffer: async () => { await storage.disableChannel('/@alpha'); return new ArrayBuffer(3); } });
+    await storage.savePicture('/@alpha', URL_48);
+    assert.equal(chrome.storage.local.data.size, 0);
+  });
+
+  it('is deleted with the channel, and left out of exports', async () => {
+    await storage.enableChannel('/@beta', 'Beta');
+    await storage.savePictures([{ id: '/@alpha', picture: URL_48 }, { id: '/@beta', picture: URL_48 }]);
+    assert.doesNotMatch(JSON.stringify(await storage.exportData()), /data:image/);
+    await storage.disableChannel('/@alpha');
+    assert.deepEqual(Object.keys(await storage.getPictures(['/@alpha', '/@beta'])), ['/@beta']);
+    await storage.updateChannels({ remove: [{ id: '/@beta' }] });
+    assert.deepEqual(await storage.getPictures(['/@beta']), {});
+  });
+
+  it('prunes pictures of channels turned off in another browser', async () => {
+    await storage.savePicture('/@alpha', URL_48);
+    await storage.prunePictures();
+    assert.ok(chrome.storage.local.data.has('picture:/@alpha'));
+    await new Promise((resolve) => chrome.storage.sync.remove('channel:/@alpha', resolve));
+    await storage.prunePictures();
+    assert.equal(chrome.storage.local.data.has('picture:/@alpha'), false);
   });
 });
 

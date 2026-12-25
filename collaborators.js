@@ -10,7 +10,7 @@
 // the permanent ID ("UC…") of the channel, which stays when a handle changes.
 //
 // content.js dispatches READ_EVENT on document; this script synchronously
-// writes [{ url, name }, …] as JSON to OWNERS_ATTR on the owner element, or
+// writes [{ url, name, cid?, picture? }, …] as JSON to OWNERS_ATTR on the owner element, or
 // removes the attribute if the video has a single channel. On READ_BELL_EVENT
 // it sets BELL_ATTR on the bell buttons to "all" or "other", or removes it if
 // the state is unknown. The other events write JSON to an attribute the same
@@ -37,6 +37,13 @@
     return found;
   }
 
+  // { picture } with the address of a channel's picture, from a list of its
+  // sizes, or {}.
+  function pictureOf(sizes) {
+    const url = Array.isArray(sizes) && sizes[0]?.url;
+    return typeof url === 'string' ? { picture: url } : {};
+  }
+
   // The rows of the "Collaborators" dialog; the video's own channel is first.
   function readOwners(data) {
     const dialog = data?.navigationEndpoint?.showDialogCommand?.panelLoadingStrategy
@@ -49,7 +56,7 @@
       // Prefer "/@handle", which regular videos link to, over "/channel/UC…".
       const url = urls.find((u) => u.startsWith('/@')) || urls.find((u) => u.startsWith('/channel/'));
       const cid = (urls.find((u) => u.startsWith('/channel/UC')) || '').slice('/channel/'.length);
-      return url && { url, name: String(row.title?.content || ''), ...(cid ? { cid } : {}) };
+      return url && { url, name: String(row.title?.content || ''), ...(cid ? { cid } : {}), ...pictureOf(findAll(row?.leadingAccessory, 'sources')[0]) };
     }).filter(Boolean);
   }
 
@@ -78,7 +85,7 @@
     else if (el.getAttribute(attribute) !== json) el.setAttribute(attribute, json);
   }
 
-  // { url, cid } of the channel of a regular video, from the same data as its
+  // { url, cid, picture? } of the channel of a regular video, from the same data as its
   // link, and of the channel page that's open.
   const READ_CHANNEL_EVENT = 'yt-auto-like-read-channel';
   const CHANNEL_ATTR = 'data-yt-auto-like-channel';
@@ -87,13 +94,13 @@
     writeJson(owner, CHANNEL_ATTR, () => {
       const endpoint = dataOf(owner)?.navigationEndpoint?.browseEndpoint;
       return endpoint?.browseId && endpoint.canonicalBaseUrl
-        && { url: endpoint.canonicalBaseUrl, cid: endpoint.browseId };
+        && { url: endpoint.canonicalBaseUrl, cid: endpoint.browseId, ...pictureOf(dataOf(owner).thumbnail?.thumbnails) };
     });
     const page = document.querySelector(CHANNEL_SELECTOR);
     writeJson(page, CHANNEL_ATTR, () => {
       const about = dataOf(page)?.metadata?.channelMetadataRenderer;
       const url = (about?.vanityChannelUrl || '').replace(/^https?:\/\/(www\.)?youtube\.com/, '');
-      return about?.externalId && url && { url: decodeURIComponent(url), cid: about.externalId };
+      return about?.externalId && url && { url: decodeURIComponent(url), cid: about.externalId, ...pictureOf(about.avatar?.thumbnails) };
     });
   });
 
@@ -127,7 +134,7 @@
     });
   });
 
-  // [{ url, cid, name, bell }] of the subscriptions page, for bulk.js.
+  // [{ url, cid, name, bell, picture? }] of the subscriptions page, for bulk.js.
   const READ_SUBSCRIPTIONS_EVENT = 'yt-auto-like-read-subscriptions';
   const SUBSCRIPTIONS_ATTR = 'data-yt-auto-like-subscriptions';
   const SUBSCRIPTIONS_SELECTOR = 'ytd-browse[page-subtype="subscriptions-channels"]:not([hidden])';
@@ -144,6 +151,7 @@
         cid: data.channelId,
         name: String(data.title?.simpleText || ''),
         bell: state?.state?.buttonRenderer?.icon?.iconType === 'NOTIFICATIONS_ACTIVE',
+        ...pictureOf(data.thumbnail?.thumbnails),
       };
     }).filter(Boolean));
   });

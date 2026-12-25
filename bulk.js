@@ -49,7 +49,7 @@
 
   let host = null;
 
-  // [{ id, cid, name, bell }] as shown on the page.
+  // [{ id, cid, name, bell, picture }] as shown on the page.
   function readSubscriptions() {
     document.dispatchEvent(new Event(READ_EVENT));
     const page = document.querySelector(PAGE_SELECTOR);
@@ -58,7 +58,7 @@
       list = JSON.parse(page.getAttribute(ATTR)) || [];
     } catch (e) { /* not loaded yet */ }
     if (page) page.removeAttribute(ATTR);
-    return list.map(({ url, cid, name, bell }) => ({ id: pathOf(url), cid, name: name || url, bell }));
+    return list.map(({ url, cid, name, bell, picture }) => ({ id: pathOf(url), cid, name: name || url, bell, picture }));
   }
 
   // Saved the way content.js does it: with plain letters.
@@ -149,6 +149,9 @@
       filter();
       showCount();
       if (!rows.length) setStatus(t('no_matches'));
+      // Pictures for the popup, of the channels that are on.
+      ytAutoLikeStorage.savePictures(rows.filter((row) => row.saved)
+        .map((row) => ({ id: row.saved.id, picture: row.channel.picture })));
     }
 
     // Ticks or unticks the channels that are shown.

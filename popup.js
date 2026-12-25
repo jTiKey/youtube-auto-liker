@@ -72,9 +72,17 @@
     return button;
   }
 
-  // A circle with the channel's initial, always the same colour for a channel.
-  // Not its real picture: that would mean requests to YouTube from the popup.
-  function avatar(name, id) {
+  // The channel's picture, if there's a saved copy (loading it from here would
+  // tell Google when the popup is opened). Otherwise a circle with its initial,
+  // always the same colour for a channel.
+  function avatar(name, id, picture) {
+    if (picture) {
+      const img = document.createElement('img');
+      img.className = 'avatar';
+      img.alt = '';
+      img.src = picture;
+      return img;
+    }
     const el = document.createElement('span');
     el.className = 'avatar';
     el.setAttribute('aria-hidden', 'true');
@@ -84,7 +92,7 @@
     return el;
   }
 
-  function item(mainText, mainHref, subText, removeLabel, onRemove) {
+  function item(picture, mainText, mainHref, subText, removeLabel, onRemove) {
     const li = document.createElement('li');
     const main = document.createElement('div');
     main.className = 'main';
@@ -93,7 +101,7 @@
     sub.className = 'sub';
     sub.textContent = subText;
     main.append(sub);
-    li.append(main, removeButton(removeLabel, onRemove));
+    li.append(picture, main, removeButton(removeLabel, onRemove));
     return li;
   }
 
@@ -133,6 +141,7 @@
 
   async function renderChannels() {
     const channels = await ytAutoLikeStorage.listChannels();
+    const pictures = await ytAutoLikeStorage.getPictures(channels.map(({ id }) => id));
     showList('channels', search('channels', channels, ({ name, id }) => [name, id]).map((channel) => {
       const name = channel.name || channel.id;
       const handle = channel.id.startsWith('/@') ? channel.id.slice(1) : '';
@@ -140,7 +149,8 @@
         handle && handle !== name ? handle : chrome.i18n.getMessage('added_ago', ago(channel.addedAt)),
         channel.source === 'bell' ? chrome.i18n.getMessage('via_bell') : '',
       ].filter(Boolean).join(' · ');
-      const li = item(
+      return item(
+        avatar(name, channel.id, pictures[channel.id]),
         name,
         `https://www.youtube.com${channel.id}/videos`,
         sub,
@@ -148,8 +158,6 @@
         // The user's choice: the bell won't turn it back on.
         () => ytAutoLikeStorage.disableChannel(channel.id, { optOut: true, cid: channel.cid })
       );
-      li.prepend(avatar(name, channel.id));
-      return li;
     }), channels.length);
     $('channels-count').textContent = countText(channels.length);
   }
@@ -172,7 +180,10 @@
     const videos = await ytAutoLikeStorage.listLikedVideos();
     const found = search('history', videos, ({ title, channelName }) => [title, channelName]);
     const visible = found.slice(0, historyShown);
+    // The channel's picture; only channels that are on have one.
+    const pictures = await ytAutoLikeStorage.getPictures([...new Set(visible.map((video) => video.channelId || ''))]);
     showList('history', visible.map((video) => item(
+      avatar(video.channelName || video.channelId || '', video.channelId || '', pictures[video.channelId]),
       video.title || video.id,
       `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`,
       `${video.channelName || video.channelId || ''} · ${ago(video.likedAt)}`,
@@ -417,9 +428,11 @@
   ytAutoLikeStorage.getInstallId().then((id) => { $('install-id').textContent = id; });
 
   ytAutoLikeStorage.onChannelsChanged(renderChannels);
+  ytAutoLikeStorage.onPicturesChanged(() => { renderChannels(); renderHistory(); });
   ytAutoLikeStorage.onHistoryChanged(renderHistory);
   ytAutoLikeStorage.onSettingsChanged(renderSettings);
   renderSettings();
   renderChannels();
   renderHistory();
+  ytAutoLikeStorage.prunePictures().catch(() => {}); // next time
 })();
