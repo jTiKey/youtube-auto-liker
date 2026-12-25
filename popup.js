@@ -72,6 +72,18 @@
     return button;
   }
 
+  // A circle with the channel's initial, always the same colour for a channel.
+  // Not its real picture: that would mean requests to YouTube from the popup.
+  function avatar(name, id) {
+    const el = document.createElement('span');
+    el.className = 'avatar';
+    el.setAttribute('aria-hidden', 'true');
+    el.textContent = ([...name.replace(/^[^\p{L}\p{N}]+/u, '')][0] || '#').toUpperCase();
+    const hue = [...id].reduce((hash, char) => (hash * 31 + char.codePointAt(0)) % 360, 0);
+    el.style.setProperty('--hue', hue);
+    return el;
+  }
+
   function item(mainText, mainHref, subText, removeLabel, onRemove) {
     const li = document.createElement('li');
     const main = document.createElement('div');
@@ -128,7 +140,7 @@
         handle && handle !== name ? handle : chrome.i18n.getMessage('added_ago', ago(channel.addedAt)),
         channel.source === 'bell' ? chrome.i18n.getMessage('via_bell') : '',
       ].filter(Boolean).join(' · ');
-      return item(
+      const li = item(
         name,
         `https://www.youtube.com${channel.id}/videos`,
         sub,
@@ -136,6 +148,8 @@
         // The user's choice: the bell won't turn it back on.
         () => ytAutoLikeStorage.disableChannel(channel.id, { optOut: true, cid: channel.cid })
       );
+      li.prepend(avatar(name, channel.id));
+      return li;
     }), channels.length);
     $('channels-count').textContent = countText(channels.length);
   }
@@ -273,7 +287,7 @@
     info.className = 'info';
     info.textContent = 'i';
     info.setAttribute('aria-labelledby', hint.id);
-    hint.before(info);
+    hint.previousElementSibling.after(info); // no space in between: see the CSS
     // Otherwise the switch's name would include the button's.
     const input = hint.closest('.setting')?.querySelector('input');
     if (input) {

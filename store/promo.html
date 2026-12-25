@@ -22,12 +22,13 @@
   em { font-style: normal; color: #ffd23f; }
 
   /* Small tile: 440x280 */
-  .small { width: 440px; height: 280px; }
-  .small .icon { position: absolute; left: 36px; top: 50%; width: 132px; height: 132px; margin-top: -66px;
-    filter: drop-shadow(0 10px 24px rgba(255, 190, 0, .35)); }
-  .small .text { position: absolute; left: 196px; right: 28px; top: 50%; transform: translateY(-50%); }
-  .small .name { font-size: 15px; font-weight: 600; color: #cfcfcf; margin-bottom: 8px; letter-spacing: .2px; }
-  .small h1 { margin: 0; font-size: 31px; line-height: 1.12; font-weight: 800; letter-spacing: -.3px; }
+  .small { width: 440px; height: 280px;
+    background: radial-gradient(250px 230px at 112px 140px, #4a3a0c, #2a220e 45%, #151413 100%); }
+  /* Drawn as SVG at its final size: a scaled PNG icon looks blurry here. */
+  .small .icon { position: absolute; left: 32px; top: 62px; width: 160px; height: 160px; }
+  .small .text { position: absolute; left: 216px; right: 20px; top: 50%; transform: translateY(-50%); }
+  .small .name { font-size: 14px; font-weight: 600; color: #d6d3ca; margin-bottom: 8px; white-space: nowrap; }
+  .small h1 { margin: 0; font-size: 35px; line-height: 1.12; font-weight: 700; letter-spacing: -.6px; text-wrap: balance; }
 
   /* Marquee: 1400x560 */
   .marquee { width: 1400px; height: 560px; }
@@ -46,7 +47,17 @@
 <body>
 
 <section class="tile small" data-tile="small">
-  <img class="icon" src="../icons/icon-128.png" alt="">
+  <!-- The heart from icons/icon.svg, with a solid play triangle. -->
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffdf5c"/>
+        <stop offset="1" stop-color="#f5ac00"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#gold)" d="M12 21C12 21 1.75 15.1 1.75 8.6 1.75 5.5 4.1 3.25 7 3.25c2.1 0 3.9 1.15 5 2.9 1.1-1.75 2.9-2.9 5-2.9 2.9 0 5.25 2.25 5.25 5.35C22.25 15.1 12 21 12 21z"/>
+    <path fill="#1c1708" stroke="#1c1708" stroke-width="1" stroke-linejoin="round" d="M10.2 8.2v5.8l5.1-2.9z"/>
+  </svg>
   <div class="text">
     <div class="name">YouTube Auto-Like</div>
     <h1 data-t="promo_title"></h1>
