@@ -136,6 +136,24 @@ describe('heart segment (watch page)', () => {
     assert.equal(shown(), false, 'clicked');
   });
 
+  it('places the tooltip below the button, or above it at the bottom of the window', () => {
+    const toggle = Toggle.create({ onToggle() {} });
+    toggle.mount();
+    toggle.update({ enabled: false, channelName: 'Chan' });
+    const button = shadowButton(toggle.element);
+    const tooltip = toggle.element.shadowRoot.querySelector('.tooltip');
+    Object.defineProperty(document.documentElement, 'clientHeight', { value: 600 });
+    tooltip.getBoundingClientRect = () => ({ width: 100, height: 34 });
+    const topFor = (top) => {
+      button.getBoundingClientRect = () => ({ left: 200, width: 44, top, bottom: top + 40 });
+      button.dispatchEvent(new page.window.PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      return tooltip.style.top;
+    };
+
+    assert.equal(topFor(300), '356px', 'below');
+    assert.equal(topFor(540), '490px', 'above');
+  });
+
   it('keeps its background on hover', () => {
     const { shadowRoot } = Toggle.create({ onToggle() {} }).element;
     assert.doesNotMatch(shadowRoot.querySelector('style').textContent, /button:hover/);

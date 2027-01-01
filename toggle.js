@@ -163,11 +163,12 @@ const ytAutoLikeToggle = (() => {
     (document.head || document.documentElement).appendChild(style);
   }
 
-  // YouTube-style tooltip centered below `button`, shown on hover and keyboard
-  // focus. It's a popover (where supported), so the page can't clip or cover it.
+  // YouTube-style tooltip centered below `button` (above it if there's no room
+  // below), shown on hover and keyboard focus. It's a popover (where supported),
+  // so the page can't clip or cover it.
   // Hidden from screen readers: the button's aria-label has the same text.
   function createTooltip(root, button) {
-    const GAP = 16; // px below the button, like YouTube's
+    const GAP = 16; // px between button and tooltip, like YouTube's
     const EDGE = 8; // px, minimum distance from the window's sides
     const tooltip = document.createElement('div');
     tooltip.className = 'tooltip';
@@ -177,11 +178,16 @@ const ytAutoLikeToggle = (() => {
 
     function place() {
       const anchor = button.getBoundingClientRect();
-      const { width } = tooltip.getBoundingClientRect();
-      const max = document.documentElement.clientWidth - width - EDGE;
+      const { width, height } = tooltip.getBoundingClientRect();
+      // Without scrollbars, which would cover the tooltip.
+      const { clientWidth, clientHeight } = document.documentElement;
+      const max = clientWidth - width - EDGE;
       const left = anchor.left + (anchor.width - width) / 2;
       tooltip.style.left = `${Math.max(EDGE, Math.min(left, max))}px`;
-      tooltip.style.top = `${anchor.bottom + GAP}px`;
+      const below = anchor.bottom + GAP;
+      const above = anchor.top - GAP - height;
+      const flip = below + height > clientHeight && above >= 0;
+      tooltip.style.top = `${flip ? above : below}px`;
     }
 
     function hide() {
