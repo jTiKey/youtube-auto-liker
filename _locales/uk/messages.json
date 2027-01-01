@@ -86,6 +86,60 @@
       "n": { "content": "$1" }
     }
   },
+  "drive_title": {
+    "message": "Синхронізація з Google Диском"
+  },
+  "drive_text": {
+    "message": "Підтримує однакові канали, історію та налаштування в усіх ваших браузерах. Вони зберігаються у прихованій папці на вашому Google Диску; інших ваших файлів розширення не бачить."
+  },
+  "drive_connect": {
+    "message": "Підключити Google Диск"
+  },
+  "drive_connecting": {
+    "message": "Очікування відповіді Google…"
+  },
+  "drive_reconnect": {
+    "message": "Увійти знову"
+  },
+  "drive_sync_now": {
+    "message": "Синхронізувати"
+  },
+  "drive_syncing": {
+    "message": "Синхронізація…"
+  },
+  "drive_disconnect": {
+    "message": "Відключити"
+  },
+  "drive_delete_copy": {
+    "message": "Під час відключення також видалити копію на Google Диску"
+  },
+  "drive_last": {
+    "message": "Остання синхронізація: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "drive_error_auth": {
+    "message": "Google просить вас увійти знову."
+  },
+  "drive_error_network": {
+    "message": "Не вдалося зв'язатися з Google Диском. Спробу буде повторено пізніше."
+  },
+  "drive_error_full": {
+    "message": "Ваш Google Диск заповнений."
+  },
+  "drive_error_channels": {
+    "message": "Не всі канали вдалося зберегти тут: досягнуто обмеження браузера."
+  },
+  "drive_error_newer": {
+    "message": "Копію на Google Диску створено новішою версією розширення. Оновіть його в цьому браузері."
+  },
+  "drive_error_other": {
+    "message": "Помилка синхронізації: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "backup_export_title": {
     "message": "Експорт"
   },

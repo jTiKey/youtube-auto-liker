@@ -139,6 +139,7 @@ function createFakeChrome({ sync = {}, local = {}, version = '2.0' } = {}) {
 
   chrome.storage.sync = createArea('sync', sync, { maxItems: SYNC_MAX_ITEMS });
   chrome.storage.local = createArea('local', local);
+  chrome.storage.session = createArea('session', {});
   return chrome;
 }
 

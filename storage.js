@@ -339,6 +339,48 @@ const ytAutoLikeStorage = (() => {
   const text = (value, max = 300) => (typeof value === 'string' ? value.slice(0, max) : '');
   const time = (value) => (Number.isFinite(value) && value > 0 ? value : Date.now());
 
+  const cleanCid = (value) => (typeof value === 'string' && CID_RE.test(value) ? { cid: value } : {});
+
+  // Checked copies of entries from outside, or null if they're not valid.
+  function cleanChannel(c) {
+    if (!c || typeof c.id !== 'string' || !CHANNEL_ID_RE.test(c.id)) return null;
+    return {
+      id: c.id,
+      name: text(c.name) || c.id,
+      addedAt: time(c.addedAt),
+      ...(c.source === 'bell' ? { source: 'bell' } : {}),
+      ...cleanCid(c.cid),
+    };
+  }
+
+  function cleanVideo(v) {
+    if (!v || typeof v.id !== 'string' || !VIDEO_ID_RE.test(v.id)) return null;
+    return {
+      id: v.id,
+      title: text(v.title),
+      channelId: text(v.channelId, 120),
+      channelName: text(v.channelName),
+      reason: text(v.reason, 60),
+      likedAt: time(v.likedAt),
+    };
+  }
+
+  // The same for a stored "channel:", "bellOff:" or "video:" item (sync.js).
+  // One without a date isn't valid: it couldn't be compared.
+  function cleanRecord(key, value) {
+    if (!value || typeof value !== 'object') return null;
+    const [, kind, id] = key.match(/^(\w+):(.*)$/s) || [];
+    const dated = (date) => Number.isFinite(date) && date > 0;
+    if (kind === 'bellOff') {
+      return CHANNEL_ID_RE.test(id) && dated(value.at) ? { at: value.at, ...cleanCid(value.cid) } : null;
+    }
+    const clean = kind === 'channel' && dated(value.addedAt) ? cleanChannel({ ...value, id })
+      : kind === 'video' && dated(value.likedAt) ? cleanVideo({ ...value, id }) : null;
+    if (!clean) return null;
+    const { id: _, ...entry } = clean;
+    return entry;
+  }
+
   async function exportData() {
     const [installId, settings, channels, history, local, bellOptOuts] = await Promise.all([
       getInstallId(),
@@ -371,27 +413,11 @@ const ytAutoLikeStorage = (() => {
     if (!Number.isInteger(data.format) || data.format > EXPORT_FORMAT) {
       throw new Error('This export was made by a newer version of the extension. Update it first.');
     }
-    const channels = (Array.isArray(data.channels) ? data.channels : [])
-      .filter((c) => c && typeof c.id === 'string' && CHANNEL_ID_RE.test(c.id))
-      .map((c) => ({
-        id: c.id,
-        name: text(c.name) || c.id,
-        addedAt: time(c.addedAt),
-        ...(c.source === 'bell' ? { source: 'bell' } : {}),
-        ...(typeof c.cid === 'string' && CID_RE.test(c.cid) ? { cid: c.cid } : {}),
-      }));
-    const bellOptOuts = [...new Set((Array.isArray(data.bellOptOuts) ? data.bellOptOuts : [])
+    const list = (value) => (Array.isArray(value) ? value : []);
+    const channels = list(data.channels).map(cleanChannel).filter(Boolean);
+    const bellOptOuts = [...new Set(list(data.bellOptOuts)
       .filter((id) => typeof id === 'string' && CHANNEL_ID_RE.test(id)))];
-    const history = (Array.isArray(data.history) ? data.history : [])
-      .filter((v) => v && typeof v.id === 'string' && VIDEO_ID_RE.test(v.id))
-      .map((v) => ({
-        id: v.id,
-        title: text(v.title),
-        channelId: text(v.channelId, 120),
-        channelName: text(v.channelName),
-        reason: text(v.reason, 60),
-        likedAt: time(v.likedAt),
-      }));
+    const history = list(data.history).map(cleanVideo).filter(Boolean);
     const settings = {};
     if (data.settings && typeof data.settings === 'object') {
       Object.keys(DEFAULT_SETTINGS).forEach((key) => {
@@ -464,6 +490,9 @@ const ytAutoLikeStorage = (() => {
   }
 
   return {
+    call, // for sync.js and drive.js, as are these two
+    cleanRecord,
+    DEFAULT_SETTINGS,
     isChannelEnabled,
     getChannel,
     enableChannel,

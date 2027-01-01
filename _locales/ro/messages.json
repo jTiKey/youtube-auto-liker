@@ -86,6 +86,60 @@
       "n": { "content": "$1" }
     }
   },
+  "drive_title": {
+    "message": "Sincronizare cu Google Drive"
+  },
+  "drive_text": {
+    "message": "Păstrează aceleași canale, istoric și setări în toate browserele tale. Sunt salvate într-un folder ascuns din propriul tău Google Drive; extensia nu îți poate vedea celelalte fișiere."
+  },
+  "drive_connect": {
+    "message": "Conectează Google Drive"
+  },
+  "drive_connecting": {
+    "message": "Se așteaptă Google…"
+  },
+  "drive_reconnect": {
+    "message": "Conectează-te din nou"
+  },
+  "drive_sync_now": {
+    "message": "Sincronizează acum"
+  },
+  "drive_syncing": {
+    "message": "Se sincronizează…"
+  },
+  "drive_disconnect": {
+    "message": "Deconectează"
+  },
+  "drive_delete_copy": {
+    "message": "La deconectare, șterge și copia din Google Drive"
+  },
+  "drive_last": {
+    "message": "Ultima sincronizare: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "drive_error_auth": {
+    "message": "Google îți cere să te conectezi din nou."
+  },
+  "drive_error_network": {
+    "message": "Google Drive nu a putut fi contactat. Se va încerca din nou mai târziu."
+  },
+  "drive_error_full": {
+    "message": "Spațiul tău din Google Drive este plin."
+  },
+  "drive_error_channels": {
+    "message": "Nu toate canalele au putut fi salvate aici: s-a atins limita browserului."
+  },
+  "drive_error_newer": {
+    "message": "Copia din Google Drive a fost creată de o versiune mai nouă a extensiei. Actualizeaz-o în acest browser."
+  },
+  "drive_error_other": {
+    "message": "Sincronizarea a eșuat: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "backup_export_title": {
     "message": "Export"
   },

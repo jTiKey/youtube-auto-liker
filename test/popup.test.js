@@ -12,8 +12,9 @@ const POPUP_BODY = readFile('popup.html')
 const POPUP_STYLE = readFile('popup.html').match(/<style>[\s\S]*?<\/style>/)[0];
 
 let page;
-function open({ sync = {}, local = {}, query = '' } = {}) {
+function open({ sync = {}, local = {}, query = '', background } = {}) {
   const chrome = createFakeChrome({ sync, local });
+  if (background) chrome.runtime.sendMessage = background;
   page = createPage({
     url: `chrome-extension://test-extension-id/popup.html${query}`,
     html: POPUP_STYLE + POPUP_BODY,
@@ -249,7 +250,8 @@ describe('popup: settings tab', () => {
     const { document } = open({ query: '?tab=settings' });
     await waitUntil(() => $(document, 'setting-bell').checked, { message: 'settings shown' });
     const settings = [...document.querySelectorAll('.setting, .backup .heading')];
-    assert.equal(settings.length, 12, '9 settings and 3 backup sections');
+    assert.equal(settings.length, 13, '9 settings and 4 backup sections');
+    $(document, 'drive').hidden = false; // as when sync is available
     const display = (el) => document.defaultView.getComputedStyle(el).display;
     settings.forEach((setting) => {
       $(document, setting.closest('section').id.replace('panel', 'tab')).click(); // hidden tabs can't be focused
@@ -528,5 +530,53 @@ describe('popup: when to like and pausing', () => {
     const { document } = open({ sync: { settings: { pausedUntil: 5, likeAfter: '30' } } });
     await waitUntil(() => $(document, 'setting-like-after').value === '30', { message: 'shown' });
     assert.equal($(document, 'paused').hidden, true);
+  });
+});
+
+describe('popup: Google Drive sync', () => {
+  // respond(message) plays background.js.
+  const openWith = async (respond) => {
+    const sent = [];
+    const opened = open({ background: async (message) => { sent.push(message); return respond(message); } });
+    await waitUntil(() => sent.length, { message: 'status asked' });
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
+    return { ...opened, sent };
+  };
+  const visible = (document) => ['drive', 'drive-connect', 'drive-connected', 'drive-sync']
+    .filter((id) => !$(document, id).hidden);
+
+  it('is hidden when there is no background script or no client ID', async () => {
+    const { document } = await openWith(() => ({ available: false, state: null }));
+    assert.equal($(document, 'drive').hidden, true);
+  });
+
+  it('connects, then shows the account and the last sync', async () => {
+    const state = { email: 'me@example.com', lastSync: 1000 };
+    const { document, sent } = await openWith(({ type }) => ({ available: true, state: type === 'drive-connect' ? state : null }));
+    assert.deepEqual(visible(document), ['drive', 'drive-connect']);
+    $(document, 'drive-connect').click();
+    await waitUntil(() => !$(document, 'drive-connected').hidden, { message: 'connected' });
+    assert.deepEqual(visible(document), ['drive', 'drive-connected', 'drive-sync']);
+    assert.equal($(document, 'drive-account').textContent, 'me@example.com');
+    assert.match($(document, 'drive-status').textContent, /^Last synced: /);
+
+    $(document, 'drive-delete').checked = true;
+    $(document, 'drive-disconnect').click();
+    await waitUntil(() => $(document, 'drive-connected').hidden, { message: 'disconnected' });
+    assert.equal(sent.at(-1).deleteCopy, true);
+  });
+
+  it('offers to sign in again, and explains errors', async () => {
+    const { document } = await openWith(() => ({ available: true, state: { email: 'me@example.com', error: { code: 'auth' } } }));
+    assert.deepEqual(visible(document), ['drive', 'drive-connect', 'drive-connected']);
+    assert.equal($(document, 'drive-connect').textContent, 'Sign in again');
+    assert.equal($(document, 'drive-status').textContent, 'Google needs you to sign in again.');
+  });
+
+  it('shows the details of an unexpected error', async () => {
+    const { document } = await openWith(() => ({
+      available: true, state: { email: 'me@example.com', error: { code: 'other', detail: 'Google Drive 403' } },
+    }));
+    assert.equal($(document, 'drive-status').textContent, 'Sync failed: Google Drive 403');
   });
 });

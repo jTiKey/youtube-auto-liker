@@ -86,6 +86,60 @@
       "n": { "content": "$1" }
     }
   },
+  "drive_title": {
+    "message": "Sincronización con Google Drive"
+  },
+  "drive_text": {
+    "message": "Mantiene iguales tus canales, historial y ajustes en todos tus navegadores. Se guardan en una carpeta oculta de tu propio Google Drive; la extensión no puede ver tus otros archivos."
+  },
+  "drive_connect": {
+    "message": "Conectar Google Drive"
+  },
+  "drive_connecting": {
+    "message": "Esperando a Google…"
+  },
+  "drive_reconnect": {
+    "message": "Volver a iniciar sesión"
+  },
+  "drive_sync_now": {
+    "message": "Sincronizar ahora"
+  },
+  "drive_syncing": {
+    "message": "Sincronizando…"
+  },
+  "drive_disconnect": {
+    "message": "Desconectar"
+  },
+  "drive_delete_copy": {
+    "message": "Al desconectar, eliminar también la copia de Google Drive"
+  },
+  "drive_last": {
+    "message": "Última sincronización: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "drive_error_auth": {
+    "message": "Google necesita que vuelvas a iniciar sesión."
+  },
+  "drive_error_network": {
+    "message": "No se pudo conectar con Google Drive. Se volverá a intentar más tarde."
+  },
+  "drive_error_full": {
+    "message": "Tu Google Drive está lleno."
+  },
+  "drive_error_channels": {
+    "message": "No se pudieron guardar aquí todos los canales: se alcanzó el límite del navegador."
+  },
+  "drive_error_newer": {
+    "message": "La copia de Google Drive se creó con una versión más reciente de la extensión. Actualízala en este navegador."
+  },
+  "drive_error_other": {
+    "message": "Error al sincronizar: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "backup_export_title": {
     "message": "Exportar"
   },

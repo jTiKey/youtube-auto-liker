@@ -86,6 +86,60 @@
       "n": { "content": "$1" }
     }
   },
+  "drive_title": {
+    "message": "Google Drive सिंक"
+  },
+  "drive_text": {
+    "message": "आपके चैनल, इतिहास और सेटिंग्स को आपके सभी ब्राउज़र में एक जैसा रखता है। ये आपके अपने Google Drive के एक छिपे हुए फ़ोल्डर में सहेजे जाते हैं; एक्सटेंशन आपकी दूसरी फ़ाइलें नहीं देख सकता।"
+  },
+  "drive_connect": {
+    "message": "Google Drive कनेक्ट करें"
+  },
+  "drive_connecting": {
+    "message": "Google की प्रतीक्षा है…"
+  },
+  "drive_reconnect": {
+    "message": "फिर से साइन इन करें"
+  },
+  "drive_sync_now": {
+    "message": "अभी सिंक करें"
+  },
+  "drive_syncing": {
+    "message": "सिंक हो रहा है…"
+  },
+  "drive_disconnect": {
+    "message": "डिस्कनेक्ट करें"
+  },
+  "drive_delete_copy": {
+    "message": "डिस्कनेक्ट करते समय Google Drive की कॉपी भी हटाएँ"
+  },
+  "drive_last": {
+    "message": "पिछला सिंक: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "drive_error_auth": {
+    "message": "Google के लिए आपको फिर से साइन इन करना होगा।"
+  },
+  "drive_error_network": {
+    "message": "Google Drive से संपर्क नहीं हो सका। बाद में फिर कोशिश की जाएगी।"
+  },
+  "drive_error_full": {
+    "message": "आपका Google Drive भर गया है।"
+  },
+  "drive_error_channels": {
+    "message": "सभी चैनल यहाँ सहेजे नहीं जा सके: ब्राउज़र की सीमा पूरी हो गई है।"
+  },
+  "drive_error_newer": {
+    "message": "Google Drive की कॉपी एक्सटेंशन के नए वर्शन से बनी है। इस ब्राउज़र में एक्सटेंशन अपडेट करें।"
+  },
+  "drive_error_other": {
+    "message": "सिंक नहीं हो सका: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "backup_export_title": {
     "message": "निर्यात करें"
   },

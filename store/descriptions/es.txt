@@ -21,6 +21,7 @@ FUNCIONES
 • Un historial de todos esos videos, que puedes abrir, eliminar o borrar por completo
 • Opción de la campana: los canales con la campana de notificaciones en «Todas» se añaden automáticamente. Puedes desactivarlo en Ajustes
 • Exporta e importa tus canales, historial y ajustes
+• Sincronización opcional entre tus navegadores mediante tu propio Google Drive
 • Tema claro y oscuro
 • Interfaz en español, inglés, portugués (Brasil), hindi, japonés, rumano y ucraniano
 

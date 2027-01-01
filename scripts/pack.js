@@ -28,7 +28,7 @@ function collectFiles(manifest) {
   const action = manifest.action || {};
   Object.values(typeof action.default_icon === 'string' ? { icon: action.default_icon } : action.default_icon || {}).forEach(add);
   (manifest.content_scripts || []).forEach((cs) => [...(cs.js || []), ...(cs.css || [])].forEach(add));
-  if (manifest.background) add(manifest.background.service_worker);
+  if (manifest.background) [manifest.background.service_worker, ...(manifest.background.scripts || [])].forEach(add);
   (manifest.web_accessible_resources || []).forEach((r) => (r.resources || []).forEach(add));
 
   // Every language in _locales/ ships, so Chrome can pick the browser's language.

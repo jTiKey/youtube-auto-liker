@@ -97,6 +97,11 @@
     .status:empty { margin: 0; }
     .status.error { color: #e5484d; }
     .status.ok { color: var(--fg); }
+    .account { margin: 0 0 10px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .drive-buttons { display: flex; gap: 8px; }
+    .drive-buttons #drive-sync { flex: 1; }
+    #drive-connected .check { margin: 12px 0 0; }
+    #drive-connect:not([hidden]) + #drive-connected { margin-top: 8px; }
     .id-row { display: flex; gap: 8px; align-items: center; }
     .id-row code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       font-size: 11px; color: var(--muted); }
@@ -204,6 +209,24 @@
 
   <section id="panel-backup" role="tabpanel" hidden>
     <div class="backup">
+      <div class="card" id="drive" hidden>
+        <div class="heading">
+          <h2 data-i18n="drive_title">Google Drive sync</h2>
+          <span class="hint" data-i18n="drive_text">Keeps your channels, history and settings the same in all your browsers.
+          They're saved in a hidden folder of your own Google Drive; the extension can't see your other files.</span>
+        </div>
+        <p class="account" id="drive-account" hidden></p>
+        <button type="button" class="action wide" id="drive-connect" data-i18n="drive_connect">Connect Google Drive</button>
+        <div id="drive-connected" hidden>
+          <div class="drive-buttons">
+            <button type="button" class="action" id="drive-sync" data-i18n="drive_sync_now">Sync now</button>
+            <button type="button" class="action small" id="drive-disconnect" data-i18n="drive_disconnect">Disconnect</button>
+          </div>
+          <label class="check"><input type="checkbox" id="drive-delete"> <span data-i18n="drive_delete_copy">When
+            disconnecting, also delete the copy in Google Drive</span></label>
+        </div>
+        <p class="status" id="drive-status" role="status"></p>
+      </div>
       <div class="card">
         <div class="heading">
           <h2 data-i18n="backup_export_title">Export</h2>

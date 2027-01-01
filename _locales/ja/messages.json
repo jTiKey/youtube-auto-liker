@@ -86,6 +86,60 @@
       "n": { "content": "$1" }
     }
   },
+  "drive_title": {
+    "message": "Google ドライブ同期"
+  },
+  "drive_text": {
+    "message": "チャンネル、履歴、設定をすべてのブラウザで同じ状態に保ちます。データはご自身の Google ドライブの非表示フォルダに保存され、拡張機能が他のファイルを見ることはできません。"
+  },
+  "drive_connect": {
+    "message": "Google ドライブに接続"
+  },
+  "drive_connecting": {
+    "message": "Google の応答を待っています…"
+  },
+  "drive_reconnect": {
+    "message": "もう一度ログイン"
+  },
+  "drive_sync_now": {
+    "message": "今すぐ同期"
+  },
+  "drive_syncing": {
+    "message": "同期中…"
+  },
+  "drive_disconnect": {
+    "message": "接続を解除"
+  },
+  "drive_delete_copy": {
+    "message": "接続を解除するときに Google ドライブのコピーも削除する"
+  },
+  "drive_last": {
+    "message": "最終同期: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "drive_error_auth": {
+    "message": "Google にもう一度ログインする必要があります。"
+  },
+  "drive_error_network": {
+    "message": "Google ドライブに接続できませんでした。後でもう一度試します。"
+  },
+  "drive_error_full": {
+    "message": "Google ドライブの容量がいっぱいです。"
+  },
+  "drive_error_channels": {
+    "message": "ブラウザの上限に達したため、一部のチャンネルをここに保存できませんでした。"
+  },
+  "drive_error_newer": {
+    "message": "Google ドライブのコピーは、拡張機能の新しいバージョンで作成されています。このブラウザの拡張機能を更新してください。"
+  },
+  "drive_error_other": {
+    "message": "同期に失敗しました: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "backup_export_title": {
     "message": "エクスポート"
   },

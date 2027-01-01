@@ -86,6 +86,60 @@
       "n": { "content": "$1" }
     }
   },
+  "drive_title": {
+    "message": "Sincronização com o Google Drive"
+  },
+  "drive_text": {
+    "message": "Mantém seus canais, histórico e configurações iguais em todos os seus navegadores. Eles são salvos em uma pasta oculta do seu próprio Google Drive; a extensão não pode ver seus outros arquivos."
+  },
+  "drive_connect": {
+    "message": "Conectar o Google Drive"
+  },
+  "drive_connecting": {
+    "message": "Aguardando o Google…"
+  },
+  "drive_reconnect": {
+    "message": "Fazer login novamente"
+  },
+  "drive_sync_now": {
+    "message": "Sincronizar agora"
+  },
+  "drive_syncing": {
+    "message": "Sincronizando…"
+  },
+  "drive_disconnect": {
+    "message": "Desconectar"
+  },
+  "drive_delete_copy": {
+    "message": "Ao desconectar, excluir também a cópia no Google Drive"
+  },
+  "drive_last": {
+    "message": "Última sincronização: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "drive_error_auth": {
+    "message": "O Google precisa que você faça login novamente."
+  },
+  "drive_error_network": {
+    "message": "Não foi possível acessar o Google Drive. Uma nova tentativa será feita mais tarde."
+  },
+  "drive_error_full": {
+    "message": "Seu Google Drive está cheio."
+  },
+  "drive_error_channels": {
+    "message": "Nem todos os canais puderam ser salvos aqui: o limite do navegador foi atingido."
+  },
+  "drive_error_newer": {
+    "message": "A cópia no Google Drive foi criada por uma versão mais recente da extensão. Atualize-a neste navegador."
+  },
+  "drive_error_other": {
+    "message": "Falha na sincronização: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "backup_export_title": {
     "message": "Exportar"
   },

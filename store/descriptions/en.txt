@@ -21,6 +21,7 @@ FEATURES
 • A history of every video it liked, which you can open, remove or clear
 • Bell option: channels with the notification bell on "All" are added automatically. You can turn this off in Settings
 • Export and import your channels, history and settings
+• Optional sync between your browsers through your own Google Drive
 • Light and dark theme
 • Interface in English, Spanish, Portuguese (Brazil), Hindi, Japanese, Romanian and Ukrainian
 

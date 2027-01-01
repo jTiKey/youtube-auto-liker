@@ -21,6 +21,7 @@ RECURSOS
 • Um histórico de todos os vídeos curtidos, que você pode abrir, remover ou limpar
 • Opção do sino: canais com o sino de notificações em "Todas" são adicionados automaticamente. Você pode desativar isso em Configurações
 • Exporte e importe seus canais, histórico e configurações
+• Sincronização opcional entre seus navegadores pelo seu próprio Google Drive
 • Tema claro e escuro
 • Interface em português (Brasil), inglês, espanhol, hindi, japonês, romeno e ucraniano
 

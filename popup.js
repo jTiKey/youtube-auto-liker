@@ -422,8 +422,78 @@
     setTimeout(() => { $('copy-id').textContent = chrome.i18n.getMessage('copy'); }, 1500);
   });
 
+  // ---- Google Drive sync (done by background.js) ------------------------------
+
+  const askBackground = async (message) => {
+    try {
+      return await chrome.runtime.sendMessage(message);
+    } catch (e) {
+      return null; // no background script, or it was restarted
+    }
+  };
+
+  function driveError({ code, detail }) {
+    if (code === 'cancelled') return ''; // the user closed Google's window
+    return chrome.i18n.getMessage(`drive_error_${code}`, detail || code);
+  }
+
+  function showDrive(answer) {
+    $('drive').hidden = !answer?.available;
+    if (!answer?.available) return;
+    const { state } = answer;
+    const error = answer.error || state?.error;
+    const signedOut = !state || state.error?.code === 'auth';
+    $('drive-account').hidden = !state?.email;
+    $('drive-account').textContent = state?.email || '';
+    $('drive-connect').hidden = !signedOut;
+    $('drive-connect').textContent = chrome.i18n.getMessage(state ? 'drive_reconnect' : 'drive_connect');
+    $('drive-connected').hidden = !state;
+    $('drive-sync').hidden = signedOut;
+    const time = state?.lastSync && new Date(state.lastSync).toLocaleString(ytAutoLikeI18n.locale(), {
+      dateStyle: 'medium', timeStyle: 'short',
+    });
+    $('drive-status').textContent = error ? driveError(error) : time ? chrome.i18n.getMessage('drive_last', time) : '';
+    $('drive-status').className = `status ${error ? 'error' : ''}`;
+  }
+
+  let driveBusy = false;
+  async function driveAction(message, progress) {
+    const buttons = ['drive-connect', 'drive-sync', 'drive-disconnect'].map($);
+    driveBusy = true;
+    buttons.forEach((button) => { button.disabled = true; });
+    $('drive-status').className = 'status';
+    $('drive-status').textContent = progress;
+    const answer = await askBackground(message);
+    driveBusy = false;
+    buttons.forEach((button) => { button.disabled = false; });
+    showDrive(answer || await askBackground({ type: 'drive-status' }));
+  }
+
+  // Firefox has its own question about data leaving the browser. It must be
+  // asked directly in the click.
+  function allowFirefoxTransfer() {
+    const optional = chrome.runtime.getManifest().browser_specific_settings?.gecko?.data_collection_permissions?.optional;
+    if (typeof browser === 'undefined' || !optional || !chrome.runtime.getURL('').startsWith('moz-extension:')) return true;
+    return browser.permissions.request({ data_collection: optional });
+  }
+
+  $('drive-connect').addEventListener('click', async () => {
+    if (await allowFirefoxTransfer()) driveAction({ type: 'drive-connect' }, chrome.i18n.getMessage('drive_connecting'));
+  });
+  $('drive-sync').addEventListener('click', () => driveAction({ type: 'drive-sync' }, chrome.i18n.getMessage('drive_syncing')));
+  $('drive-disconnect').addEventListener('click', () => driveAction(
+    { type: 'drive-disconnect', deleteCopy: $('drive-delete').checked }, ''
+  ));
+
   await ytAutoLikeI18n.load();
   applyI18n();
+
+  askBackground({ type: 'drive-status' }).then(showDrive);
+  chrome.storage.onChanged.addListener(async (changes, areaName) => {
+    if (areaName !== 'local' || !changes.driveSync || driveBusy) return;
+    const answer = await askBackground({ type: 'drive-status' });
+    if (!driveBusy) showDrive(answer);
+  });
 
   ytAutoLikeStorage.getInstallId().then((id) => { $('install-id').textContent = id; });
 

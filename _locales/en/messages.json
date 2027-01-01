@@ -86,6 +86,60 @@
       "n": { "content": "$1" }
     }
   },
+  "drive_title": {
+    "message": "Google Drive sync"
+  },
+  "drive_text": {
+    "message": "Keeps your channels, history and settings the same in all your browsers. They're saved in a hidden folder of your own Google Drive; the extension can't see your other files."
+  },
+  "drive_connect": {
+    "message": "Connect Google Drive"
+  },
+  "drive_connecting": {
+    "message": "Waiting for Google…"
+  },
+  "drive_reconnect": {
+    "message": "Sign in again"
+  },
+  "drive_sync_now": {
+    "message": "Sync now"
+  },
+  "drive_syncing": {
+    "message": "Syncing…"
+  },
+  "drive_disconnect": {
+    "message": "Disconnect"
+  },
+  "drive_delete_copy": {
+    "message": "When disconnecting, also delete the copy in Google Drive"
+  },
+  "drive_last": {
+    "message": "Last synced: $TIME$",
+    "placeholders": {
+      "time": { "content": "$1" }
+    }
+  },
+  "drive_error_auth": {
+    "message": "Google needs you to sign in again."
+  },
+  "drive_error_network": {
+    "message": "Couldn't reach Google Drive. It will be tried again later."
+  },
+  "drive_error_full": {
+    "message": "Your Google Drive is full."
+  },
+  "drive_error_channels": {
+    "message": "Not all channels could be saved here: the browser's limit was reached."
+  },
+  "drive_error_newer": {
+    "message": "The copy in Google Drive was made by a newer version of the extension. Update it in this browser."
+  },
+  "drive_error_other": {
+    "message": "Sync failed: $ERROR$",
+    "placeholders": {
+      "error": { "content": "$1" }
+    }
+  },
   "backup_export_title": {
     "message": "Export"
   },

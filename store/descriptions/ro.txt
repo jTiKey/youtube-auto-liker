@@ -21,6 +21,7 @@ FUNCȚII
 • Un istoric al tuturor acestor videoclipuri, pe care le poți deschide sau elimina; poți șterge și tot istoricul
 • Opțiunea clopoțel: canalele cu clopoțelul de notificări pe „Toate” sunt adăugate automat. O poți dezactiva din Setări
 • Exportă și importă canalele, istoricul și setările
+• Sincronizare opțională între browserele tale prin propriul tău Google Drive
 • Temă deschisă și întunecată
 • Interfață în română, engleză, spaniolă, portugheză (Brazilia), hindi, japoneză și ucraineană
 
